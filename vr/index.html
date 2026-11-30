@@ -149,11 +149,11 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 });
 
 </script>
-<a-scene background="color: #dcebf5" fog="type: linear; color: #d3e4f0; near: 50; far: 170" renderer="antialias: true">
+<a-scene background="color: #dcebf5" fog="type: linear; color: #d3e4f0; near: 50; far: 170" renderer="antialias: true; shadowMapEnabled: true">
 <a-sky id="sky" material="shader: flat; src: #skycv; fog: false"></a-sky>
 <a-entity id="amb" light="type: ambient; intensity: 0.55"></a-entity>
 <a-entity id="hemi" light="type: hemisphere; color: #e8f2ff; groundColor: #8a8a70; intensity: 0.5"></a-entity>
-<a-entity id="sun" light="type: directional; intensity: 0.95; color: #fff4e0" position="30 50 20"></a-entity>
+<a-entity id="sun" light="type: directional; intensity: 0.95; color: #fff4e0; castShadow: false; shadowCameraLeft: -95; shadowCameraRight: 95; shadowCameraTop: 95; shadowCameraBottom: -95; shadowCameraNear: 5; shadowCameraFar: 220; shadowMapSize: 2048 2048; shadowBias: -0.0004" position="30 50 20"></a-entity>
 <a-entity id="rig" position="17 0 15" thumb-move>
 <a-camera id="cam" position="0 1.8 0" look-controls wasd-controls></a-camera>
 <a-entity id="lhand" laser-controls="hand: left" raycaster="objects: .none; showLine: false"></a-entity>
@@ -3175,6 +3175,22 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-sphere>
 <a-sphere radius="0.13" position="0.85 0.95 4.78" color="#fff6c9" >
 </a-sphere>
+<a-box width="1.7" height="0.16" depth="3.4" position="0 2.93 -0.4" color="#cfd4d8" >
+</a-box>
+<a-box width="1.25" height="0.36" depth="0.06" position="0 2.6 4.8" color="#22262e" >
+</a-box>
+<a-box width="1.05" height="0.2" depth="0.07" position="0 2.6 4.81" color="#ffd76a" >
+</a-box>
+<a-box width="0.07" height="0.26" depth="0.16" position="-1.3 2.05 4.5" color="#22262e" >
+</a-box>
+<a-box width="0.07" height="0.26" depth="0.16" position="1.3 2.05 4.5" color="#22262e" >
+</a-box>
+<a-box width="2.44" height="0.16" depth="9.54" position="0 1.02 0" color="#f5f5f0" >
+</a-box>
+<a-sphere radius="0.09" position="-0.85 0.95 -4.78" color="#e0483e" >
+</a-sphere>
+<a-sphere radius="0.09" position="0.85 0.95 -4.78" color="#e0483e" >
+</a-sphere>
 <a-entity class="spin" position="-1.2 0.48 -3.4" animation="property: rotation; from: 0 0 0; to: 360 0 0; dur: 420; loop: true; easing: linear">
 <a-cylinder radius="0.48" height="0.14" rotation="0 0 90" color="#1c1c22">
 </a-cylinder>
@@ -3262,6 +3278,22 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 <a-sphere radius="0.13" position="-0.85 0.95 4.78" color="#fff6c9" >
 </a-sphere>
 <a-sphere radius="0.13" position="0.85 0.95 4.78" color="#fff6c9" >
+</a-sphere>
+<a-box width="1.7" height="0.16" depth="3.4" position="0 2.93 -0.4" color="#cfd4d8" >
+</a-box>
+<a-box width="1.25" height="0.36" depth="0.06" position="0 2.6 4.8" color="#22262e" >
+</a-box>
+<a-box width="1.05" height="0.2" depth="0.07" position="0 2.6 4.81" color="#ffd76a" >
+</a-box>
+<a-box width="0.07" height="0.26" depth="0.16" position="-1.3 2.05 4.5" color="#22262e" >
+</a-box>
+<a-box width="0.07" height="0.26" depth="0.16" position="1.3 2.05 4.5" color="#22262e" >
+</a-box>
+<a-box width="2.44" height="0.16" depth="9.54" position="0 1.02 0" color="#f5f5f0" >
+</a-box>
+<a-sphere radius="0.09" position="-0.85 0.95 -4.78" color="#e0483e" >
+</a-sphere>
+<a-sphere radius="0.09" position="0.85 0.95 -4.78" color="#e0483e" >
 </a-sphere>
 <a-entity class="spin" position="-1.2 0.48 -3.4" animation="property: rotation; from: 0 0 0; to: 360 0 0; dur: 420; loop: true; easing: linear">
 <a-cylinder radius="0.48" height="0.14" rotation="0 0 90" color="#1c1c22">
@@ -4668,6 +4700,22 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 <a-sphere radius="0.13" position="-0.85 0.95 4.78" color="#fff6c9" >
 </a-sphere>
 <a-sphere radius="0.13" position="0.85 0.95 4.78" color="#fff6c9" >
+</a-sphere>
+<a-box width="1.7" height="0.16" depth="3.4" position="0 2.93 -0.4" color="#cfd4d8" >
+</a-box>
+<a-box width="1.25" height="0.36" depth="0.06" position="0 2.6 4.8" color="#22262e" >
+</a-box>
+<a-box width="1.05" height="0.2" depth="0.07" position="0 2.6 4.81" color="#ffd76a" >
+</a-box>
+<a-box width="0.07" height="0.26" depth="0.16" position="-1.3 2.05 4.5" color="#22262e" >
+</a-box>
+<a-box width="0.07" height="0.26" depth="0.16" position="1.3 2.05 4.5" color="#22262e" >
+</a-box>
+<a-box width="2.44" height="0.16" depth="9.54" position="0 1.02 0" color="#f5f5f0" >
+</a-box>
+<a-sphere radius="0.09" position="-0.85 0.95 -4.78" color="#e0483e" >
+</a-sphere>
+<a-sphere radius="0.09" position="0.85 0.95 -4.78" color="#e0483e" >
 </a-sphere>
 <a-entity position="0 3.05 0" animation="property: rotation; from: 0 0 0; to: 0 360 0; dur: 1200; loop: true; easing: linear">
 <a-cylinder radius="0.17" height="0.14" position="0 0 0" color="#22262e" >
@@ -7956,11 +8004,11 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 <a-sphere class="sg" radius="0.13" position="0 2.98 0.17" color="#1d5728">
 </a-sphere>
 </a-entity>
-<a-entity data-glb="bld-b3" position="20.22 0 -68.48" rotation="0 -90 0" scale="3.55 6.37 4.84">
+<a-entity data-glb="bld-b3" position="20.22 0 -68.48" rotation="0 -90 0" scale="3.55 6.05 4.84">
 </a-entity>
 <a-entity data-glb="bld-b3" position="19.87 0 -56.93" rotation="0 -90 0" scale="3.25 2.55 5.73">
 </a-entity>
-<a-entity data-glb="bld-b2" position="20.25 0 -41.85" rotation="0 -90 0" scale="4.15 8.83 5.19">
+<a-entity data-glb="bld-b2" position="20.25 0 -41.85" rotation="0 -90 0" scale="4.15 6.49 5.19">
 </a-entity>
 <a-plane class="jsign" data-t="美容室" data-bg="#d4698b" data-fg="#fff" width="5.5" height="0.95" position="14.88 3.05 -41.85" rotation="0 -90 0" color="#d4698b">
 </a-plane>
@@ -7972,7 +8020,7 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-box>
 <a-entity data-glb="bld-b3" position="20.79 0 -16.93" rotation="0 -90 0" scale="4.04 4.36 4.85">
 </a-entity>
-<a-entity data-glb="bld-b3" position="19.6 0 -4.49" rotation="0 -90 0" scale="3.02 7.27 5.49">
+<a-entity data-glb="bld-b3" position="19.6 0 -4.49" rotation="0 -90 0" scale="3.02 6.87 5.49">
 </a-entity>
 <a-plane class="jsign" data-t="銀行" data-bg="#1d3a6e" data-fg="#fff" width="5.5" height="0.95" position="14.42 3.05 -4.49" rotation="0 -90 0" color="#1d3a6e">
 </a-plane>
@@ -7982,7 +8030,7 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-box>
 <a-entity data-glb="bld-b2" position="19.63 0 18.51" rotation="0 -90 0" scale="3.53 5.15 4.37">
 </a-entity>
-<a-entity data-glb="bld-b2" position="20.91 0 31.82" rotation="0 -90 0" scale="4.81 8.17 4.45">
+<a-entity data-glb="bld-b2" position="20.91 0 31.82" rotation="0 -90 0" scale="4.81 6.01 4.45">
 </a-entity>
 <a-plane class="jsign" data-t="歯科" data-bg="#3d8fa3" data-fg="#fff" width="5.5" height="0.95" position="16.27 3.05 31.82" rotation="0 -90 0" color="#3d8fa3">
 </a-plane>
@@ -7990,110 +8038,148 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-entity>
 <a-entity data-glb="bld-b3" position="20.4 0 55.83" rotation="0 -90 0" scale="3.7 4.61 4.6">
 </a-entity>
-<a-cylinder radius="0.09" height="1.2" position="13.9 0.72 -56" color="#6b4a2f" >
+<a-cylinder radius="0.09" height="1.5" position="13.9 0.87 -56" color="#6b4a2f" >
 </a-cylinder>
-<a-cone radius="0.88" height="2.22" position="13.9 2.42 -56" color="#3e7d3a">
-</a-cone>
-<a-cylinder radius="0.09" height="1.2" position="13.9 0.72 -39" color="#6b4a2f" >
+<a-sphere radius="1.07" position="13.9 2.72 -56" color="#3e7d3a" >
+</a-sphere>
+<a-sphere radius="0.78" position="14.52 2.27 -55.75" color="#4c8a44" >
+</a-sphere>
+<a-sphere radius="0.66" position="13.32 2.42 -56.3" color="#356e33" >
+</a-sphere>
+<a-cylinder radius="0.09" height="1.5" position="13.9 0.87 -39" color="#6b4a2f" >
 </a-cylinder>
-<a-cone radius="0.86" height="2.86" position="13.9 2.42 -39" color="#3e7d3a">
-</a-cone>
-<a-cylinder radius="0.09" height="1.2" position="13.9 0.72 -22" color="#6b4a2f" >
+<a-sphere radius="1.11" position="13.9 2.72 -39" color="#3e7d3a" >
+</a-sphere>
+<a-sphere radius="0.78" position="14.52 2.27 -38.75" color="#4c8a44" >
+</a-sphere>
+<a-sphere radius="0.66" position="13.32 2.42 -39.3" color="#356e33" >
+</a-sphere>
+<a-cylinder radius="0.09" height="1.5" position="13.9 0.87 -22" color="#6b4a2f" >
 </a-cylinder>
-<a-cone radius="0.93" height="2.32" position="13.9 2.42 -22" color="#3e7d3a">
-</a-cone>
-<a-cylinder radius="0.09" height="1.2" position="13.9 0.72 -5" color="#6b4a2f" >
+<a-sphere radius="1.06" position="13.9 2.72 -22" color="#3e7d3a" >
+</a-sphere>
+<a-sphere radius="0.78" position="14.52 2.27 -21.75" color="#4c8a44" >
+</a-sphere>
+<a-sphere radius="0.66" position="13.32 2.42 -22.3" color="#356e33" >
+</a-sphere>
+<a-cylinder radius="0.09" height="1.5" position="13.9 0.87 -5" color="#6b4a2f" >
 </a-cylinder>
-<a-cone radius="1.24" height="2.44" position="13.9 2.42 -5" color="#3e7d3a">
-</a-cone>
-<a-cylinder radius="0.09" height="1.2" position="13.9 0.72 29" color="#6b4a2f" >
+<a-sphere radius="1.29" position="13.9 2.72 -5" color="#3e7d3a" >
+</a-sphere>
+<a-sphere radius="0.78" position="14.52 2.27 -4.75" color="#4c8a44" >
+</a-sphere>
+<a-sphere radius="0.66" position="13.32 2.42 -5.3" color="#356e33" >
+</a-sphere>
+<a-cylinder radius="0.09" height="1.5" position="13.9 0.87 29" color="#6b4a2f" >
 </a-cylinder>
-<a-cone radius="1.11" height="2.82" position="13.9 2.42 29" color="#3e7d3a">
-</a-cone>
-<a-cylinder radius="0.09" height="1.2" position="13.9 0.72 46" color="#6b4a2f" >
+<a-sphere radius="1.1" position="13.9 2.72 29" color="#3e7d3a" >
+</a-sphere>
+<a-sphere radius="0.78" position="14.52 2.27 29.25" color="#4c8a44" >
+</a-sphere>
+<a-sphere radius="0.66" position="13.32 2.42 28.7" color="#356e33" >
+</a-sphere>
+<a-cylinder radius="0.09" height="1.5" position="13.9 0.87 46" color="#6b4a2f" >
 </a-cylinder>
-<a-cone radius="1.07" height="2.16" position="13.9 2.42 46" color="#3e7d3a">
-</a-cone>
-<a-cylinder radius="0.09" height="1.2" position="13.9 0.72 63" color="#6b4a2f" >
+<a-sphere radius="1.14" position="13.9 2.72 46" color="#3e7d3a" >
+</a-sphere>
+<a-sphere radius="0.78" position="14.52 2.27 46.25" color="#4c8a44" >
+</a-sphere>
+<a-sphere radius="0.66" position="13.32 2.42 45.7" color="#356e33" >
+</a-sphere>
+<a-cylinder radius="0.09" height="1.5" position="13.9 0.87 63" color="#6b4a2f" >
 </a-cylinder>
-<a-cone radius="1.09" height="2.21" position="13.9 2.42 63" color="#3e7d3a">
-</a-cone>
-<a-entity data-glb="bld-b1" position="-20.71 0 -68.49" rotation="0 90 0" scale="10.98 3.61 11.43">
+<a-sphere radius="1.3" position="13.9 2.72 63" color="#3e7d3a" >
+</a-sphere>
+<a-sphere radius="0.78" position="14.52 2.27 63.25" color="#4c8a44" >
+</a-sphere>
+<a-sphere radius="0.66" position="13.32 2.42 62.7" color="#356e33" >
+</a-sphere>
+<a-entity data-glb="bld-b2" position="-20.97 0 -67.88" rotation="0 90 0" scale="4.87 6.09 4.74">
 </a-entity>
-<a-box width="0.95" height="1.85" depth="0.65" position="-15.15 0.93 -63.5" color="#c22" >
-</a-box>
-<a-box width="0.05" height="0.5" depth="0.5" position="-14.65 1.35 -63.5" color="#bfe3ea" >
-</a-box>
-<a-entity data-glb="bld-b2" position="-19.64 0 -56.17" rotation="0 90 0" scale="3.54 6.7 4.02">
+<a-entity data-glb="bld-b3" position="-19.61 0 -54.78" rotation="0 90 0" scale="3.02 5.22 4.77">
 </a-entity>
-<a-entity data-glb="bld-b3" position="-20.27 0 -43.73" rotation="0 90 0" scale="3.59 4.49 4.87">
+<a-entity data-glb="bld-b1" position="-19.62 0 -43.33" rotation="0 90 0" scale="8.39 4.1 12.72">
 </a-entity>
-<a-plane class="jsign" data-t="書店" data-bg="#5b2a6e" data-fg="#fff" width="5.5" height="0.95" position="-15.65 3.05 -43.73" rotation="0 90 0" color="#5b2a6e">
+<a-entity data-glb="bld-b2" position="-20.19 0 -30.67" rotation="0 90 0" scale="4.09 5.49 4.39">
+</a-entity>
+<a-plane class="jsign" data-t="クリーニング" data-bg="#3f6fb5" data-fg="#fff" width="5.5" height="0.95" position="-15.62 3.05 -30.67" rotation="0 90 0" color="#3f6fb5">
 </a-plane>
-<a-entity data-glb="bld-b2" position="-20.18 0 -31.71" rotation="0 90 0" scale="4.08 7.13 4.2">
+<a-entity data-glb="bld-b1" position="-20.89 0 -18.34" rotation="0 90 0" scale="11.41 4.58 9.81">
 </a-entity>
-<a-plane class="jsign" data-t="歯科" data-bg="#3d8fa3" data-fg="#fff" width="5.5" height="0.95" position="-15.81 3.05 -31.71" rotation="0 90 0" color="#3d8fa3">
+<a-plane class="jsign" data-t="ラーメン" data-bg="#c97b2d" data-fg="#fff" width="5.5" height="0.95" position="-16.59 3.05 -18.34" rotation="0 90 0" color="#c97b2d">
 </a-plane>
-<a-entity data-glb="bld-b4" position="-20.62 0 -19.09" rotation="0 90 0" scale="10.76 4.8 10.31">
+<a-entity data-glb="bld-b2" position="-19.8 0 19.02" rotation="0 90 0" scale="3.7 5.02 4.02">
 </a-entity>
-<a-plane class="jsign" data-t="ラーメン" data-bg="#c97b2d" data-fg="#fff" width="5.5" height="0.95" position="-15.59 3.05 -19.09" rotation="0 90 0" color="#c97b2d">
+<a-plane class="jsign" data-t="パン屋" data-bg="#e0a83c" data-fg="#fff" width="5.5" height="0.95" position="-15.61 3.05 19.02" rotation="0 90 0" color="#e0a83c">
 </a-plane>
-<a-box width="0.95" height="1.85" depth="0.65" position="-15.15 0.93 -13.5" color="#e8e8e8" >
-</a-box>
-<a-box width="0.05" height="0.5" depth="0.5" position="-14.65 1.35 -13.5" color="#bfe3ea" >
-</a-box>
-<a-entity data-glb="bld-b2" position="-19.78 0 6.39" rotation="0 90 0" scale="3.68 8.66 5.09">
-</a-entity>
-<a-plane class="jsign" data-t="歯科" data-bg="#3d8fa3" data-fg="#fff" width="5.5" height="0.95" position="-14.5 3.05 6.39" rotation="0 90 0" color="#3d8fa3">
-</a-plane>
-<a-entity data-glb="bld-b3" position="-20.22 0 20.45" rotation="0 90 0" scale="3.55 3.65 4.79">
-</a-entity>
-<a-box width="0.95" height="1.85" depth="0.65" position="-15.15 0.93 24" color="#e8e8e8" >
+<a-box width="0.95" height="1.85" depth="0.65" position="-15.15 0.93 24" color="#2255a4" >
 </a-box>
 <a-box width="0.05" height="0.5" depth="0.5" position="-14.65 1.35 24" color="#bfe3ea" >
 </a-box>
-<a-entity data-glb="bld-b2" position="-19.82 0 32.68" rotation="0 90 0" scale="3.72 7.56 4.45">
+<a-entity data-glb="bld-b2" position="-20.84 0 30.85" rotation="0 90 0" scale="4.74 5.93 4.11">
 </a-entity>
-<a-box width="0.95" height="1.85" depth="0.65" position="-15.15 0.93 36.5" color="#c22" >
-</a-box>
-<a-box width="0.05" height="0.5" depth="0.5" position="-14.65 1.35 36.5" color="#bfe3ea" >
-</a-box>
-<a-entity data-glb="bld-b2" position="-20.57 0 45.48" rotation="0 90 0" scale="4.47 8.85 5.2">
+<a-plane class="jsign" data-t="書店" data-bg="#5b2a6e" data-fg="#fff" width="5.5" height="0.95" position="-16.55 3.05 30.85" rotation="0 90 0" color="#5b2a6e">
+</a-plane>
+<a-entity data-glb="bld-b2" position="-19.95 0 44.23" rotation="0 90 0" scale="3.85 5.11 4.09">
 </a-entity>
-<a-entity data-glb="bld-b2" position="-20.95 0 55.94" rotation="0 90 0" scale="4.85 8.25 4.32">
+<a-entity data-glb="bld-b3" position="-21.03 0 56.39" rotation="0 90 0" scale="4.25 5.79 4.63">
 </a-entity>
-<a-box width="0.95" height="1.85" depth="0.65" position="-15.15 0.93 61.5" color="#2255a4" >
-</a-box>
-<a-box width="0.05" height="0.5" depth="0.5" position="-14.65 1.35 61.5" color="#bfe3ea" >
-</a-box>
-<a-cylinder radius="0.09" height="1.2" position="-13.9 0.72 -56" color="#6b4a2f" >
+<a-cylinder radius="0.09" height="1.5" position="-13.9 0.87 -56" color="#6b4a2f" >
 </a-cylinder>
-<a-cone radius="0.92" height="2.48" position="-13.9 2.42 -56" color="#3e7d3a">
-</a-cone>
-<a-cylinder radius="0.09" height="1.2" position="-13.9 0.72 -39" color="#6b4a2f" >
+<a-sphere radius="1.23" position="-13.9 2.72 -56" color="#3e7d3a" >
+</a-sphere>
+<a-sphere radius="0.78" position="-13.28 2.27 -55.75" color="#4c8a44" >
+</a-sphere>
+<a-sphere radius="0.66" position="-14.48 2.42 -56.3" color="#356e33" >
+</a-sphere>
+<a-cylinder radius="0.09" height="1.5" position="-13.9 0.87 -39" color="#6b4a2f" >
 </a-cylinder>
-<a-cone radius="1" height="2.5" position="-13.9 2.42 -39" color="#3e7d3a">
-</a-cone>
-<a-cylinder radius="0.09" height="1.2" position="-13.9 0.72 -22" color="#6b4a2f" >
+<a-sphere radius="1.08" position="-13.9 2.72 -39" color="#3e7d3a" >
+</a-sphere>
+<a-sphere radius="0.78" position="-13.28 2.27 -38.75" color="#4c8a44" >
+</a-sphere>
+<a-sphere radius="0.66" position="-14.48 2.42 -39.3" color="#356e33" >
+</a-sphere>
+<a-cylinder radius="0.09" height="1.5" position="-13.9 0.87 -22" color="#6b4a2f" >
 </a-cylinder>
-<a-cone radius="0.95" height="2.37" position="-13.9 2.42 -22" color="#3e7d3a">
-</a-cone>
-<a-cylinder radius="0.09" height="1.2" position="-13.9 0.72 -5" color="#6b4a2f" >
+<a-sphere radius="1.14" position="-13.9 2.72 -22" color="#3e7d3a" >
+</a-sphere>
+<a-sphere radius="0.78" position="-13.28 2.27 -21.75" color="#4c8a44" >
+</a-sphere>
+<a-sphere radius="0.66" position="-14.48 2.42 -22.3" color="#356e33" >
+</a-sphere>
+<a-cylinder radius="0.09" height="1.5" position="-13.9 0.87 -5" color="#6b4a2f" >
 </a-cylinder>
-<a-cone radius="1.03" height="2.46" position="-13.9 2.42 -5" color="#3e7d3a">
-</a-cone>
-<a-cylinder radius="0.09" height="1.2" position="-13.9 0.72 29" color="#6b4a2f" >
+<a-sphere radius="1.3" position="-13.9 2.72 -5" color="#3e7d3a" >
+</a-sphere>
+<a-sphere radius="0.78" position="-13.28 2.27 -4.75" color="#4c8a44" >
+</a-sphere>
+<a-sphere radius="0.66" position="-14.48 2.42 -5.3" color="#356e33" >
+</a-sphere>
+<a-cylinder radius="0.09" height="1.5" position="-13.9 0.87 29" color="#6b4a2f" >
 </a-cylinder>
-<a-cone radius="1.25" height="2.66" position="-13.9 2.42 29" color="#3e7d3a">
-</a-cone>
-<a-cylinder radius="0.09" height="1.2" position="-13.9 0.72 46" color="#6b4a2f" >
+<a-sphere radius="1.09" position="-13.9 2.72 29" color="#3e7d3a" >
+</a-sphere>
+<a-sphere radius="0.78" position="-13.28 2.27 29.25" color="#4c8a44" >
+</a-sphere>
+<a-sphere radius="0.66" position="-14.48 2.42 28.7" color="#356e33" >
+</a-sphere>
+<a-cylinder radius="0.09" height="1.5" position="-13.9 0.87 46" color="#6b4a2f" >
 </a-cylinder>
-<a-cone radius="1.14" height="2.34" position="-13.9 2.42 46" color="#3e7d3a">
-</a-cone>
-<a-cylinder radius="0.09" height="1.2" position="-13.9 0.72 63" color="#6b4a2f" >
+<a-sphere radius="1.25" position="-13.9 2.72 46" color="#3e7d3a" >
+</a-sphere>
+<a-sphere radius="0.78" position="-13.28 2.27 46.25" color="#4c8a44" >
+</a-sphere>
+<a-sphere radius="0.66" position="-14.48 2.42 45.7" color="#356e33" >
+</a-sphere>
+<a-cylinder radius="0.09" height="1.5" position="-13.9 0.87 63" color="#6b4a2f" >
 </a-cylinder>
-<a-cone radius="1.06" height="2.27" position="-13.9 2.42 63" color="#3e7d3a">
-</a-cone>
+<a-sphere radius="1.22" position="-13.9 2.72 63" color="#3e7d3a" >
+</a-sphere>
+<a-sphere radius="0.78" position="-13.28 2.27 63.25" color="#4c8a44" >
+</a-sphere>
+<a-sphere radius="0.66" position="-14.48 2.42 62.7" color="#356e33" >
+</a-sphere>
 <a-box width="0.32" height="0.01" depth="150" position="11.55 0.13 0" color="#e8c832" >
 </a-box>
 <a-cylinder radius="0.13" height="7.2" position="14.15 3.72 -65" color="#6e6257" >
@@ -8323,7 +8409,7 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 <a-plane class="jsign" data-t="バス停" data-bg="#f5f5f5" data-fg="#1d3a6e" width="1.15" height="0.55" position="-10.15 2.27 16" rotation="0 90 0" color="#f5f5f5">
 </a-plane>
 <a-entity class="mover" data-kind="car" data-lane="cE0" data-gap="7.5" data-dir="-1" data-span="156" position="4.35 0 78" rotation="0 180 0" animation="property: position; from: 4.35 0 78; to: 4.35 0 -78; dur: 15000; delay: 0; loop: true; easing: linear">
-<a-entity data-glb="car-sedan" scale="1.20 1.15 1.73">
+<a-entity data-glb="car-hatchback-sports" scale="1.30 1.30 1.45">
 </a-entity>
 </a-entity>
 <a-entity class="mover" data-kind="car" data-lane="cE0" data-gap="7.5" data-dir="-1" data-span="156" position="4.35 0 78" rotation="0 180 0" animation="property: position; from: 4.35 0 78; to: 4.35 0 -78; dur: 19000; delay: 5200; loop: true; easing: linear">
@@ -8331,15 +8417,15 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-entity>
 </a-entity>
 <a-entity class="mover" data-kind="car" data-lane="cE1" data-gap="7.5" data-dir="-1" data-span="156" position="7.85 0 78" rotation="0 180 0" animation="property: position; from: 7.85 0 78; to: 7.85 0 -78; dur: 17500; delay: 2600; loop: true; easing: linear">
-<a-entity data-glb="car-hatchback-sports" scale="1.14 1.05 1.19">
-</a-entity>
-</a-entity>
-<a-entity class="mover" data-kind="car" data-lane="cE1" data-gap="7.5" data-dir="-1" data-span="156" position="7.85 0 78" rotation="0 180 0" animation="property: position; from: 7.85 0 78; to: 7.85 0 -78; dur: 21500; delay: 7800; loop: true; easing: linear">
 <a-entity data-glb="car-hatchback-sports" scale="1.30 1.30 1.45">
 </a-entity>
 </a-entity>
-<a-entity class="mover" data-kind="car" data-lane="cW0" data-gap="7.5" data-dir="1" data-span="156" position="-4.35 0 -78" rotation="0 0 0" animation="property: position; from: -4.35 0 -78; to: -4.35 0 78; dur: 15000; delay: 900; loop: true; easing: linear">
+<a-entity class="mover" data-kind="car" data-lane="cE1" data-gap="7.5" data-dir="-1" data-span="156" position="7.85 0 78" rotation="0 180 0" animation="property: position; from: 7.85 0 78; to: 7.85 0 -78; dur: 21500; delay: 7800; loop: true; easing: linear">
 <a-entity data-glb="car-sedan" scale="1.20 1.15 1.73">
+</a-entity>
+</a-entity>
+<a-entity class="mover" data-kind="car" data-lane="cW0" data-gap="7.5" data-dir="1" data-span="156" position="-4.35 0 -78" rotation="0 0 0" animation="property: position; from: -4.35 0 -78; to: -4.35 0 78; dur: 15000; delay: 900; loop: true; easing: linear">
+<a-entity data-glb="car-hatchback-sports" scale="1.30 1.30 1.45">
 </a-entity>
 </a-entity>
 <a-entity class="mover" data-kind="car" data-lane="cW0" data-gap="7.5" data-dir="1" data-span="156" position="-4.35 0 -78" rotation="0 0 0" animation="property: position; from: -4.35 0 -78; to: -4.35 0 78; dur: 19000; delay: 6100; loop: true; easing: linear">
@@ -8416,6 +8502,22 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 <a-sphere radius="0.13" position="-0.85 0.95 4.78" color="#fff6c9" >
 </a-sphere>
 <a-sphere radius="0.13" position="0.85 0.95 4.78" color="#fff6c9" >
+</a-sphere>
+<a-box width="1.7" height="0.16" depth="3.4" position="0 2.93 -0.4" color="#cfd4d8" >
+</a-box>
+<a-box width="1.25" height="0.36" depth="0.06" position="0 2.6 4.8" color="#22262e" >
+</a-box>
+<a-box width="1.05" height="0.2" depth="0.07" position="0 2.6 4.81" color="#ffd76a" >
+</a-box>
+<a-box width="0.07" height="0.26" depth="0.16" position="-1.3 2.05 4.5" color="#22262e" >
+</a-box>
+<a-box width="0.07" height="0.26" depth="0.16" position="1.3 2.05 4.5" color="#22262e" >
+</a-box>
+<a-box width="2.44" height="0.16" depth="9.54" position="0 1.02 0" color="#f5f5f0" >
+</a-box>
+<a-sphere radius="0.09" position="-0.85 0.95 -4.78" color="#e0483e" >
+</a-sphere>
+<a-sphere radius="0.09" position="0.85 0.95 -4.78" color="#e0483e" >
 </a-sphere>
 <a-entity class="spin" position="-1.2 0.48 -3.4" animation="property: rotation; from: 0 0 0; to: 360 0 0; dur: 420; loop: true; easing: linear">
 <a-cylinder radius="0.48" height="0.14" rotation="0 0 90" color="#1c1c22">
@@ -8505,6 +8607,22 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-sphere>
 <a-sphere radius="0.13" position="0.85 0.95 4.78" color="#fff6c9" >
 </a-sphere>
+<a-box width="1.7" height="0.16" depth="3.4" position="0 2.93 -0.4" color="#cfd4d8" >
+</a-box>
+<a-box width="1.25" height="0.36" depth="0.06" position="0 2.6 4.8" color="#22262e" >
+</a-box>
+<a-box width="1.05" height="0.2" depth="0.07" position="0 2.6 4.81" color="#ffd76a" >
+</a-box>
+<a-box width="0.07" height="0.26" depth="0.16" position="-1.3 2.05 4.5" color="#22262e" >
+</a-box>
+<a-box width="0.07" height="0.26" depth="0.16" position="1.3 2.05 4.5" color="#22262e" >
+</a-box>
+<a-box width="2.44" height="0.16" depth="9.54" position="0 1.02 0" color="#f5f5f0" >
+</a-box>
+<a-sphere radius="0.09" position="-0.85 0.95 -4.78" color="#e0483e" >
+</a-sphere>
+<a-sphere radius="0.09" position="0.85 0.95 -4.78" color="#e0483e" >
+</a-sphere>
 <a-entity class="spin" position="-1.2 0.48 -3.4" animation="property: rotation; from: 0 0 0; to: 360 0 0; dur: 420; loop: true; easing: linear">
 <a-cylinder radius="0.48" height="0.14" rotation="0 0 90" color="#1c1c22">
 </a-cylinder>
@@ -8530,8 +8648,8 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-cylinder>
 </a-entity>
 </a-entity>
-<a-entity class="mover" data-kind="walk" data-lane="wEp" data-gap="1.7" data-dir="1" data-span="80" position="11.75 0.12 -40" rotation="0 0 0" animation="property: position; from: 11.75 0.12 -40; to: 11.75 0.12 40; dur: 56000; delay: 0; loop: true; easing: linear">
-<a-entity scale="0.94 0.94 0.94">
+<a-entity class="mover" data-kind="walk" data-lane="wEp" data-gap="1.7" data-dir="1" data-span="80" position="11.98 0.12 -40" rotation="0 0 0" animation="property: position; from: 11.98 0.12 -40; to: 11.98 0.12 40; dur: 56000; delay: 0; loop: true; easing: linear">
+<a-entity scale="0.99 0.99 0.99">
 <a-entity animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
 <a-entity position="-0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
 <a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
@@ -8555,10 +8673,170 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-entity>
 <a-box width="0.4" height="0.2" depth="0.23" position="0 0.99 0" color="#3a3f4a">
 </a-box>
-<a-box width="0.44" height="0.52" depth="0.25" position="0 1.3 0" color="#3f6fb5">
+<a-box width="0.44" height="0.52" depth="0.25" position="0 1.3 0" color="#7a5fb0">
 </a-box>
 <a-entity position="-0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
-<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#3f6fb5">
+<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#7a5fb0">
+</a-box>
+<a-entity position="0 -0.4 0" rotation="-16 0 0">
+<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#c68850">
+</a-box>
+</a-entity>
+</a-entity>
+<a-entity position="0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#7a5fb0">
+</a-box>
+<a-entity position="0 -0.4 0" rotation="-16 0 0">
+<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#c68850">
+</a-box>
+</a-entity>
+</a-entity>
+<a-cylinder radius="0.05" height="0.09" position="0 1.58 0" color="#c68850" >
+</a-cylinder>
+<a-sphere radius="0.15" position="0 1.69 0" color="#c68850" >
+</a-sphere>
+<a-sphere radius="0.16" position="0 1.73 -0.01" scale="1 0.8 1" color="#1c1c1c">
+</a-sphere>
+<a-box width="0.36" height="0.46" depth="0.17" position="0 1.32 -0.21" color="#31517d">
+</a-box>
+</a-entity>
+</a-entity>
+</a-entity>
+<a-entity class="mover" data-kind="walk" data-lane="wEm" data-gap="1.7" data-dir="-1" data-span="80" position="12.14 0.12 40" rotation="0 180 0" animation="property: position; from: 12.14 0.12 40; to: 12.14 0.12 -40; dur: 56000; delay: 3900; loop: true; easing: linear">
+<a-entity scale="0.97 0.97 0.97">
+<a-entity animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
+<a-entity position="-0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
+</a-box>
+<a-entity position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 140; dir: alternate; loop: true">
+<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
+</a-box>
+<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+</a-box>
+</a-entity>
+</a-entity>
+<a-entity position="0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
+</a-box>
+<a-entity position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 390; dir: alternate; loop: true">
+<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
+</a-box>
+<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+</a-box>
+</a-entity>
+</a-entity>
+<a-box width="0.4" height="0.2" depth="0.23" position="0 0.99 0" color="#3a3f4a">
+</a-box>
+<a-box width="0.44" height="0.52" depth="0.25" position="0 1.3 0" color="#5b7fa6">
+</a-box>
+<a-entity position="-0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#5b7fa6">
+</a-box>
+<a-entity position="0 -0.4 0" rotation="-16 0 0">
+<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#c68850">
+</a-box>
+</a-entity>
+</a-entity>
+<a-entity position="0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#5b7fa6">
+</a-box>
+<a-entity position="0 -0.4 0" rotation="-16 0 0">
+<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#c68850">
+</a-box>
+</a-entity>
+</a-entity>
+<a-cylinder radius="0.05" height="0.09" position="0 1.58 0" color="#c68850" >
+</a-cylinder>
+<a-sphere radius="0.15" position="0 1.69 0" color="#c68850" >
+</a-sphere>
+<a-sphere radius="0.16" position="0 1.73 -0.01" scale="1 0.8 1" color="#6e6e6e">
+</a-sphere>
+</a-entity>
+</a-entity>
+</a-entity>
+<a-entity class="mover" data-kind="walk" data-lane="wWm" data-gap="1.7" data-dir="-1" data-span="80" position="-12.56 0.12 40" rotation="0 180 0" animation="property: position; from: -12.56 0.12 40; to: -12.56 0.12 -40; dur: 56000; delay: 1300; loop: true; easing: linear">
+<a-entity scale="1.00 1.00 1.00">
+<a-entity animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
+<a-entity position="-0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
+</a-box>
+<a-entity position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 140; dir: alternate; loop: true">
+<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
+</a-box>
+<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+</a-box>
+</a-entity>
+</a-entity>
+<a-entity position="0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
+</a-box>
+<a-entity position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 390; dir: alternate; loop: true">
+<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
+</a-box>
+<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+</a-box>
+</a-entity>
+</a-entity>
+<a-box width="0.4" height="0.2" depth="0.23" position="0 0.99 0" color="#3a3f4a">
+</a-box>
+<a-box width="0.44" height="0.52" depth="0.25" position="0 1.3 0" color="#5b7fa6">
+</a-box>
+<a-entity position="-0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#5b7fa6">
+</a-box>
+<a-entity position="0 -0.4 0" rotation="-16 0 0">
+<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#e8b98d">
+</a-box>
+</a-entity>
+</a-entity>
+<a-entity position="0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#5b7fa6">
+</a-box>
+<a-entity position="0 -0.4 0" rotation="-16 0 0">
+<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#e8b98d">
+</a-box>
+</a-entity>
+</a-entity>
+<a-cylinder radius="0.05" height="0.09" position="0 1.58 0" color="#e8b98d" >
+</a-cylinder>
+<a-sphere radius="0.15" position="0 1.69 0" color="#e8b98d" >
+</a-sphere>
+<a-sphere radius="0.16" position="0 1.73 -0.01" scale="1 0.8 1" color="#6e6e6e">
+</a-sphere>
+<a-box width="0.36" height="0.46" depth="0.17" position="0 1.32 -0.21" color="#7a4a2f">
+</a-box>
+</a-entity>
+</a-entity>
+</a-entity>
+<a-entity class="mover" data-kind="walk" data-lane="wWp" data-gap="1.7" data-dir="1" data-span="80" position="-12.52 0.12 -40" rotation="0 0 0" animation="property: position; from: -12.52 0.12 -40; to: -12.52 0.12 40; dur: 56000; delay: 5200; loop: true; easing: linear">
+<a-entity scale="1.01 1.01 1.01">
+<a-entity animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
+<a-entity position="-0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
+</a-box>
+<a-entity position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 140; dir: alternate; loop: true">
+<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
+</a-box>
+<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+</a-box>
+</a-entity>
+</a-entity>
+<a-entity position="0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
+</a-box>
+<a-entity position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 390; dir: alternate; loop: true">
+<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
+</a-box>
+<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+</a-box>
+</a-entity>
+</a-entity>
+<a-box width="0.4" height="0.2" depth="0.23" position="0 0.99 0" color="#3a3f4a">
+</a-box>
+<a-box width="0.44" height="0.52" depth="0.25" position="0 1.3 0" color="#4d9e57">
+</a-box>
+<a-entity position="-0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#4d9e57">
 </a-box>
 <a-entity position="0 -0.4 0" rotation="-16 0 0">
 <a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#d9a066">
@@ -8566,7 +8844,7 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-entity>
 </a-entity>
 <a-entity position="0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#3f6fb5">
+<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#4d9e57">
 </a-box>
 <a-entity position="0 -0.4 0" rotation="-16 0 0">
 <a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#d9a066">
@@ -8577,14 +8855,64 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-cylinder>
 <a-sphere radius="0.15" position="0 1.69 0" color="#d9a066" >
 </a-sphere>
-<a-sphere radius="0.16" position="0 1.73 -0.01" scale="1 0.8 1" color="#26221f">
+<a-sphere radius="0.16" position="0 1.73 -0.01" scale="1 0.8 1" color="#4a3423">
 </a-sphere>
-<a-box width="0.36" height="0.46" depth="0.17" position="0 1.32 -0.21" color="#5d5648">
+</a-entity>
+</a-entity>
+</a-entity>
+<a-entity class="mover" data-kind="walk" data-lane="wEp" data-gap="1.7" data-dir="1" data-span="80" position="11.46 0.12 -40" rotation="0 0 0" animation="property: position; from: 11.46 0.12 -40; to: 11.46 0.12 40; dur: 56000; delay: 2600; loop: true; easing: linear">
+<a-entity scale="0.95 0.95 0.95">
+<a-entity animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
+<a-entity position="-0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
+</a-box>
+<a-entity position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 140; dir: alternate; loop: true">
+<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
+</a-box>
+<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
 </a-box>
 </a-entity>
 </a-entity>
+<a-entity position="0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
+</a-box>
+<a-entity position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 390; dir: alternate; loop: true">
+<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
+</a-box>
+<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+</a-box>
 </a-entity>
-<a-entity class="mover" data-kind="walk" data-lane="wEm" data-gap="1.7" data-dir="-1" data-span="80" position="12.3 0.12 40" rotation="0 180 0" animation="property: position; from: 12.3 0.12 40; to: 12.3 0.12 -40; dur: 56000; delay: 3900; loop: true; easing: linear">
+</a-entity>
+<a-box width="0.4" height="0.2" depth="0.23" position="0 0.99 0" color="#3a3f4a">
+</a-box>
+<a-box width="0.44" height="0.52" depth="0.25" position="0 1.3 0" color="#d4698b">
+</a-box>
+<a-entity position="-0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#d4698b">
+</a-box>
+<a-entity position="0 -0.4 0" rotation="-16 0 0">
+<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#e8b98d">
+</a-box>
+</a-entity>
+</a-entity>
+<a-entity position="0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#d4698b">
+</a-box>
+<a-entity position="0 -0.4 0" rotation="-16 0 0">
+<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#e8b98d">
+</a-box>
+</a-entity>
+</a-entity>
+<a-cylinder radius="0.05" height="0.09" position="0 1.58 0" color="#e8b98d" >
+</a-cylinder>
+<a-sphere radius="0.15" position="0 1.69 0" color="#e8b98d" >
+</a-sphere>
+<a-sphere radius="0.16" position="0 1.73 -0.01" scale="1 0.8 1" color="#1c1c1c">
+</a-sphere>
+</a-entity>
+</a-entity>
+</a-entity>
+<a-entity class="mover" data-kind="walk" data-lane="wEm" data-gap="1.7" data-dir="-1" data-span="80" position="12.3 0.12 40" rotation="0 180 0" animation="property: position; from: 12.3 0.12 40; to: 12.3 0.12 -40; dur: 56000; delay: 6500; loop: true; easing: linear">
 <a-entity scale="1.01 1.01 1.01">
 <a-entity animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
 <a-entity position="-0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
@@ -8636,7 +8964,7 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-entity>
 </a-entity>
 </a-entity>
-<a-entity class="mover" data-kind="walk" data-lane="wWm" data-gap="1.7" data-dir="-1" data-span="80" position="-12.71 0.12 40" rotation="0 180 0" animation="property: position; from: -12.71 0.12 40; to: -12.71 0.12 -40; dur: 56000; delay: 1300; loop: true; easing: linear">
+<a-entity class="mover" data-kind="walk" data-lane="wWm" data-gap="1.7" data-dir="-1" data-span="80" position="-12.71 0.12 40" rotation="0 180 0" animation="property: position; from: -12.71 0.12 40; to: -12.71 0.12 -40; dur: 56000; delay: 3900; loop: true; easing: linear">
 <a-entity scale="1.00 1.00 1.00">
 <a-entity animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
 <a-entity position="-0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
@@ -8688,7 +9016,7 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-entity>
 </a-entity>
 </a-entity>
-<a-entity class="mover" data-kind="walk" data-lane="wWp" data-gap="1.7" data-dir="1" data-span="80" position="-11.78 0.12 -40" rotation="0 0 0" animation="property: position; from: -11.78 0.12 -40; to: -11.78 0.12 40; dur: 56000; delay: 5200; loop: true; easing: linear">
+<a-entity class="mover" data-kind="walk" data-lane="wWp" data-gap="1.7" data-dir="1" data-span="80" position="-11.78 0.12 -40" rotation="0 0 0" animation="property: position; from: -11.78 0.12 -40; to: -11.78 0.12 40; dur: 56000; delay: 7800; loop: true; easing: linear">
 <a-entity scale="1.02 1.02 1.02">
 <a-entity animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
 <a-entity position="-0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
@@ -8742,7 +9070,7 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-entity>
 </a-entity>
 </a-entity>
-<a-entity class="mover" data-kind="walk" data-lane="wEp" data-gap="1.7" data-dir="1" data-span="80" position="12.77 0.12 -40" rotation="0 0 0" animation="property: position; from: 12.77 0.12 -40; to: 12.77 0.12 40; dur: 56000; delay: 2600; loop: true; easing: linear">
+<a-entity class="mover" data-kind="walk" data-lane="wEp" data-gap="1.7" data-dir="1" data-span="80" position="12.77 0.12 -40" rotation="0 0 0" animation="property: position; from: 12.77 0.12 -40; to: 12.77 0.12 40; dur: 56000; delay: 5200; loop: true; easing: linear">
 <a-entity scale="1.01 1.01 1.01">
 <a-entity animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
 <a-entity position="-0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
@@ -8796,7 +9124,7 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-entity>
 </a-entity>
 </a-entity>
-<a-entity class="mover" data-kind="walk" data-lane="wEm" data-gap="1.7" data-dir="-1" data-span="80" position="11.69 0.12 40" rotation="0 180 0" animation="property: position; from: 11.69 0.12 40; to: 11.69 0.12 -40; dur: 56000; delay: 6500; loop: true; easing: linear">
+<a-entity class="mover" data-kind="walk" data-lane="wEm" data-gap="1.7" data-dir="-1" data-span="80" position="11.69 0.12 40" rotation="0 180 0" animation="property: position; from: 11.69 0.12 40; to: 11.69 0.12 -40; dur: 56000; delay: 9100; loop: true; easing: linear">
 <a-entity scale="0.98 0.98 0.98">
 <a-entity animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
 <a-entity position="-0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
@@ -8850,7 +9178,7 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-entity>
 </a-entity>
 </a-entity>
-<a-entity class="mover" data-kind="walk" data-lane="wWm" data-gap="1.7" data-dir="-1" data-span="80" position="-12 0.12 40" rotation="0 180 0" animation="property: position; from: -12 0.12 40; to: -12 0.12 -40; dur: 56000; delay: 3900; loop: true; easing: linear">
+<a-entity class="mover" data-kind="walk" data-lane="wWm" data-gap="1.7" data-dir="-1" data-span="80" position="-12 0.12 40" rotation="0 180 0" animation="property: position; from: -12 0.12 40; to: -12 0.12 -40; dur: 56000; delay: 6500; loop: true; easing: linear">
 <a-entity scale="1.04 1.04 1.04">
 <a-entity animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
 <a-entity position="-0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
@@ -8902,7 +9230,7 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-entity>
 </a-entity>
 </a-entity>
-<a-entity class="mover" data-kind="walk" data-lane="wWp" data-gap="1.7" data-dir="1" data-span="80" position="-12.65 0.12 -40" rotation="0 0 0" animation="property: position; from: -12.65 0.12 -40; to: -12.65 0.12 40; dur: 56000; delay: 7800; loop: true; easing: linear">
+<a-entity class="mover" data-kind="walk" data-lane="wWp" data-gap="1.7" data-dir="1" data-span="80" position="-12.65 0.12 -40" rotation="0 0 0" animation="property: position; from: -12.65 0.12 -40; to: -12.65 0.12 40; dur: 56000; delay: 10400; loop: true; easing: linear">
 <a-entity scale="0.98 0.98 0.98">
 <a-entity animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
 <a-entity position="-0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
@@ -8954,7 +9282,7 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-entity>
 </a-entity>
 </a-entity>
-<a-entity class="mover" data-kind="walk" data-lane="wEp" data-gap="1.7" data-dir="1" data-span="80" position="12.78 0.12 -40" rotation="0 0 0" animation="property: position; from: 12.78 0.12 -40; to: 12.78 0.12 40; dur: 56000; delay: 5200; loop: true; easing: linear">
+<a-entity class="mover" data-kind="walk" data-lane="wEp" data-gap="1.7" data-dir="1" data-span="80" position="12.78 0.12 -40" rotation="0 0 0" animation="property: position; from: 12.78 0.12 -40; to: 12.78 0.12 40; dur: 56000; delay: 7800; loop: true; easing: linear">
 <a-entity scale="1.00 1.00 1.00">
 <a-entity animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
 <a-entity position="-0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
@@ -9006,7 +9334,7 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-entity>
 </a-entity>
 </a-entity>
-<a-entity class="mover" data-kind="walk" data-lane="wEm" data-gap="1.7" data-dir="-1" data-span="80" position="11.4 0.12 40" rotation="0 180 0" animation="property: position; from: 11.4 0.12 40; to: 11.4 0.12 -40; dur: 56000; delay: 9100; loop: true; easing: linear">
+<a-entity class="mover" data-kind="walk" data-lane="wEm" data-gap="1.7" data-dir="-1" data-span="80" position="11.4 0.12 40" rotation="0 180 0" animation="property: position; from: 11.4 0.12 40; to: 11.4 0.12 -40; dur: 56000; delay: 11700; loop: true; easing: linear">
 <a-entity scale="1.03 1.03 1.03">
 <a-entity animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
 <a-entity position="-0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
@@ -9058,7 +9386,7 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-entity>
 </a-entity>
 </a-entity>
-<a-entity class="mover" data-kind="walk" data-lane="wWm" data-gap="1.7" data-dir="-1" data-span="80" position="-11.47 0.12 40" rotation="0 180 0" animation="property: position; from: -11.47 0.12 40; to: -11.47 0.12 -40; dur: 56000; delay: 6500; loop: true; easing: linear">
+<a-entity class="mover" data-kind="walk" data-lane="wWm" data-gap="1.7" data-dir="-1" data-span="80" position="-11.47 0.12 40" rotation="0 180 0" animation="property: position; from: -11.47 0.12 40; to: -11.47 0.12 -40; dur: 56000; delay: 9100; loop: true; easing: linear">
 <a-entity scale="0.98 0.98 0.98">
 <a-entity animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
 <a-entity position="-0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
@@ -9112,7 +9440,7 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-entity>
 </a-entity>
 </a-entity>
-<a-entity class="mover" data-kind="walk" data-lane="wWp" data-gap="1.7" data-dir="1" data-span="80" position="-11.98 0.12 -40" rotation="0 0 0" animation="property: position; from: -11.98 0.12 -40; to: -11.98 0.12 40; dur: 56000; delay: 10400; loop: true; easing: linear">
+<a-entity class="mover" data-kind="walk" data-lane="wWp" data-gap="1.7" data-dir="1" data-span="80" position="-11.98 0.12 -40" rotation="0 0 0" animation="property: position; from: -11.98 0.12 -40; to: -11.98 0.12 40; dur: 56000; delay: 13000; loop: true; easing: linear">
 <a-entity scale="0.95 0.95 0.95">
 <a-entity animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
 <a-entity position="-0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
@@ -9164,218 +9492,6 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-entity>
 </a-entity>
 </a-entity>
-<a-entity class="mover" data-kind="walk" data-lane="wEp" data-gap="1.7" data-dir="1" data-span="80" position="11.88 0.12 -40" rotation="0 0 0" animation="property: position; from: 11.88 0.12 -40; to: 11.88 0.12 40; dur: 56000; delay: 7800; loop: true; easing: linear">
-<a-entity scale="0.98 0.98 0.98">
-<a-entity animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
-<a-entity position="-0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
-</a-box>
-<a-entity position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 140; dir: alternate; loop: true">
-<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
-</a-box>
-<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
-</a-box>
-</a-entity>
-</a-entity>
-<a-entity position="0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
-<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
-</a-box>
-<a-entity position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 390; dir: alternate; loop: true">
-<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
-</a-box>
-<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
-</a-box>
-</a-entity>
-</a-entity>
-<a-box width="0.4" height="0.2" depth="0.23" position="0 0.99 0" color="#3a3f4a">
-</a-box>
-<a-box width="0.44" height="0.52" depth="0.25" position="0 1.3 0" color="#5b7fa6">
-</a-box>
-<a-entity position="-0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
-<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#5b7fa6">
-</a-box>
-<a-entity position="0 -0.4 0" rotation="-16 0 0">
-<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#d9a066">
-</a-box>
-</a-entity>
-</a-entity>
-<a-entity position="0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#5b7fa6">
-</a-box>
-<a-entity position="0 -0.4 0" rotation="-16 0 0">
-<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#d9a066">
-</a-box>
-</a-entity>
-</a-entity>
-<a-cylinder radius="0.05" height="0.09" position="0 1.58 0" color="#d9a066" >
-</a-cylinder>
-<a-sphere radius="0.15" position="0 1.69 0" color="#d9a066" >
-</a-sphere>
-<a-sphere radius="0.16" position="0 1.73 -0.01" scale="1 0.8 1" color="#4a3423">
-</a-sphere>
-</a-entity>
-</a-entity>
-</a-entity>
-<a-entity class="mover" data-kind="walk" data-lane="wEm" data-gap="1.7" data-dir="-1" data-span="80" position="12.41 0.12 40" rotation="0 180 0" animation="property: position; from: 12.41 0.12 40; to: 12.41 0.12 -40; dur: 56000; delay: 11700; loop: true; easing: linear">
-<a-entity scale="0.95 0.95 0.95">
-<a-entity animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
-<a-entity position="-0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
-</a-box>
-<a-entity position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 140; dir: alternate; loop: true">
-<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
-</a-box>
-<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
-</a-box>
-</a-entity>
-</a-entity>
-<a-entity position="0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
-<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
-</a-box>
-<a-entity position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 390; dir: alternate; loop: true">
-<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
-</a-box>
-<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
-</a-box>
-</a-entity>
-</a-entity>
-<a-box width="0.4" height="0.2" depth="0.23" position="0 0.99 0" color="#3a3f4a">
-</a-box>
-<a-box width="0.44" height="0.52" depth="0.25" position="0 1.3 0" color="#e0a83c">
-</a-box>
-<a-entity position="-0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
-<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#e0a83c">
-</a-box>
-<a-entity position="0 -0.4 0" rotation="-16 0 0">
-<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#c68850">
-</a-box>
-</a-entity>
-</a-entity>
-<a-entity position="0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#e0a83c">
-</a-box>
-<a-entity position="0 -0.4 0" rotation="-16 0 0">
-<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#c68850">
-</a-box>
-</a-entity>
-</a-entity>
-<a-cylinder radius="0.05" height="0.09" position="0 1.58 0" color="#c68850" >
-</a-cylinder>
-<a-sphere radius="0.15" position="0 1.69 0" color="#c68850" >
-</a-sphere>
-<a-sphere radius="0.16" position="0 1.73 -0.01" scale="1 0.8 1" color="#4a3423">
-</a-sphere>
-<a-box width="0.36" height="0.46" depth="0.17" position="0 1.32 -0.21" color="#7a4a2f">
-</a-box>
-</a-entity>
-</a-entity>
-</a-entity>
-<a-entity class="mover" data-kind="walk" data-lane="wWm" data-gap="1.7" data-dir="-1" data-span="80" position="-12.47 0.12 40" rotation="0 180 0" animation="property: position; from: -12.47 0.12 40; to: -12.47 0.12 -40; dur: 56000; delay: 9100; loop: true; easing: linear">
-<a-entity scale="0.94 0.94 0.94">
-<a-entity animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
-<a-entity position="-0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
-</a-box>
-<a-entity position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 140; dir: alternate; loop: true">
-<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
-</a-box>
-<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
-</a-box>
-</a-entity>
-</a-entity>
-<a-entity position="0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
-<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
-</a-box>
-<a-entity position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 390; dir: alternate; loop: true">
-<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
-</a-box>
-<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
-</a-box>
-</a-entity>
-</a-entity>
-<a-box width="0.4" height="0.2" depth="0.23" position="0 0.99 0" color="#3a3f4a">
-</a-box>
-<a-box width="0.44" height="0.52" depth="0.25" position="0 1.3 0" color="#3f6fb5">
-</a-box>
-<a-entity position="-0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
-<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#3f6fb5">
-</a-box>
-<a-entity position="0 -0.4 0" rotation="-16 0 0">
-<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#c68850">
-</a-box>
-</a-entity>
-</a-entity>
-<a-entity position="0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#3f6fb5">
-</a-box>
-<a-entity position="0 -0.4 0" rotation="-16 0 0">
-<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#c68850">
-</a-box>
-</a-entity>
-</a-entity>
-<a-cylinder radius="0.05" height="0.09" position="0 1.58 0" color="#c68850" >
-</a-cylinder>
-<a-sphere radius="0.15" position="0 1.69 0" color="#c68850" >
-</a-sphere>
-<a-sphere radius="0.16" position="0 1.73 -0.01" scale="1 0.8 1" color="#26221f">
-</a-sphere>
-</a-entity>
-</a-entity>
-</a-entity>
-<a-entity class="mover" data-kind="walk" data-lane="wWp" data-gap="1.7" data-dir="1" data-span="80" position="-12.66 0.12 -40" rotation="0 0 0" animation="property: position; from: -12.66 0.12 -40; to: -12.66 0.12 40; dur: 56000; delay: 13000; loop: true; easing: linear">
-<a-entity scale="0.97 0.97 0.97">
-<a-entity animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
-<a-entity position="-0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
-</a-box>
-<a-entity position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 140; dir: alternate; loop: true">
-<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
-</a-box>
-<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
-</a-box>
-</a-entity>
-</a-entity>
-<a-entity position="0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
-<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
-</a-box>
-<a-entity position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 390; dir: alternate; loop: true">
-<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
-</a-box>
-<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
-</a-box>
-</a-entity>
-</a-entity>
-<a-box width="0.4" height="0.2" depth="0.23" position="0 0.99 0" color="#3a3f4a">
-</a-box>
-<a-box width="0.44" height="0.52" depth="0.25" position="0 1.3 0" color="#4d9e57">
-</a-box>
-<a-entity position="-0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
-<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#4d9e57">
-</a-box>
-<a-entity position="0 -0.4 0" rotation="-16 0 0">
-<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#e8b98d">
-</a-box>
-</a-entity>
-</a-entity>
-<a-entity position="0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#4d9e57">
-</a-box>
-<a-entity position="0 -0.4 0" rotation="-16 0 0">
-<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#e8b98d">
-</a-box>
-</a-entity>
-</a-entity>
-<a-cylinder radius="0.05" height="0.09" position="0 1.58 0" color="#e8b98d" >
-</a-cylinder>
-<a-sphere radius="0.15" position="0 1.69 0" color="#e8b98d" >
-</a-sphere>
-<a-sphere radius="0.16" position="0 1.73 -0.01" scale="1 0.8 1" color="#26221f">
-</a-sphere>
-<a-box width="0.36" height="0.46" depth="0.17" position="0 1.32 -0.21" color="#31517d">
-</a-box>
-</a-entity>
-</a-entity>
-</a-entity>
 <a-entity class="mover" data-kind="bike" data-lane="sbEm" data-gap="3" data-dir="-1" data-span="112" position="13.3 0.12 56" rotation="0 180 0" animation="property: position; from: 13.3 0.12 56; to: 13.3 0.12 -56; dur: 26000; delay: 0; loop: true; easing: linear">
 <a-cylinder radius="0.05" height="0.75" position="-0.28 0.62 0" color="#333a44" rotation="20 0 0">
 </a-cylinder>
@@ -9405,15 +9521,15 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 <a-box width="0.13" height="0.62" depth="0.15" position="0 -0.3 0" color="#3a3f4a">
 </a-box>
 </a-entity>
-<a-box width="0.42" height="0.58" depth="0.23" position="0 1.32 0.02" color="#e0a83c" rotation="12 0 0">
+<a-box width="0.42" height="0.58" depth="0.23" position="0 1.32 0.02" color="#4d9e57" rotation="12 0 0">
 </a-box>
-<a-box width="0.1" height="0.55" depth="0.12" position="-0.27 1.35 0.22" color="#e0a83c" rotation="55 0 0">
+<a-box width="0.1" height="0.55" depth="0.12" position="-0.27 1.35 0.22" color="#4d9e57" rotation="55 0 0">
 </a-box>
-<a-box width="0.1" height="0.55" depth="0.12" position="0.27 1.35 0.22" color="#e0a83c" rotation="55 0 0">
+<a-box width="0.1" height="0.55" depth="0.12" position="0.27 1.35 0.22" color="#4d9e57" rotation="55 0 0">
 </a-box>
-<a-sphere radius="0.15" position="0 1.78 0.05" color="#e8b98d" >
+<a-sphere radius="0.15" position="0 1.78 0.05" color="#d9a066" >
 </a-sphere>
-<a-sphere radius="0.16" position="0 1.82 0.03" scale="1 0.8 1" color="#26221f">
+<a-sphere radius="0.16" position="0 1.82 0.03" scale="1 0.8 1" color="#7a4a2f">
 </a-sphere>
 </a-entity>
 <a-entity class="mover" data-kind="bike" data-lane="sbWp" data-gap="3" data-dir="1" data-span="112" position="-13.3 0.12 -56" rotation="0 0 0" animation="property: position; from: -13.3 0.12 -56; to: -13.3 0.12 56; dur: 26000; delay: 3000; loop: true; easing: linear">
@@ -9451,7 +9567,7 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-box>
 <a-box width="0.1" height="0.55" depth="0.12" position="0.27 1.35 0.22" color="#e0a83c" rotation="55 0 0">
 </a-box>
-<a-sphere radius="0.15" position="0 1.78 0.05" color="#c68850" >
+<a-sphere radius="0.15" position="0 1.78 0.05" color="#d9a066" >
 </a-sphere>
 <a-sphere radius="0.16" position="0 1.82 0.03" scale="1 0.8 1" color="#4a3423">
 </a-sphere>
@@ -9485,13 +9601,13 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 <a-box width="0.13" height="0.62" depth="0.15" position="0 -0.3 0" color="#3a3f4a">
 </a-box>
 </a-entity>
-<a-box width="0.42" height="0.58" depth="0.23" position="0 1.32 0.02" color="#d4698b" rotation="12 0 0">
+<a-box width="0.42" height="0.58" depth="0.23" position="0 1.32 0.02" color="#4fb3bf" rotation="12 0 0">
 </a-box>
-<a-box width="0.1" height="0.55" depth="0.12" position="-0.27 1.35 0.22" color="#d4698b" rotation="55 0 0">
+<a-box width="0.1" height="0.55" depth="0.12" position="-0.27 1.35 0.22" color="#4fb3bf" rotation="55 0 0">
 </a-box>
-<a-box width="0.1" height="0.55" depth="0.12" position="0.27 1.35 0.22" color="#d4698b" rotation="55 0 0">
+<a-box width="0.1" height="0.55" depth="0.12" position="0.27 1.35 0.22" color="#4fb3bf" rotation="55 0 0">
 </a-box>
-<a-sphere radius="0.15" position="0 1.78 0.05" color="#c68850" >
+<a-sphere radius="0.15" position="0 1.78 0.05" color="#e8b98d" >
 </a-sphere>
 <a-sphere radius="0.16" position="0 1.82 0.03" scale="1 0.8 1" color="#6e6e6e">
 </a-sphere>
@@ -9525,15 +9641,15 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 <a-box width="0.13" height="0.62" depth="0.15" position="0 -0.3 0" color="#3a3f4a">
 </a-box>
 </a-entity>
-<a-box width="0.42" height="0.58" depth="0.23" position="0 1.32 0.02" color="#c0504d" rotation="12 0 0">
+<a-box width="0.42" height="0.58" depth="0.23" position="0 1.32 0.02" color="#4fb3bf" rotation="12 0 0">
 </a-box>
-<a-box width="0.1" height="0.55" depth="0.12" position="-0.27 1.35 0.22" color="#c0504d" rotation="55 0 0">
+<a-box width="0.1" height="0.55" depth="0.12" position="-0.27 1.35 0.22" color="#4fb3bf" rotation="55 0 0">
 </a-box>
-<a-box width="0.1" height="0.55" depth="0.12" position="0.27 1.35 0.22" color="#c0504d" rotation="55 0 0">
+<a-box width="0.1" height="0.55" depth="0.12" position="0.27 1.35 0.22" color="#4fb3bf" rotation="55 0 0">
 </a-box>
-<a-sphere radius="0.15" position="0 1.78 0.05" color="#e8b98d" >
+<a-sphere radius="0.15" position="0 1.78 0.05" color="#c68850" >
 </a-sphere>
-<a-sphere radius="0.16" position="0 1.82 0.03" scale="1 0.8 1" color="#26221f">
+<a-sphere radius="0.16" position="0 1.82 0.03" scale="1 0.8 1" color="#4a3423">
 </a-sphere>
 </a-entity>
 <a-entity class="mover crosser" data-kind="walk" data-rot="90" position="-10.1 0 7" animation="property: position; from: -10.1 0 7; to: 10.1 0 7; dur: 19000; delay: 0; dir: alternate; loop: true; easing: linear">
@@ -9561,29 +9677,29 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-entity>
 <a-box width="0.4" height="0.2" depth="0.23" position="0 0.99 0" color="#3a3f4a">
 </a-box>
-<a-box width="0.44" height="0.52" depth="0.25" position="0 1.3 0" color="#d4698b">
+<a-box width="0.44" height="0.52" depth="0.25" position="0 1.3 0" color="#3f6fb5">
 </a-box>
 <a-entity position="-0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
-<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#d4698b">
+<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#3f6fb5">
 </a-box>
 <a-entity position="0 -0.4 0" rotation="-16 0 0">
-<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#a06844">
+<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#e8b98d">
 </a-box>
 </a-entity>
 </a-entity>
 <a-entity position="0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#d4698b">
+<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#3f6fb5">
 </a-box>
 <a-entity position="0 -0.4 0" rotation="-16 0 0">
-<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#a06844">
+<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#e8b98d">
 </a-box>
 </a-entity>
 </a-entity>
-<a-cylinder radius="0.05" height="0.09" position="0 1.58 0" color="#a06844" >
+<a-cylinder radius="0.05" height="0.09" position="0 1.58 0" color="#e8b98d" >
 </a-cylinder>
-<a-sphere radius="0.15" position="0 1.69 0" color="#a06844" >
+<a-sphere radius="0.15" position="0 1.69 0" color="#e8b98d" >
 </a-sphere>
-<a-sphere radius="0.16" position="0 1.73 -0.01" scale="1 0.8 1" color="#6e6e6e">
+<a-sphere radius="0.16" position="0 1.73 -0.01" scale="1 0.8 1" color="#26221f">
 </a-sphere>
 </a-entity>
 </a-entity>
@@ -9613,32 +9729,30 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-entity>
 <a-box width="0.4" height="0.2" depth="0.23" position="0 0.99 0" color="#3a3f4a">
 </a-box>
-<a-box width="0.44" height="0.52" depth="0.25" position="0 1.3 0" color="#7a5fb0">
+<a-box width="0.44" height="0.52" depth="0.25" position="0 1.3 0" color="#3f6fb5">
 </a-box>
 <a-entity position="-0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
-<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#7a5fb0">
+<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#3f6fb5">
 </a-box>
 <a-entity position="0 -0.4 0" rotation="-16 0 0">
-<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#c68850">
+<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#e8b98d">
 </a-box>
 </a-entity>
 </a-entity>
 <a-entity position="0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#7a5fb0">
+<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#3f6fb5">
 </a-box>
 <a-entity position="0 -0.4 0" rotation="-16 0 0">
-<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#c68850">
+<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#e8b98d">
 </a-box>
 </a-entity>
 </a-entity>
-<a-cylinder radius="0.05" height="0.09" position="0 1.58 0" color="#c68850" >
+<a-cylinder radius="0.05" height="0.09" position="0 1.58 0" color="#e8b98d" >
 </a-cylinder>
-<a-sphere radius="0.15" position="0 1.69 0" color="#c68850" >
+<a-sphere radius="0.15" position="0 1.69 0" color="#e8b98d" >
 </a-sphere>
-<a-sphere radius="0.16" position="0 1.73 -0.01" scale="1 0.8 1" color="#1c1c1c">
+<a-sphere radius="0.16" position="0 1.73 -0.01" scale="1 0.8 1" color="#26221f">
 </a-sphere>
-<a-box width="0.36" height="0.46" depth="0.17" position="0 1.32 -0.21" color="#7a4a2f">
-</a-box>
 </a-entity>
 </a-entity>
 </a-entity>
@@ -10139,10 +10253,10 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-entity>
 <a-box width="0.4" height="0.2" depth="0.23" position="0 0.99 0" color="#3a3f4a">
 </a-box>
-<a-box width="0.44" height="0.52" depth="0.25" position="0 1.3 0" color="#d4698b">
+<a-box width="0.44" height="0.52" depth="0.25" position="0 1.3 0" color="#4d9e57">
 </a-box>
 <a-entity position="-0.3 1.44 0">
-<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#d4698b">
+<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#4d9e57">
 </a-box>
 <a-entity position="0 -0.4 0" rotation="-16 0 0">
 <a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#d9a066">
@@ -10150,7 +10264,7 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-entity>
 </a-entity>
 <a-entity position="0.3 1.44 0">
-<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#d4698b">
+<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#4d9e57">
 </a-box>
 <a-entity position="0 -0.4 0" rotation="-16 0 0">
 <a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#d9a066">
@@ -10161,7 +10275,7 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-cylinder>
 <a-sphere radius="0.15" position="0 1.69 0" color="#d9a066" >
 </a-sphere>
-<a-sphere radius="0.16" position="0 1.73 -0.01" scale="1 0.8 1" color="#4a3423">
+<a-sphere radius="0.16" position="0 1.73 -0.01" scale="1 0.8 1" color="#1c1c1c">
 </a-sphere>
 </a-entity>
 <a-entity position="0 0.3 -11">
@@ -10187,29 +10301,29 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-entity>
 <a-box width="0.4" height="0.2" depth="0.23" position="0 0.99 0" color="#3a3f4a">
 </a-box>
-<a-box width="0.44" height="0.52" depth="0.25" position="0 1.3 0" color="#5b7fa6">
+<a-box width="0.44" height="0.52" depth="0.25" position="0 1.3 0" color="#c0504d">
 </a-box>
 <a-entity position="-0.3 1.44 0">
-<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#5b7fa6">
+<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#c0504d">
 </a-box>
 <a-entity position="0 -0.4 0" rotation="-16 0 0">
-<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#a06844">
+<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#e8b98d">
 </a-box>
 </a-entity>
 </a-entity>
 <a-entity position="0.3 1.44 0">
-<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#5b7fa6">
+<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#c0504d">
 </a-box>
 <a-entity position="0 -0.4 0" rotation="-16 0 0">
-<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#a06844">
+<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#e8b98d">
 </a-box>
 </a-entity>
 </a-entity>
-<a-cylinder radius="0.05" height="0.09" position="0 1.58 0" color="#a06844" >
+<a-cylinder radius="0.05" height="0.09" position="0 1.58 0" color="#e8b98d" >
 </a-cylinder>
-<a-sphere radius="0.15" position="0 1.69 0" color="#a06844" >
+<a-sphere radius="0.15" position="0 1.69 0" color="#e8b98d" >
 </a-sphere>
-<a-sphere radius="0.16" position="0 1.73 -0.01" scale="1 0.8 1" color="#26221f">
+<a-sphere radius="0.16" position="0 1.73 -0.01" scale="1 0.8 1" color="#4a3423">
 </a-sphere>
 </a-entity>
 <a-entity position="0 0.3 -5">
@@ -10235,29 +10349,29 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-entity>
 <a-box width="0.4" height="0.2" depth="0.23" position="0 0.99 0" color="#3a3f4a">
 </a-box>
-<a-box width="0.44" height="0.52" depth="0.25" position="0 1.3 0" color="#7a5fb0">
+<a-box width="0.44" height="0.52" depth="0.25" position="0 1.3 0" color="#e0a83c">
 </a-box>
 <a-entity position="-0.3 1.44 0">
-<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#7a5fb0">
+<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#e0a83c">
 </a-box>
 <a-entity position="0 -0.4 0" rotation="-16 0 0">
-<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#d9a066">
+<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#e8b98d">
 </a-box>
 </a-entity>
 </a-entity>
 <a-entity position="0.3 1.44 0">
-<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#7a5fb0">
+<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#e0a83c">
 </a-box>
 <a-entity position="0 -0.4 0" rotation="-16 0 0">
-<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#d9a066">
+<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#e8b98d">
 </a-box>
 </a-entity>
 </a-entity>
-<a-cylinder radius="0.05" height="0.09" position="0 1.58 0" color="#d9a066" >
+<a-cylinder radius="0.05" height="0.09" position="0 1.58 0" color="#e8b98d" >
 </a-cylinder>
-<a-sphere radius="0.15" position="0 1.69 0" color="#d9a066" >
+<a-sphere radius="0.15" position="0 1.69 0" color="#e8b98d" >
 </a-sphere>
-<a-sphere radius="0.16" position="0 1.73 -0.01" scale="1 0.8 1" color="#1c1c1c">
+<a-sphere radius="0.16" position="0 1.73 -0.01" scale="1 0.8 1" color="#26221f">
 </a-sphere>
 </a-entity>
 <a-cylinder radius="0.05" height="2" position="3.1 1 -16" color="#3a3f44" >
@@ -12215,6 +12329,22 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-sphere>
 <a-sphere radius="0.13" position="0.85 0.95 4.78" color="#fff6c9" >
 </a-sphere>
+<a-box width="1.7" height="0.16" depth="3.4" position="0 2.93 -0.4" color="#cfd4d8" >
+</a-box>
+<a-box width="1.25" height="0.36" depth="0.06" position="0 2.6 4.8" color="#22262e" >
+</a-box>
+<a-box width="1.05" height="0.2" depth="0.07" position="0 2.6 4.81" color="#ffd76a" >
+</a-box>
+<a-box width="0.07" height="0.26" depth="0.16" position="-1.3 2.05 4.5" color="#22262e" >
+</a-box>
+<a-box width="0.07" height="0.26" depth="0.16" position="1.3 2.05 4.5" color="#22262e" >
+</a-box>
+<a-box width="2.44" height="0.16" depth="9.54" position="0 1.02 0" color="#f5f5f0" >
+</a-box>
+<a-sphere radius="0.09" position="-0.85 0.95 -4.78" color="#e0483e" >
+</a-sphere>
+<a-sphere radius="0.09" position="0.85 0.95 -4.78" color="#e0483e" >
+</a-sphere>
 <a-entity position="0 3.05 0" animation="property: rotation; from: 0 0 0; to: 0 360 0; dur: 1200; loop: true; easing: linear">
 <a-cylinder radius="0.17" height="0.14" position="0 0 0" color="#22262e" >
 </a-cylinder>
@@ -13865,6 +13995,22 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-sphere>
 <a-sphere radius="0.13" position="0.85 0.95 4.78" color="#fff6c9" >
 </a-sphere>
+<a-box width="1.7" height="0.16" depth="3.4" position="0 2.93 -0.4" color="#cfd4d8" >
+</a-box>
+<a-box width="1.25" height="0.36" depth="0.06" position="0 2.6 4.8" color="#22262e" >
+</a-box>
+<a-box width="1.05" height="0.2" depth="0.07" position="0 2.6 4.81" color="#ffd76a" >
+</a-box>
+<a-box width="0.07" height="0.26" depth="0.16" position="-1.3 2.05 4.5" color="#22262e" >
+</a-box>
+<a-box width="0.07" height="0.26" depth="0.16" position="1.3 2.05 4.5" color="#22262e" >
+</a-box>
+<a-box width="2.44" height="0.16" depth="9.54" position="0 1.02 0" color="#f5f5f0" >
+</a-box>
+<a-sphere radius="0.09" position="-0.85 0.95 -4.78" color="#e0483e" >
+</a-sphere>
+<a-sphere radius="0.09" position="0.85 0.95 -4.78" color="#e0483e" >
+</a-sphere>
 <a-entity class="spin" position="-1.2 0.48 -3.4" animation="property: rotation; from: 0 0 0; to: 360 0 0; dur: 420; loop: true; easing: linear">
 <a-cylinder radius="0.48" height="0.14" rotation="0 0 90" color="#1c1c22">
 </a-cylinder>
@@ -14809,7 +14955,7 @@ if(loc&&loc.id!=='loc'+cur){ el.setAttribute('animation','enabled',false); retur
 var en=!PAUSED&&SPD[kind]>0;
 if(el.classList.contains('mover')||el.classList.contains('spin')){
 var mv=moverOf(el);
-if(mv&&mv.getAttribute('data-stop')==='1') en=false;
+if(mv&&(mv.getAttribute('data-stop')==='1'||mv.getAttribute('data-sig')==='1')) en=false;
 }
 el.setAttribute('animation','enabled',en);
 }
@@ -14913,6 +15059,68 @@ for(var q2=0;q2<sp2.length;q2++) applyState(sp2[q2]);
 }catch(e){}
 }
 setInterval(trafficControl,150);
+
+/* ===== 信号連動（広島のみ）：黄・赤の間、停止線の手前で車両を止める ===== */
+function signalControl(){
+try{
+var scene=$('loc6'); if(!scene) return;
+var want=(cur===6&&typeof phase!=='undefined'&&phase!==0);
+var els=scene.querySelectorAll('.mover[data-lane]');
+for(var i=0;i<els.length;i++){
+var el=els[i], kind=el.getAttribute('data-kind');
+if(kind!=='car'&&kind!=='bus'&&kind!=='bike') continue;
+var on=false;
+if(want){
+var vis=el.getAttribute('visible');
+if(vis!==false&&vis!=='false'){
+var dir=+(el.getAttribute('data-dir')||1);
+var z=el.getAttribute('position').z;
+var front=kind==='bus'?4.9:(kind==='bike'?1.0:2.4);
+var dist=dir>0? (5.3-(z+front)) : ((z-front)-8.7);
+on=dist>0.2&&dist<=4.2;
+}
+}
+var has=el.getAttribute('data-sig')==='1';
+if(on!==has){
+el.setAttribute('data-sig',on?'1':'0');
+applyState(el);
+var sp=el.querySelectorAll('.spin');
+for(var q=0;q<sp.length;q++) applyState(sp[q]);
+}
+}
+}catch(e){}
+}
+setInterval(signalControl,200);
+
+/* ===== 影（広島のみ）：太陽の影をONにし、広島の全メッシュに影を付け外しする ===== */
+var lastShadowCur=-1, shadowTick=0;
+function shadowControl(){
+shadowTick++;
+try{
+var sun=$('sun'); if(!sun) return;
+if(cur===6){
+// rendererはシーン初期化後に現れるため、毎回チェックして直接ONにする（属性だけでは有効化されない）
+var sc=document.querySelector('a-scene');
+if(sc&&sc.renderer&&!sc.renderer.shadowMap.enabled){
+sc.renderer.shadowMap.enabled=true;
+sc.renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+sc.object3D.traverse(function(o){ if(o.isMesh){ var ms=Array.isArray(o.material)?o.material:[o.material]; ms.forEach(function(m){ if(m) m.needsUpdate=true; }); } });
+}
+if(cur!==lastShadowCur){
+sun.setAttribute('light','castShadow',true);
+}
+// GLBは非同期で読み込まれるため、広島表示中は定期的に走査して影フラグを付け直す
+if(shadowTick%8===1){
+var loc=$('loc6');
+if(loc) loc.object3D.traverse(function(o){ if(o.isMesh){ o.castShadow=true; o.receiveShadow=true; } });
+}
+}else if(cur!==lastShadowCur){
+sun.setAttribute('light','castShadow',false);
+}
+lastShadowCur=cur;
+}catch(e){}
+}
+setInterval(shadowControl,400);
 
 /* ===== 横断者：往復の復路では体の向きを反転する（後ろ向き歩行の防止） ===== */
 function flipCrossers(){
