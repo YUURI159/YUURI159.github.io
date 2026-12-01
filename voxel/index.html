@@ -3573,7 +3573,7 @@ if(loc&&loc.id!=='loc'+cur){ el.setAttribute('animation','enabled',false); retur
 var en=!PAUSED&&SPD[kind]>0;
 if(el.classList.contains('mover')||el.classList.contains('spin')){
 var mv=moverOf(el);
-if(mv&&(mv.getAttribute('data-stop')==='1'||mv.getAttribute('data-sig')==='1')) en=false;
+if(mv&&(mv.getAttribute('data-stop')==='1'||mv.getAttribute('data-sig')==='1'||mv.getAttribute('data-busstop')==='1')) en=false;
 }
 el.setAttribute('animation','enabled',en);
 }
@@ -3736,6 +3736,58 @@ for(var q=0;q<sp.length;q++) applyState(sp[q]);
 }catch(e){}
 }
 setInterval(signalControl,200);
+
+/* ===== バス停：バス（data-gap=13）が標識の前で約4秒停車する ===== */
+var busState = new Map(); // el -> {until, served, prev}
+function busStopControl(){
+try{
+var loc = $('loc'+cur); if(!loc) return;
+var now = performance.now();
+var buses = loc.querySelectorAll('.mover[data-gap="13"]');
+for(var i=0;i<buses.length;i++){
+var el = buses[i];
+var st = busState.get(el);
+if(!st){ st = {until:0, served:false, prev:1e9}; busState.set(el, st); }
+if(el.getAttribute('data-busstop')==='1'){
+if(now >= st.until){
+el.removeAttribute('data-busstop');
+st.served = true;
+applyState(el);
+var sp0 = el.querySelectorAll('.spin');
+for(var q=0;q<sp0.length;q++) applyState(sp0[q]);
+}
+continue;
+}
+if(PAUSED || (SPD.car||1) <= 0) continue;
+if(el.object3D && !el.object3D.visible) continue;
+var pos = el.getAttribute('position'); if(!pos || pos.z === undefined) continue;
+var dir = +(el.getAttribute('data-dir')||0); if(!dir) continue;
+var signZ = (pos.x > 0) ? -14 : 16; // baseSceneのバス停標識の位置（東=-14、西=16）
+var target = signZ - dir * 4.78;    // バスの先頭が標識に来る中心位置
+var dist = (target - pos.z) * dir;  // 停車位置までの距離（正＝手前）
+if(st.served && Math.abs(dist) > 10) st.served = false;
+if(!st.served && st.prev > 0.4 && dist <= 0.4){
+// 検出遅れで行き過ぎた分を、停車位置ちょうどまで巻き戻す
+try{
+var aa = parseAnim(el);
+var fz = +(v3str(aa.from)||'').split(' ')[2], tzz = +(v3str(aa.to)||'').split(' ')[2];
+var dd = +(aa.dur||0), dl = +(aa.delay||0);
+if(dd && tzz !== fz){
+var inst2 = el.components && el.components.animation && el.components.animation.animation;
+if(inst2) inst2.seek(((target - fz) / (tzz - fz)) * dd); // instanceのdurationはdelayを含まない
+}
+}catch(e){}
+el.setAttribute('data-busstop','1');
+st.until = now + 4000;
+applyState(el);
+var sp1 = el.querySelectorAll('.spin');
+for(var q2=0;q2<sp1.length;q2++) applyState(sp1[q2]);
+}
+st.prev = dist;
+}
+}catch(e){}
+}
+setInterval(busStopControl,150);
 
 /* ===== 影（広島のみ）：太陽の影をONにし、広島の全メッシュに影を付け外しする ===== */
 var lastShadowCur=-1, shadowTick=0;
