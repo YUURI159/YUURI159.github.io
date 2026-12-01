@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#dcebf5">
 <meta name="description" content="日本各地10地点の道路空間を切り替えて体験できるVRデモ">
-<title>神戸 VR（マイクラ風）</title>
+<title>神戸 VR（ブロック版）</title>
 <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
 <style>
 :root {
@@ -100,8 +100,8 @@ max-height: min(48dvh, 430px); padding:12px; border-radius:13px;
 </head>
 <body>
 <div id="ui">
-<h1>神戸 VR 〜マイクラ風〜</h1>
-<p class="sub">神戸市の道路空間をマイクラ風に再現</p>
+<h1>神戸 VR 〜ブロック版〜</h1>
+<p class="sub">神戸市の道路空間をブロック状に再現</p>
 <select id="locSel"><option value="0" selected>神戸市</option></select>
 <div id="nav"><button id="prevBtn" type="button">◀ 前の地点</button><button id="nextBtn" type="button">次の地点 ▶</button></div>
 <div id="feat"></div>
@@ -1015,12 +1015,18 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-box>
 </a-entity>
 </a-entity>
-<a-cylinder radius="0.05" height="0.09" position="0 1.58 0" color="#d9a066" >
-</a-cylinder>
-<a-sphere radius="0.15" position="0 1.69 0" color="#d9a066" >
-</a-sphere>
-<a-sphere radius="0.16" position="0 1.73 -0.01" scale="1 0.8 1" color="#4a3423">
-</a-sphere>
+<a-box width="0.11" height="0.1" depth="0.11" position="0 1.58 0" color="#d9a066" >
+</a-box>
+<a-box width="0.31" height="0.33" depth="0.31" position="0 1.74 0" color="#d9a066" >
+</a-box>
+<a-box width="0.33" height="0.11" depth="0.33" position="0 1.93 0" color="#4a3423" >
+</a-box>
+<a-box width="0.33" height="0.2" depth="0.05" position="0 1.8 -0.15" color="#4a3423" >
+</a-box>
+<a-box width="0.05" height="0.06" depth="0.01" position="-0.07 1.76 0.16" color="#26221f" >
+</a-box>
+<a-box width="0.05" height="0.06" depth="0.01" position="0.07 1.76 0.16" color="#26221f" >
+</a-box>
 <a-box width="0.36" height="0.46" depth="0.17" position="0 1.32 -0.21" color="#8a2f35">
 </a-box>
 </a-entity>
@@ -1069,12 +1075,18 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-box>
 </a-entity>
 </a-entity>
-<a-cylinder radius="0.05" height="0.09" position="0 1.58 0" color="#a06844" >
-</a-cylinder>
-<a-sphere radius="0.15" position="0 1.69 0" color="#a06844" >
-</a-sphere>
-<a-sphere radius="0.16" position="0 1.73 -0.01" scale="1 0.8 1" color="#26221f">
-</a-sphere>
+<a-box width="0.11" height="0.1" depth="0.11" position="0 1.58 0" color="#a06844" >
+</a-box>
+<a-box width="0.31" height="0.33" depth="0.31" position="0 1.74 0" color="#a06844" >
+</a-box>
+<a-box width="0.33" height="0.11" depth="0.33" position="0 1.93 0" color="#26221f" >
+</a-box>
+<a-box width="0.33" height="0.2" depth="0.05" position="0 1.8 -0.15" color="#26221f" >
+</a-box>
+<a-box width="0.05" height="0.06" depth="0.01" position="-0.07 1.76 0.16" color="#26221f" >
+</a-box>
+<a-box width="0.05" height="0.06" depth="0.01" position="0.07 1.76 0.16" color="#26221f" >
+</a-box>
 </a-entity>
 </a-entity>
 </a-entity>
@@ -1121,12 +1133,18 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-box>
 </a-entity>
 </a-entity>
-<a-cylinder radius="0.05" height="0.09" position="0 1.58 0" color="#c68850" >
-</a-cylinder>
-<a-sphere radius="0.15" position="0 1.69 0" color="#c68850" >
-</a-sphere>
-<a-sphere radius="0.16" position="0 1.73 -0.01" scale="1 0.8 1" color="#6e6e6e">
-</a-sphere>
+<a-box width="0.11" height="0.1" depth="0.11" position="0 1.58 0" color="#c68850" >
+</a-box>
+<a-box width="0.31" height="0.33" depth="0.31" position="0 1.74 0" color="#c68850" >
+</a-box>
+<a-box width="0.33" height="0.11" depth="0.33" position="0 1.93 0" color="#6e6e6e" >
+</a-box>
+<a-box width="0.33" height="0.2" depth="0.05" position="0 1.8 -0.15" color="#6e6e6e" >
+</a-box>
+<a-box width="0.05" height="0.06" depth="0.01" position="-0.07 1.76 0.16" color="#26221f" >
+</a-box>
+<a-box width="0.05" height="0.06" depth="0.01" position="0.07 1.76 0.16" color="#26221f" >
+</a-box>
 </a-entity>
 </a-entity>
 </a-entity>
@@ -1173,12 +1191,18 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-box>
 </a-entity>
 </a-entity>
-<a-cylinder radius="0.05" height="0.09" position="0 1.58 0" color="#c68850" >
-</a-cylinder>
-<a-sphere radius="0.15" position="0 1.69 0" color="#c68850" >
-</a-sphere>
-<a-sphere radius="0.16" position="0 1.73 -0.01" scale="1 0.8 1" color="#26221f">
-</a-sphere>
+<a-box width="0.11" height="0.1" depth="0.11" position="0 1.58 0" color="#c68850" >
+</a-box>
+<a-box width="0.31" height="0.33" depth="0.31" position="0 1.74 0" color="#c68850" >
+</a-box>
+<a-box width="0.33" height="0.11" depth="0.33" position="0 1.93 0" color="#26221f" >
+</a-box>
+<a-box width="0.33" height="0.2" depth="0.05" position="0 1.8 -0.15" color="#26221f" >
+</a-box>
+<a-box width="0.05" height="0.06" depth="0.01" position="-0.07 1.76 0.16" color="#26221f" >
+</a-box>
+<a-box width="0.05" height="0.06" depth="0.01" position="0.07 1.76 0.16" color="#26221f" >
+</a-box>
 </a-entity>
 </a-entity>
 </a-entity>
@@ -1225,12 +1249,18 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-box>
 </a-entity>
 </a-entity>
-<a-cylinder radius="0.05" height="0.09" position="0 1.58 0" color="#a06844" >
-</a-cylinder>
-<a-sphere radius="0.15" position="0 1.69 0" color="#a06844" >
-</a-sphere>
-<a-sphere radius="0.16" position="0 1.73 -0.01" scale="1 0.8 1" color="#26221f">
-</a-sphere>
+<a-box width="0.11" height="0.1" depth="0.11" position="0 1.58 0" color="#a06844" >
+</a-box>
+<a-box width="0.31" height="0.33" depth="0.31" position="0 1.74 0" color="#a06844" >
+</a-box>
+<a-box width="0.33" height="0.11" depth="0.33" position="0 1.93 0" color="#26221f" >
+</a-box>
+<a-box width="0.33" height="0.2" depth="0.05" position="0 1.8 -0.15" color="#26221f" >
+</a-box>
+<a-box width="0.05" height="0.06" depth="0.01" position="-0.07 1.76 0.16" color="#26221f" >
+</a-box>
+<a-box width="0.05" height="0.06" depth="0.01" position="0.07 1.76 0.16" color="#26221f" >
+</a-box>
 </a-entity>
 </a-entity>
 </a-entity>
@@ -1277,12 +1307,18 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-box>
 </a-entity>
 </a-entity>
-<a-cylinder radius="0.05" height="0.09" position="0 1.58 0" color="#d9a066" >
-</a-cylinder>
-<a-sphere radius="0.15" position="0 1.69 0" color="#d9a066" >
-</a-sphere>
-<a-sphere radius="0.16" position="0 1.73 -0.01" scale="1 0.8 1" color="#26221f">
-</a-sphere>
+<a-box width="0.11" height="0.1" depth="0.11" position="0 1.58 0" color="#d9a066" >
+</a-box>
+<a-box width="0.31" height="0.33" depth="0.31" position="0 1.74 0" color="#d9a066" >
+</a-box>
+<a-box width="0.33" height="0.11" depth="0.33" position="0 1.93 0" color="#26221f" >
+</a-box>
+<a-box width="0.33" height="0.2" depth="0.05" position="0 1.8 -0.15" color="#26221f" >
+</a-box>
+<a-box width="0.05" height="0.06" depth="0.01" position="-0.07 1.76 0.16" color="#26221f" >
+</a-box>
+<a-box width="0.05" height="0.06" depth="0.01" position="0.07 1.76 0.16" color="#26221f" >
+</a-box>
 </a-entity>
 </a-entity>
 </a-entity>
@@ -1329,12 +1365,18 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-box>
 </a-entity>
 </a-entity>
-<a-cylinder radius="0.05" height="0.09" position="0 1.58 0" color="#c68850" >
-</a-cylinder>
-<a-sphere radius="0.15" position="0 1.69 0" color="#c68850" >
-</a-sphere>
-<a-sphere radius="0.16" position="0 1.73 -0.01" scale="1 0.8 1" color="#26221f">
-</a-sphere>
+<a-box width="0.11" height="0.1" depth="0.11" position="0 1.58 0" color="#c68850" >
+</a-box>
+<a-box width="0.31" height="0.33" depth="0.31" position="0 1.74 0" color="#c68850" >
+</a-box>
+<a-box width="0.33" height="0.11" depth="0.33" position="0 1.93 0" color="#26221f" >
+</a-box>
+<a-box width="0.33" height="0.2" depth="0.05" position="0 1.8 -0.15" color="#26221f" >
+</a-box>
+<a-box width="0.05" height="0.06" depth="0.01" position="-0.07 1.76 0.16" color="#26221f" >
+</a-box>
+<a-box width="0.05" height="0.06" depth="0.01" position="0.07 1.76 0.16" color="#26221f" >
+</a-box>
 </a-entity>
 </a-entity>
 </a-entity>
@@ -1381,12 +1423,18 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-box>
 </a-entity>
 </a-entity>
-<a-cylinder radius="0.05" height="0.09" position="0 1.58 0" color="#e8b98d" >
-</a-cylinder>
-<a-sphere radius="0.15" position="0 1.69 0" color="#e8b98d" >
-</a-sphere>
-<a-sphere radius="0.16" position="0 1.73 -0.01" scale="1 0.8 1" color="#4a3423">
-</a-sphere>
+<a-box width="0.11" height="0.1" depth="0.11" position="0 1.58 0" color="#e8b98d" >
+</a-box>
+<a-box width="0.31" height="0.33" depth="0.31" position="0 1.74 0" color="#e8b98d" >
+</a-box>
+<a-box width="0.33" height="0.11" depth="0.33" position="0 1.93 0" color="#4a3423" >
+</a-box>
+<a-box width="0.33" height="0.2" depth="0.05" position="0 1.8 -0.15" color="#4a3423" >
+</a-box>
+<a-box width="0.05" height="0.06" depth="0.01" position="-0.07 1.76 0.16" color="#26221f" >
+</a-box>
+<a-box width="0.05" height="0.06" depth="0.01" position="0.07 1.76 0.16" color="#26221f" >
+</a-box>
 <a-box width="0.36" height="0.46" depth="0.17" position="0 1.32 -0.21" color="#31517d">
 </a-box>
 </a-entity>
@@ -1435,12 +1483,18 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-box>
 </a-entity>
 </a-entity>
-<a-cylinder radius="0.05" height="0.09" position="0 1.58 0" color="#a06844" >
-</a-cylinder>
-<a-sphere radius="0.15" position="0 1.69 0" color="#a06844" >
-</a-sphere>
-<a-sphere radius="0.16" position="0 1.73 -0.01" scale="1 0.8 1" color="#6e6e6e">
-</a-sphere>
+<a-box width="0.11" height="0.1" depth="0.11" position="0 1.58 0" color="#a06844" >
+</a-box>
+<a-box width="0.31" height="0.33" depth="0.31" position="0 1.74 0" color="#a06844" >
+</a-box>
+<a-box width="0.33" height="0.11" depth="0.33" position="0 1.93 0" color="#6e6e6e" >
+</a-box>
+<a-box width="0.33" height="0.2" depth="0.05" position="0 1.8 -0.15" color="#6e6e6e" >
+</a-box>
+<a-box width="0.05" height="0.06" depth="0.01" position="-0.07 1.76 0.16" color="#26221f" >
+</a-box>
+<a-box width="0.05" height="0.06" depth="0.01" position="0.07 1.76 0.16" color="#26221f" >
+</a-box>
 </a-entity>
 </a-entity>
 </a-entity>
@@ -1487,12 +1541,18 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-box>
 </a-entity>
 </a-entity>
-<a-cylinder radius="0.05" height="0.09" position="0 1.58 0" color="#c68850" >
-</a-cylinder>
-<a-sphere radius="0.15" position="0 1.69 0" color="#c68850" >
-</a-sphere>
-<a-sphere radius="0.16" position="0 1.73 -0.01" scale="1 0.8 1" color="#26221f">
-</a-sphere>
+<a-box width="0.11" height="0.1" depth="0.11" position="0 1.58 0" color="#c68850" >
+</a-box>
+<a-box width="0.31" height="0.33" depth="0.31" position="0 1.74 0" color="#c68850" >
+</a-box>
+<a-box width="0.33" height="0.11" depth="0.33" position="0 1.93 0" color="#26221f" >
+</a-box>
+<a-box width="0.33" height="0.2" depth="0.05" position="0 1.8 -0.15" color="#26221f" >
+</a-box>
+<a-box width="0.05" height="0.06" depth="0.01" position="-0.07 1.76 0.16" color="#26221f" >
+</a-box>
+<a-box width="0.05" height="0.06" depth="0.01" position="0.07 1.76 0.16" color="#26221f" >
+</a-box>
 </a-entity>
 </a-entity>
 </a-entity>
@@ -1539,12 +1599,18 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-box>
 </a-entity>
 </a-entity>
-<a-cylinder radius="0.05" height="0.09" position="0 1.58 0" color="#a06844" >
-</a-cylinder>
-<a-sphere radius="0.15" position="0 1.69 0" color="#a06844" >
-</a-sphere>
-<a-sphere radius="0.16" position="0 1.73 -0.01" scale="1 0.8 1" color="#6e6e6e">
-</a-sphere>
+<a-box width="0.11" height="0.1" depth="0.11" position="0 1.58 0" color="#a06844" >
+</a-box>
+<a-box width="0.31" height="0.33" depth="0.31" position="0 1.74 0" color="#a06844" >
+</a-box>
+<a-box width="0.33" height="0.11" depth="0.33" position="0 1.93 0" color="#6e6e6e" >
+</a-box>
+<a-box width="0.33" height="0.2" depth="0.05" position="0 1.8 -0.15" color="#6e6e6e" >
+</a-box>
+<a-box width="0.05" height="0.06" depth="0.01" position="-0.07 1.76 0.16" color="#26221f" >
+</a-box>
+<a-box width="0.05" height="0.06" depth="0.01" position="0.07 1.76 0.16" color="#26221f" >
+</a-box>
 <a-box width="0.36" height="0.46" depth="0.17" position="0 1.32 -0.21" color="#31517d">
 </a-box>
 </a-entity>
@@ -1593,12 +1659,18 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-box>
 </a-entity>
 </a-entity>
-<a-cylinder radius="0.05" height="0.09" position="0 1.58 0" color="#d9a066" >
-</a-cylinder>
-<a-sphere radius="0.15" position="0 1.69 0" color="#d9a066" >
-</a-sphere>
-<a-sphere radius="0.16" position="0 1.73 -0.01" scale="1 0.8 1" color="#4a3423">
-</a-sphere>
+<a-box width="0.11" height="0.1" depth="0.11" position="0 1.58 0" color="#d9a066" >
+</a-box>
+<a-box width="0.31" height="0.33" depth="0.31" position="0 1.74 0" color="#d9a066" >
+</a-box>
+<a-box width="0.33" height="0.11" depth="0.33" position="0 1.93 0" color="#4a3423" >
+</a-box>
+<a-box width="0.33" height="0.2" depth="0.05" position="0 1.8 -0.15" color="#4a3423" >
+</a-box>
+<a-box width="0.05" height="0.06" depth="0.01" position="-0.07 1.76 0.16" color="#26221f" >
+</a-box>
+<a-box width="0.05" height="0.06" depth="0.01" position="0.07 1.76 0.16" color="#26221f" >
+</a-box>
 <a-box width="0.36" height="0.46" depth="0.17" position="0 1.32 -0.21" color="#31517d">
 </a-box>
 </a-entity>
@@ -1639,10 +1711,14 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-box>
 <a-box width="0.1" height="0.55" depth="0.12" position="0.27 1.35 0.22" color="#4d9e57" rotation="55 0 0">
 </a-box>
-<a-sphere radius="0.15" position="0 1.78 0.05" color="#d9a066" >
-</a-sphere>
-<a-sphere radius="0.16" position="0 1.82 0.03" scale="1 0.8 1" color="#26221f">
-</a-sphere>
+<a-box width="0.31" height="0.33" depth="0.31" position="0 1.83 0.05" color="#d9a066" >
+</a-box>
+<a-box width="0.33" height="0.11" depth="0.33" position="0 1.98 0.05" color="#26221f" >
+</a-box>
+<a-box width="0.05" height="0.06" depth="0.01" position="-0.07 1.85 0.21" color="#26221f" >
+</a-box>
+<a-box width="0.05" height="0.06" depth="0.01" position="0.07 1.85 0.21" color="#26221f" >
+</a-box>
 </a-entity>
 <a-entity class="mover crosser" data-kind="walk" data-rot="90" position="-8.5 0 7" animation="property: position; from: -8.5 0 7; to: 8.5 0 7; dur: 19000; delay: 0; dir: alternate; loop: true; easing: linear">
 <a-entity class="cinner" rotation="0 90 0">
@@ -1687,12 +1763,18 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-box>
 </a-entity>
 </a-entity>
-<a-cylinder radius="0.05" height="0.09" position="0 1.58 0" color="#c68850" >
-</a-cylinder>
-<a-sphere radius="0.15" position="0 1.69 0" color="#c68850" >
-</a-sphere>
-<a-sphere radius="0.16" position="0 1.73 -0.01" scale="1 0.8 1" color="#4a3423">
-</a-sphere>
+<a-box width="0.11" height="0.1" depth="0.11" position="0 1.58 0" color="#c68850" >
+</a-box>
+<a-box width="0.31" height="0.33" depth="0.31" position="0 1.74 0" color="#c68850" >
+</a-box>
+<a-box width="0.33" height="0.11" depth="0.33" position="0 1.93 0" color="#4a3423" >
+</a-box>
+<a-box width="0.33" height="0.2" depth="0.05" position="0 1.8 -0.15" color="#4a3423" >
+</a-box>
+<a-box width="0.05" height="0.06" depth="0.01" position="-0.07 1.76 0.16" color="#26221f" >
+</a-box>
+<a-box width="0.05" height="0.06" depth="0.01" position="0.07 1.76 0.16" color="#26221f" >
+</a-box>
 <a-box width="0.36" height="0.46" depth="0.17" position="0 1.32 -0.21" color="#5d5648">
 </a-box>
 </a-entity>
@@ -1741,12 +1823,18 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-box>
 </a-entity>
 </a-entity>
-<a-cylinder radius="0.05" height="0.09" position="0 1.58 0" color="#e8b98d" >
-</a-cylinder>
-<a-sphere radius="0.15" position="0 1.69 0" color="#e8b98d" >
-</a-sphere>
-<a-sphere radius="0.16" position="0 1.73 -0.01" scale="1 0.8 1" color="#4a3423">
-</a-sphere>
+<a-box width="0.11" height="0.1" depth="0.11" position="0 1.58 0" color="#e8b98d" >
+</a-box>
+<a-box width="0.31" height="0.33" depth="0.31" position="0 1.74 0" color="#e8b98d" >
+</a-box>
+<a-box width="0.33" height="0.11" depth="0.33" position="0 1.93 0" color="#4a3423" >
+</a-box>
+<a-box width="0.33" height="0.2" depth="0.05" position="0 1.8 -0.15" color="#4a3423" >
+</a-box>
+<a-box width="0.05" height="0.06" depth="0.01" position="-0.07 1.76 0.16" color="#26221f" >
+</a-box>
+<a-box width="0.05" height="0.06" depth="0.01" position="0.07 1.76 0.16" color="#26221f" >
+</a-box>
 </a-entity>
 </a-entity>
 </a-entity>
