@@ -3861,6 +3861,35 @@ if(d2>0.0001){ var d=Math.sqrt(d2), push=(R-d)/d; dx+=ddx*push; dz+=ddz*push; px
 else { dx+=R; px+=R; }
 }
 }
+var vs=loc.querySelectorAll('.mover[data-kind="car"]');
+for(var k=0;k<vs.length;k++){
+var ve=vs[k];
+if(ve.object3D && !ve.object3D.visible) continue;
+var vp=ve.getAttribute('position'); if(!vp) continue;
+var vx=(vp.x!==undefined)?vp.x:parseFloat((''+vp).split(' ')[0]);
+var vz=(vp.z!==undefined)?vp.z:parseFloat((''+vp).split(' ')[2]);
+var isBus=ve.getAttribute('data-gap')==='13';
+var hw=(isBus?1.35:1.05)+0.35, hl=(isBus?4.9:2.35)+0.35;
+if(px>vx-hw&&px<vx+hw&&pz>vz-hl&&pz<vz+hl){
+var vl=px-(vx-hw), vr=(vx+hw)-px, vb=pz-(vz-hl), vf=(vz+hl)-pz;
+var vm=Math.min(vl,vr,vb,vf);
+if(vm===vl){ dx-=vl; px-=vl; } else if(vm===vr){ dx+=vr; px+=vr; } else if(vm===vb){ dz-=vb; pz-=vb; } else { dz+=vf; pz+=vf; }
+}
+}
+var ps=loc.querySelectorAll('a-cylinder');
+for(var n=0;n<ps.length;n++){
+var pe=ps[n];
+var pr2=parseFloat(pe.getAttribute('radius')||'0'), ph=parseFloat(pe.getAttribute('height')||'0');
+if(!(pr2===0.13&&ph>=5)) continue; // 電柱は radius=0.13 / height=7.2
+var pp=pe.getAttribute('position'); if(!pp) continue;
+var ox=(pp.x!==undefined)?pp.x:parseFloat((''+pp).split(' ')[0]);
+var oz=(pp.z!==undefined)?pp.z:parseFloat((''+pp).split(' ')[2]);
+var ex=px-ox, ez=pz-oz, e2=ex*ex+ez*ez, ER=pr2+0.4;
+if(e2<ER*ER){
+if(e2>0.0001){ var ed=Math.sqrt(e2), ep=(ER-ed)/ed; dx+=ex*ep; dz+=ez*ep; px+=ex*ep; pz+=ez*ep; }
+else { dx+=ER; px+=ER; }
+}
+}
 if(dx||dz){ rig.object3D.position.x+=dx; rig.object3D.position.z+=dz; }
 }catch(e){}
 }
