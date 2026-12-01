@@ -1,0 +1,2624 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#dcebf5">
+<meta name="description" content="日本各地10地点の道路空間を切り替えて体験できるVRデモ">
+<title>神戸 VR（マイクラ風）</title>
+<script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+<style>
+:root {
+color-scheme: light;
+--panel: rgba(255,255,255,.96);
+--ink: #18212b;
+--muted: #647181;
+--accent: #176b55;
+--line: #e3e8ed;
+}
+* { box-sizing: border-box; }
+html, body { width:100%; height:100%; margin:0; overflow:hidden; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
+a-scene { position:fixed; inset:0; }
+#ui {
+position:fixed; top:14px; left:14px; z-index:10;
+width:min(340px, calc(100vw - 28px)); max-height:calc(100dvh - 28px);
+overflow:auto; overscroll-behavior:contain;
+padding:16px; border:1px solid rgba(20,35,45,.10); border-radius:16px;
+color:var(--ink); background:var(--panel);
+box-shadow:0 10px 34px rgba(13,25,35,.22);
+backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+}
+#ui h1 { margin:0 0 4px; font-size:17px; line-height:1.35; letter-spacing:.01em; }
+#ui .sub { margin:0 0 13px; color:var(--muted); font-size:11px; }
+#ui select {
+width:100%; min-height:40px; padding:8px 10px;
+border:1px solid #d6dde4; border-radius:9px; background:#fff;
+color:var(--ink); font:inherit; font-size:14px;
+}
+#nav { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:9px; }
+#ui button {
+min-height:38px; padding:8px 12px; border:1px solid #d7e0e5;
+border-radius:9px; background:#f7f9fa; color:var(--ink);
+font:inherit; font-size:13px; font-weight:600; cursor:pointer;
+transition:background .15s,border-color .15s,transform .15s;
+}
+#ui button:hover { background:#edf4f1; border-color:#a9c9bd; }
+#ui button:active { transform:translateY(1px); }
+#ui button:focus-visible, #ui select:focus-visible, #ui input:focus-visible {
+outline:3px solid rgba(23,107,85,.25); outline-offset:2px;
+}
+#feat {
+margin-top:11px; padding:10px 11px; border-radius:10px;
+background:#f2f6f5; color:#33443e; font-size:12px; line-height:1.65;
+}
+#status {
+display:flex; align-items:center; gap:7px; margin-top:10px;
+color:var(--accent); font-size:12px; font-weight:700;
+}
+#status::before {
+content:""; width:7px; height:7px; flex:0 0 7px;
+border-radius:50%; background:#2e9b70;
+}
+#cfg { margin-top:13px; border-top:1px solid var(--line); }
+#cfg summary { display:flex; align-items:center; gap:8px; min-height:42px; cursor:pointer; font-size:13px; font-weight:750; list-style:none; }
+#cfg summary::-webkit-details-marker { display:none; }
+#cfg summary::after { content:"＋"; margin-left:auto; color:var(--muted); font-size:16px; }
+#cfg[open] summary::after { content:"－"; }
+.summary-note { color:var(--muted); font-size:10px; font-weight:500; }
+.setting-group { margin:7px 0 0; padding:10px 11px 11px; border:1px solid #e7ecef; border-radius:11px; background:rgba(247,249,250,.82); }
+.setting-group h2 { margin:0 0 7px; color:#34434d; font-size:11px; letter-spacing:.04em; }
+.sl { display:grid; grid-template-columns:100px minmax(0,1fr) 46px; align-items:center; gap:9px; margin-top:9px; font-size:12px; }
+.sl > label { min-width:0; color:#465360; }
+.sl input[type="range"] { width:100%; min-width:0; accent-color:var(--accent); cursor:pointer; }
+.sl output { text-align:right; font-size:11px; font-weight:700; font-variant-numeric:tabular-nums; color:#35443f; }
+.sl select { min-width:0; width:100%; min-height:34px; padding:5px 8px; border:1px solid #d6dde4; border-radius:8px; background:#fff; color:var(--ink); font:inherit; }
+.sl input[type="checkbox"] { accent-color:var(--accent); }
+.checkbox-row { display:flex; }
+.checkbox-row label { display:flex; align-items:center; gap:7px; }
+#pauseBtn { width:100%; min-height:43px; margin-top:11px; background:var(--accent)!important; color:#fff!important; border-color:var(--accent)!important; box-shadow:0 3px 8px rgba(23,107,85,.18); }
+#pauseBtn:hover { background:#105541!important; }
+#help { margin:12px 0 0; padding-top:10px; border-top:1px solid var(--line); color:var(--muted); font-size:11px; line-height:1.6; }
+@media (max-width:600px) {
+#ui {
+top:8px; left:8px; width: min(390px, calc(100vw - 16px));
+max-height: min(48dvh, 430px); padding:12px; border-radius:13px;
+}
+#ui h1 { font-size:15px; }
+#ui .sub { margin-bottom:9px; }
+#feat { margin-top:8px; padding:8px 9px; }
+#cfg { margin-top:9px; }
+.setting-group { padding:8px 9px; }
+.sl { grid-template-columns:88px minmax(0,1fr) 42px; gap:7px; margin-top:8px; }
+#pauseBtn { min-height:40px; margin-top:9px; }
+#help { margin-top:9px; padding-top:8px; }
+}
+@media (max-height:520px) and (min-width:601px) {
+#ui { max-height:calc(100dvh - 16px); top:8px; left:8px; }
+}
+
+</style>
+</head>
+<body>
+<div id="ui">
+<h1>神戸 VR 〜マイクラ風〜</h1>
+<p class="sub">神戸市の道路空間をマイクラ風に再現</p>
+<select id="locSel"><option value="0" selected>神戸市</option></select>
+<div id="nav"><button id="prevBtn" type="button">◀ 前の地点</button><button id="nextBtn" type="button">次の地点 ▶</button></div>
+<div id="feat"></div>
+<div id="status">表示中: 神戸市</div>
+<details id="cfg">
+<summary><b>⚙ シミュレーション設定</b><span class="summary-note">速度・交通量・環境</span></summary>
+<div class="setting-group">
+<h2>移動速度</h2>
+<div class="sl"><label for="sCar">車</label><input type="range" id="sCar" min="0" max="2.5" step="0.1" value="1"><output id="vCar">×1.0</output></div>
+<div class="sl"><label for="sBike">自転車・キック</label><input type="range" id="sBike" min="0" max="2.5" step="0.1" value="1"><output id="vBike">×1.0</output></div>
+<div class="sl"><label for="sWalk">歩行者</label><input type="range" id="sWalk" min="0" max="2.5" step="0.1" value="1"><output id="vWalk">×1.0</output></div>
+<div class="sl"><label for="sTram">電車</label><input type="range" id="sTram" min="0" max="2.5" step="0.1" value="1"><output id="vTram">×1.0</output></div>
+</div>
+<div class="setting-group">
+<h2>交通量</h2>
+<div class="sl"><label for="nCar">車の台数</label><input type="range" id="nCar" min="1" max="3" step="1" value="1"><output id="vnCar">×1</output></div>
+<div class="sl"><label for="nWalk">歩行者の数</label><input type="range" id="nWalk" min="1" max="3" step="1" value="1"><output id="vnWalk">×1</output></div>
+</div>
+<div class="setting-group">
+<h2>信号サイクル</h2>
+<div class="sl"><label for="sG">青信号</label><input type="range" id="sG" min="2" max="20" step="0.2" value="5.2"><output id="vG">5.2秒</output></div>
+<div class="sl"><label for="sR">赤信号</label><input type="range" id="sR" min="2" max="20" step="0.2" value="5.2"><output id="vR">5.2秒</output></div>
+</div>
+<div class="setting-group environment-group">
+<h2>環境</h2>
+<div class="sl"><label for="todSel">時間帯</label><select id="todSel"><option value="0">昼</option><option value="1">夕方</option><option value="2">曇り</option></select></div>
+<div class="sl checkbox-row"><label for="fogChk"><input type="checkbox" id="fogChk" checked> 遠景に霧を表示</label></div>
+</div>
+</details>
+<button id="pauseBtn" type="button" aria-label="シミュレーションを一時停止">⏸ 一時停止</button>
+<p id="help">PC：ドラッグで視点変更・WASDで移動<br>VR：左スティックで移動、右スティックで向きを変更。左手パネルを右手レーザーで操作</p>
+</div>
+<canvas id="skycv" width="8" height="256" style="display:none"></canvas>
+<script>
+AFRAME.registerComponent('thumb-move',{
+init:function(){var self=this;this.v={x:0,y:0};this.armed=true;this.q=new THREE.Quaternion();this.e=new THREE.Euler();
+document.getElementById('lhand').addEventListener('thumbstickmoved',function(e){self.v=e.detail;});
+document.getElementById('rhand').addEventListener('thumbstickmoved',function(e){var x=e.detail.x;
+if(Math.abs(x)<0.3){self.armed=true;return;}
+if(self.armed&&Math.abs(x)>0.7){self.armed=false;self.el.object3D.rotation.y+=(x>0?-1:1)*Math.PI/6;}});},
+tick:function(t,dt){var v=this.v;if(Math.abs(v.x)+Math.abs(v.y)<0.15)return;
+document.getElementById('cam').object3D.getWorldQuaternion(this.q);
+var yaw=this.e.setFromQuaternion(this.q,'YXZ').y,sp=3*dt/1000,p=this.el.object3D.position;
+p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(yaw)*v.x)*sp;}
+});
+
+</script>
+<a-scene background="color: #dcebf5" fog="type: linear; color: #d3e4f0; near: 50; far: 170" renderer="antialias: true; shadowMapEnabled: true">
+<a-sky id="sky" material="shader: flat; src: #skycv; fog: false"></a-sky>
+<a-entity id="amb" light="type: ambient; intensity: 0.55"></a-entity>
+<a-entity id="hemi" light="type: hemisphere; color: #e8f2ff; groundColor: #8a8a70; intensity: 0.5"></a-entity>
+<a-entity id="sun" light="type: directional; intensity: 0.95; color: #fff4e0; castShadow: false; shadowCameraLeft: -95; shadowCameraRight: 95; shadowCameraTop: 95; shadowCameraBottom: -95; shadowCameraNear: 5; shadowCameraFar: 220; shadowMapSize: 2048 2048; shadowBias: -0.0004" position="30 50 20"></a-entity>
+<a-entity id="rig" position="17 0 15" thumb-move>
+<a-camera id="cam" position="0 1.8 0" look-controls wasd-controls></a-camera>
+<a-entity id="lhand" laser-controls="hand: left" raycaster="objects: .none; showLine: false"></a-entity>
+<a-entity id="rhand" laser-controls="hand: right" raycaster="objects: .clickable; far: 4"></a-entity>
+</a-entity>
+<a-entity class="loc" id="loc0" visible="true">
+<a-plane width="260" height="260" position="0 -0.02 0" rotation="-90 0 0" color="#8a8f7d">
+</a-plane>
+<a-box width="2" height="0.3" depth="150" position="0 0.15 0" color="#4d7d43" >
+</a-box>
+<a-box width="7" height="0.1" depth="150" position="4.5 -0.05 0" color="#4c4f55" >
+</a-box>
+<a-box width="7" height="0.1" depth="150" position="-4.5 -0.05 0" color="#4c4f55" >
+</a-box>
+<a-box width="0.18" height="0.02" depth="2.4" position="4.5 0.01 -72" color="#f5f5f0" >
+</a-box>
+<a-box width="0.18" height="0.02" depth="2.4" position="4.5 0.01 -66" color="#f5f5f0" >
+</a-box>
+<a-box width="0.18" height="0.02" depth="2.4" position="4.5 0.01 -60" color="#f5f5f0" >
+</a-box>
+<a-box width="0.18" height="0.02" depth="2.4" position="4.5 0.01 -54" color="#f5f5f0" >
+</a-box>
+<a-box width="0.18" height="0.02" depth="2.4" position="4.5 0.01 -48" color="#f5f5f0" >
+</a-box>
+<a-box width="0.18" height="0.02" depth="2.4" position="4.5 0.01 -42" color="#f5f5f0" >
+</a-box>
+<a-box width="0.18" height="0.02" depth="2.4" position="4.5 0.01 -36" color="#f5f5f0" >
+</a-box>
+<a-box width="0.18" height="0.02" depth="2.4" position="4.5 0.01 -30" color="#f5f5f0" >
+</a-box>
+<a-box width="0.18" height="0.02" depth="2.4" position="4.5 0.01 -24" color="#f5f5f0" >
+</a-box>
+<a-box width="0.18" height="0.02" depth="2.4" position="4.5 0.01 -18" color="#f5f5f0" >
+</a-box>
+<a-box width="0.18" height="0.02" depth="2.4" position="4.5 0.01 -12" color="#f5f5f0" >
+</a-box>
+<a-box width="0.18" height="0.02" depth="2.4" position="4.5 0.01 -6" color="#f5f5f0" >
+</a-box>
+<a-box width="0.18" height="0.02" depth="2.4" position="4.5 0.01 0" color="#f5f5f0" >
+</a-box>
+<a-box width="0.18" height="0.02" depth="2.4" position="4.5 0.01 12" color="#f5f5f0" >
+</a-box>
+<a-box width="0.18" height="0.02" depth="2.4" position="4.5 0.01 18" color="#f5f5f0" >
+</a-box>
+<a-box width="0.18" height="0.02" depth="2.4" position="4.5 0.01 24" color="#f5f5f0" >
+</a-box>
+<a-box width="0.18" height="0.02" depth="2.4" position="4.5 0.01 30" color="#f5f5f0" >
+</a-box>
+<a-box width="0.18" height="0.02" depth="2.4" position="4.5 0.01 36" color="#f5f5f0" >
+</a-box>
+<a-box width="0.18" height="0.02" depth="2.4" position="4.5 0.01 42" color="#f5f5f0" >
+</a-box>
+<a-box width="0.18" height="0.02" depth="2.4" position="4.5 0.01 48" color="#f5f5f0" >
+</a-box>
+<a-box width="0.18" height="0.02" depth="2.4" position="4.5 0.01 54" color="#f5f5f0" >
+</a-box>
+<a-box width="0.18" height="0.02" depth="2.4" position="4.5 0.01 60" color="#f5f5f0" >
+</a-box>
+<a-box width="0.18" height="0.02" depth="2.4" position="4.5 0.01 66" color="#f5f5f0" >
+</a-box>
+<a-box width="0.18" height="0.02" depth="2.4" position="4.5 0.01 72" color="#f5f5f0" >
+</a-box>
+<a-box width="0.18" height="0.02" depth="2.4" position="-4.5 0.01 -72" color="#f5f5f0" >
+</a-box>
+<a-box width="0.18" height="0.02" depth="2.4" position="-4.5 0.01 -66" color="#f5f5f0" >
+</a-box>
+<a-box width="0.18" height="0.02" depth="2.4" position="-4.5 0.01 -60" color="#f5f5f0" >
+</a-box>
+<a-box width="0.18" height="0.02" depth="2.4" position="-4.5 0.01 -54" color="#f5f5f0" >
+</a-box>
+<a-box width="0.18" height="0.02" depth="2.4" position="-4.5 0.01 -48" color="#f5f5f0" >
+</a-box>
+<a-box width="0.18" height="0.02" depth="2.4" position="-4.5 0.01 -42" color="#f5f5f0" >
+</a-box>
+<a-box width="0.18" height="0.02" depth="2.4" position="-4.5 0.01 -36" color="#f5f5f0" >
+</a-box>
+<a-box width="0.18" height="0.02" depth="2.4" position="-4.5 0.01 -30" color="#f5f5f0" >
+</a-box>
+<a-box width="0.18" height="0.02" depth="2.4" position="-4.5 0.01 -24" color="#f5f5f0" >
+</a-box>
+<a-box width="0.18" height="0.02" depth="2.4" position="-4.5 0.01 -18" color="#f5f5f0" >
+</a-box>
+<a-box width="0.18" height="0.02" depth="2.4" position="-4.5 0.01 -12" color="#f5f5f0" >
+</a-box>
+<a-box width="0.18" height="0.02" depth="2.4" position="-4.5 0.01 -6" color="#f5f5f0" >
+</a-box>
+<a-box width="0.18" height="0.02" depth="2.4" position="-4.5 0.01 0" color="#f5f5f0" >
+</a-box>
+<a-box width="0.18" height="0.02" depth="2.4" position="-4.5 0.01 12" color="#f5f5f0" >
+</a-box>
+<a-box width="0.18" height="0.02" depth="2.4" position="-4.5 0.01 18" color="#f5f5f0" >
+</a-box>
+<a-box width="0.18" height="0.02" depth="2.4" position="-4.5 0.01 24" color="#f5f5f0" >
+</a-box>
+<a-box width="0.18" height="0.02" depth="2.4" position="-4.5 0.01 30" color="#f5f5f0" >
+</a-box>
+<a-box width="0.18" height="0.02" depth="2.4" position="-4.5 0.01 36" color="#f5f5f0" >
+</a-box>
+<a-box width="0.18" height="0.02" depth="2.4" position="-4.5 0.01 42" color="#f5f5f0" >
+</a-box>
+<a-box width="0.18" height="0.02" depth="2.4" position="-4.5 0.01 48" color="#f5f5f0" >
+</a-box>
+<a-box width="0.18" height="0.02" depth="2.4" position="-4.5 0.01 54" color="#f5f5f0" >
+</a-box>
+<a-box width="0.18" height="0.02" depth="2.4" position="-4.5 0.01 60" color="#f5f5f0" >
+</a-box>
+<a-box width="0.18" height="0.02" depth="2.4" position="-4.5 0.01 66" color="#f5f5f0" >
+</a-box>
+<a-box width="0.18" height="0.02" depth="2.4" position="-4.5 0.01 72" color="#f5f5f0" >
+</a-box>
+<a-box width="0.18" height="0.02" depth="150" position="1.1 0.01 0" color="#f5f5f0" >
+</a-box>
+<a-box width="0.18" height="0.02" depth="150" position="-1.1 0.01 0" color="#f5f5f0" >
+</a-box>
+<a-box width="3" height="0.12" depth="150" position="9.5 0.06 0" color="#b9bcb4" >
+</a-box>
+<a-box width="3" height="0.12" depth="150" position="-9.5 0.06 0" color="#b9bcb4" >
+</a-box>
+<a-box width="0.85" height="0.02" depth="3.4" position="-7.3 0.01 7" color="#f5f5f0" >
+</a-box>
+<a-box width="0.85" height="0.02" depth="3.4" position="-5.8 0.01 7" color="#f5f5f0" >
+</a-box>
+<a-box width="0.85" height="0.02" depth="3.4" position="-4.3 0.01 7" color="#f5f5f0" >
+</a-box>
+<a-box width="0.85" height="0.02" depth="3.4" position="-2.8 0.01 7" color="#f5f5f0" >
+</a-box>
+<a-box width="0.85" height="0.02" depth="3.4" position="-1.3 0.01 7" color="#f5f5f0" >
+</a-box>
+<a-box width="0.85" height="0.02" depth="3.4" position="0.2 0.01 7" color="#f5f5f0" >
+</a-box>
+<a-box width="0.85" height="0.02" depth="3.4" position="1.7 0.01 7" color="#f5f5f0" >
+</a-box>
+<a-box width="0.85" height="0.02" depth="3.4" position="3.2 0.01 7" color="#f5f5f0" >
+</a-box>
+<a-box width="0.85" height="0.02" depth="3.4" position="4.7 0.01 7" color="#f5f5f0" >
+</a-box>
+<a-box width="0.85" height="0.02" depth="3.4" position="6.2 0.01 7" color="#f5f5f0" >
+</a-box>
+<a-box width="0.85" height="0.02" depth="3.4" position="7.7 0.01 7" color="#f5f5f0" >
+</a-box>
+<a-box width="0.5" height="0.02" depth="150" position="8.3 0.01 0" color="#f0f0e8" >
+</a-box>
+<a-entity position="8.7 0.12 4.4" rotation="0 -90 0">
+<a-cylinder radius="0.06" height="3.1" position="0 1.55 0" color="#3a3f44" >
+</a-cylinder>
+<a-box width="0.42" height="1.15" depth="0.3" position="0 3.35 0" color="#22262e" >
+</a-box>
+<a-sphere class="sr" radius="0.13" position="0 3.72 0.17" color="#571d1d">
+</a-sphere>
+<a-sphere class="sy" radius="0.13" position="0 3.35 0.17" color="#574d1d">
+</a-sphere>
+<a-sphere class="sg" radius="0.13" position="0 2.98 0.17" color="#1d5728">
+</a-sphere>
+</a-entity>
+<a-entity position="-8.7 0.12 9.6" rotation="0 90 0">
+<a-cylinder radius="0.06" height="3.1" position="0 1.55 0" color="#3a3f44" >
+</a-cylinder>
+<a-box width="0.42" height="1.15" depth="0.3" position="0 3.35 0" color="#22262e" >
+</a-box>
+<a-sphere class="sr" radius="0.13" position="0 3.72 0.17" color="#571d1d">
+</a-sphere>
+<a-sphere class="sy" radius="0.13" position="0 3.35 0.17" color="#574d1d">
+</a-sphere>
+<a-sphere class="sg" radius="0.13" position="0 2.98 0.17" color="#1d5728">
+</a-sphere>
+</a-entity>
+<a-entity data-bldg="1" data-tex="planks" position="-17.05 0 -67.95">
+<a-box width="10.92" height="6.12" depth="9.11" position="0 3.06 0" color="#ffffff">
+</a-box>
+<a-box width="11.22" height="0.35" depth="9.41" position="0 6.29 0" color="#8a8f96">
+</a-box>
+</a-entity>
+<a-entity data-bldg="1" data-tex="sand" position="-17.09 0 -55.48">
+<a-box width="10.57" height="10.26" depth="9.17" position="0 5.13 0" color="#ffffff">
+</a-box>
+<a-box width="10.87" height="0.35" depth="9.47" position="0 10.43 0" color="#8a8f96">
+</a-box>
+</a-entity>
+<a-entity data-bldg="1" data-tex="planks" position="-17.17 0 -43.01">
+<a-box width="9.68" height="17.56" depth="9.34" position="0 8.78 0" color="#ffffff">
+</a-box>
+<a-box width="9.98" height="0.35" depth="9.64" position="0 17.73 0" color="#8a8f96">
+</a-box>
+</a-entity>
+<a-plane class="jsign" data-t="パン屋" data-bg="#e0a83c" data-fg="#fff" width="5.5" height="0.95" position="-12.15 3.05 -43.01" rotation="0 90 0" color="#e0a83c">
+</a-plane>
+<a-entity data-bldg="1" data-tex="sand" position="-16.48 0 -30.71">
+<a-box width="8.03" height="9.95" depth="7.95" position="0 4.97 0" color="#ffffff">
+</a-box>
+<a-box width="8.33" height="0.35" depth="8.25" position="0 10.12 0" color="#8a8f96">
+</a-box>
+</a-entity>
+<a-entity data-bldg="1" data-tex="stone" position="-16.73 0 -18.72">
+<a-box width="8.17" height="17.43" depth="8.46" position="0 8.71 0" color="#ffffff">
+</a-box>
+<a-box width="8.47" height="0.35" depth="8.76" position="0 17.6 0" color="#8a8f96">
+</a-box>
+</a-entity>
+<a-plane class="jsign" data-t="パン屋" data-bg="#e0a83c" data-fg="#fff" width="5.5" height="0.95" position="-12.46 3.05 -18.72" rotation="0 90 0" color="#e0a83c">
+</a-plane>
+<a-entity data-bldg="1" data-tex="brick" position="-16.55 0 19.02">
+<a-box width="9.54" height="12.07" depth="8.09" position="0 6.04 0" color="#ffffff">
+</a-box>
+<a-box width="9.84" height="0.35" depth="8.39" position="0 12.24 0" color="#8a8f96">
+</a-box>
+</a-entity>
+<a-plane class="jsign" data-t="書店" data-bg="#5b2a6e" data-fg="#fff" width="5.5" height="0.95" position="-11.6 3.05 19.02" rotation="0 90 0" color="#5b2a6e">
+</a-plane>
+<a-entity data-bldg="1" data-tex="stone" position="-17.34 0 32.6">
+<a-box width="8" height="6.36" depth="9.69" position="0 3.18 0" color="#ffffff">
+</a-box>
+<a-box width="8.3" height="0.35" depth="9.99" position="0 6.53 0" color="#8a8f96">
+</a-box>
+</a-entity>
+<a-entity data-bldg="1" data-tex="sand" position="-16.3 0 43.23">
+<a-box width="10.6" height="12.12" depth="7.59" position="0 6.06 0" color="#ffffff">
+</a-box>
+<a-box width="10.9" height="0.35" depth="7.89" position="0 12.29 0" color="#8a8f96">
+</a-box>
+</a-entity>
+<a-plane class="jsign" data-t="美容室" data-bg="#d4698b" data-fg="#fff" width="5.5" height="0.95" position="-10.81 3.05 43.23" rotation="0 90 0" color="#d4698b">
+</a-plane>
+<a-entity data-bldg="1" data-tex="stone" position="-17.39 0 55.68">
+<a-box width="9.59" height="12.35" depth="9.78" position="0 6.17 0" color="#ffffff">
+</a-box>
+<a-box width="9.89" height="0.35" depth="10.08" position="0 12.52 0" color="#8a8f96">
+</a-box>
+</a-entity>
+<a-box width="0.34" height="1.6" depth="-10.3" position="0.92 -56 #6b4a2f" color="undefined" >
+</a-box>
+<a-box width="2" height="1.6" depth="2" position="-10.3 2.42 -56" color="#3e7d3a" >
+</a-box>
+<a-box width="1.3" height="1" depth="1.3" position="-10.3 3.62 -56" color="#3e7d3a" >
+</a-box>
+<a-box width="1.2" height="1.1" depth="1.2" position="-9.4 2.12 -55.5" color="#3e7d3a" >
+</a-box>
+<a-box width="1.2" height="1.1" depth="1.2" position="-11.2 2.22 -56.4" color="#4c8a44" >
+</a-box>
+<a-box width="0.34" height="1.6" depth="-10.3" position="0.92 -39 #6b4a2f" color="undefined" >
+</a-box>
+<a-box width="2" height="1.6" depth="2" position="-10.3 2.42 -39" color="#3e7d3a" >
+</a-box>
+<a-box width="1.3" height="1" depth="1.3" position="-10.3 3.62 -39" color="#3e7d3a" >
+</a-box>
+<a-box width="1.2" height="1.1" depth="1.2" position="-9.4 2.12 -38.5" color="#3e7d3a" >
+</a-box>
+<a-box width="1.2" height="1.1" depth="1.2" position="-11.2 2.22 -39.4" color="#4c8a44" >
+</a-box>
+<a-box width="0.34" height="1.6" depth="-10.3" position="0.92 -22 #6b4a2f" color="undefined" >
+</a-box>
+<a-box width="2" height="1.6" depth="2" position="-10.3 2.42 -22" color="#3e7d3a" >
+</a-box>
+<a-box width="1.3" height="1" depth="1.3" position="-10.3 3.62 -22" color="#3e7d3a" >
+</a-box>
+<a-box width="1.2" height="1.1" depth="1.2" position="-9.4 2.12 -21.5" color="#3e7d3a" >
+</a-box>
+<a-box width="1.2" height="1.1" depth="1.2" position="-11.2 2.22 -22.4" color="#4c8a44" >
+</a-box>
+<a-box width="0.34" height="1.6" depth="-10.3" position="0.92 -5 #6b4a2f" color="undefined" >
+</a-box>
+<a-box width="2" height="1.6" depth="2" position="-10.3 2.42 -5" color="#3e7d3a" >
+</a-box>
+<a-box width="1.3" height="1" depth="1.3" position="-10.3 3.62 -5" color="#3e7d3a" >
+</a-box>
+<a-box width="1.2" height="1.1" depth="1.2" position="-9.4 2.12 -4.5" color="#3e7d3a" >
+</a-box>
+<a-box width="1.2" height="1.1" depth="1.2" position="-11.2 2.22 -5.4" color="#4c8a44" >
+</a-box>
+<a-box width="0.34" height="1.6" depth="-10.3" position="0.92 29 #6b4a2f" color="undefined" >
+</a-box>
+<a-box width="2" height="1.6" depth="2" position="-10.3 2.42 29" color="#3e7d3a" >
+</a-box>
+<a-box width="1.3" height="1" depth="1.3" position="-10.3 3.62 29" color="#3e7d3a" >
+</a-box>
+<a-box width="1.2" height="1.1" depth="1.2" position="-9.4 2.12 29.5" color="#3e7d3a" >
+</a-box>
+<a-box width="1.2" height="1.1" depth="1.2" position="-11.2 2.22 28.6" color="#4c8a44" >
+</a-box>
+<a-box width="0.34" height="1.6" depth="-10.3" position="0.92 46 #6b4a2f" color="undefined" >
+</a-box>
+<a-box width="2" height="1.6" depth="2" position="-10.3 2.42 46" color="#3e7d3a" >
+</a-box>
+<a-box width="1.3" height="1" depth="1.3" position="-10.3 3.62 46" color="#3e7d3a" >
+</a-box>
+<a-box width="1.2" height="1.1" depth="1.2" position="-9.4 2.12 46.5" color="#3e7d3a" >
+</a-box>
+<a-box width="1.2" height="1.1" depth="1.2" position="-11.2 2.22 45.6" color="#4c8a44" >
+</a-box>
+<a-box width="0.34" height="1.6" depth="-10.3" position="0.92 63 #6b4a2f" color="undefined" >
+</a-box>
+<a-box width="2" height="1.6" depth="2" position="-10.3 2.42 63" color="#3e7d3a" >
+</a-box>
+<a-box width="1.3" height="1" depth="1.3" position="-10.3 3.62 63" color="#3e7d3a" >
+</a-box>
+<a-box width="1.2" height="1.1" depth="1.2" position="-9.4 2.12 63.5" color="#3e7d3a" >
+</a-box>
+<a-box width="1.2" height="1.1" depth="1.2" position="-11.2 2.22 62.6" color="#4c8a44" >
+</a-box>
+<a-box width="0.32" height="0.01" depth="150" position="8.95 0.13 0" color="#e8c832" >
+</a-box>
+<a-cylinder radius="0.13" height="7.2" position="10.55 3.72 -65" color="#6e6257" >
+</a-cylinder>
+<a-box width="1.7" height="0.12" depth="0.12" position="10.55 6.52 -65" color="#6e6257" >
+</a-box>
+<a-box width="0.03" height="0.03" depth="26" position="9.95 6.92 -52" color="#2b2b30" >
+</a-box>
+<a-box width="0.03" height="0.03" depth="26" position="11.15 6.92 -52" color="#2b2b30" >
+</a-box>
+<a-cylinder radius="0.13" height="7.2" position="10.55 3.72 -39" color="#6e6257" >
+</a-cylinder>
+<a-box width="1.7" height="0.12" depth="0.12" position="10.55 6.52 -39" color="#6e6257" >
+</a-box>
+<a-box width="0.03" height="0.03" depth="26" position="9.95 6.92 -26" color="#2b2b30" >
+</a-box>
+<a-box width="0.03" height="0.03" depth="26" position="11.15 6.92 -26" color="#2b2b30" >
+</a-box>
+<a-cylinder radius="0.13" height="7.2" position="10.55 3.72 -13" color="#6e6257" >
+</a-cylinder>
+<a-box width="1.7" height="0.12" depth="0.12" position="10.55 6.52 -13" color="#6e6257" >
+</a-box>
+<a-box width="0.03" height="0.03" depth="26" position="9.95 6.92 0" color="#2b2b30" >
+</a-box>
+<a-box width="0.03" height="0.03" depth="26" position="11.15 6.92 0" color="#2b2b30" >
+</a-box>
+<a-cylinder radius="0.13" height="7.2" position="10.55 3.72 13" color="#6e6257" >
+</a-cylinder>
+<a-box width="1.7" height="0.12" depth="0.12" position="10.55 6.52 13" color="#6e6257" >
+</a-box>
+<a-box width="0.03" height="0.03" depth="26" position="9.95 6.92 26" color="#2b2b30" >
+</a-box>
+<a-box width="0.03" height="0.03" depth="26" position="11.15 6.92 26" color="#2b2b30" >
+</a-box>
+<a-cylinder radius="0.13" height="7.2" position="10.55 3.72 39" color="#6e6257" >
+</a-cylinder>
+<a-box width="1.7" height="0.12" depth="0.12" position="10.55 6.52 39" color="#6e6257" >
+</a-box>
+<a-box width="0.03" height="0.03" depth="26" position="9.95 6.92 52" color="#2b2b30" >
+</a-box>
+<a-box width="0.03" height="0.03" depth="26" position="11.15 6.92 52" color="#2b2b30" >
+</a-box>
+<a-cylinder radius="0.13" height="7.2" position="10.55 3.72 65" color="#6e6257" >
+</a-cylinder>
+<a-box width="1.7" height="0.12" depth="0.12" position="10.55 6.52 65" color="#6e6257" >
+</a-box>
+<a-box width="0.07" height="0.07" depth="8" position="8.28 0.67 -16" color="#dfe3e8" >
+</a-box>
+<a-cylinder radius="0.04" height="0.6" position="8.28 0.42 -19.5" color="#c9ccd4" >
+</a-cylinder>
+<a-cylinder radius="0.04" height="0.6" position="8.28 0.42 -17.75" color="#c9ccd4" >
+</a-cylinder>
+<a-cylinder radius="0.04" height="0.6" position="8.28 0.42 -16" color="#c9ccd4" >
+</a-cylinder>
+<a-cylinder radius="0.04" height="0.6" position="8.28 0.42 -14.25" color="#c9ccd4" >
+</a-cylinder>
+<a-cylinder radius="0.04" height="0.6" position="8.28 0.42 -12.5" color="#c9ccd4" >
+</a-cylinder>
+<a-box width="0.07" height="0.07" depth="8" position="8.28 0.67 -6" color="#dfe3e8" >
+</a-box>
+<a-cylinder radius="0.04" height="0.6" position="8.28 0.42 -9.5" color="#c9ccd4" >
+</a-cylinder>
+<a-cylinder radius="0.04" height="0.6" position="8.28 0.42 -7.75" color="#c9ccd4" >
+</a-cylinder>
+<a-cylinder radius="0.04" height="0.6" position="8.28 0.42 -6" color="#c9ccd4" >
+</a-cylinder>
+<a-cylinder radius="0.04" height="0.6" position="8.28 0.42 -4.25" color="#c9ccd4" >
+</a-cylinder>
+<a-cylinder radius="0.04" height="0.6" position="8.28 0.42 -2.5" color="#c9ccd4" >
+</a-cylinder>
+<a-box width="0.07" height="0.07" depth="8" position="8.28 0.67 16" color="#dfe3e8" >
+</a-box>
+<a-cylinder radius="0.04" height="0.6" position="8.28 0.42 12.5" color="#c9ccd4" >
+</a-cylinder>
+<a-cylinder radius="0.04" height="0.6" position="8.28 0.42 14.25" color="#c9ccd4" >
+</a-cylinder>
+<a-cylinder radius="0.04" height="0.6" position="8.28 0.42 16" color="#c9ccd4" >
+</a-cylinder>
+<a-cylinder radius="0.04" height="0.6" position="8.28 0.42 17.75" color="#c9ccd4" >
+</a-cylinder>
+<a-cylinder radius="0.04" height="0.6" position="8.28 0.42 19.5" color="#c9ccd4" >
+</a-cylinder>
+<a-box width="0.07" height="0.07" depth="8" position="8.28 0.67 26" color="#dfe3e8" >
+</a-box>
+<a-cylinder radius="0.04" height="0.6" position="8.28 0.42 22.5" color="#c9ccd4" >
+</a-cylinder>
+<a-cylinder radius="0.04" height="0.6" position="8.28 0.42 24.25" color="#c9ccd4" >
+</a-cylinder>
+<a-cylinder radius="0.04" height="0.6" position="8.28 0.42 26" color="#c9ccd4" >
+</a-cylinder>
+<a-cylinder radius="0.04" height="0.6" position="8.28 0.42 27.75" color="#c9ccd4" >
+</a-cylinder>
+<a-cylinder radius="0.04" height="0.6" position="8.28 0.42 29.5" color="#c9ccd4" >
+</a-cylinder>
+<a-box width="0.32" height="0.01" depth="150" position="-8.95 0.13 0" color="#e8c832" >
+</a-box>
+<a-cylinder radius="0.13" height="7.2" position="-10.55 3.72 -65" color="#6e6257" >
+</a-cylinder>
+<a-box width="1.7" height="0.12" depth="0.12" position="-10.55 6.52 -65" color="#6e6257" >
+</a-box>
+<a-box width="0.03" height="0.03" depth="26" position="-11.15 6.92 -52" color="#2b2b30" >
+</a-box>
+<a-box width="0.03" height="0.03" depth="26" position="-9.95 6.92 -52" color="#2b2b30" >
+</a-box>
+<a-cylinder radius="0.13" height="7.2" position="-10.55 3.72 -39" color="#6e6257" >
+</a-cylinder>
+<a-box width="1.7" height="0.12" depth="0.12" position="-10.55 6.52 -39" color="#6e6257" >
+</a-box>
+<a-box width="0.03" height="0.03" depth="26" position="-11.15 6.92 -26" color="#2b2b30" >
+</a-box>
+<a-box width="0.03" height="0.03" depth="26" position="-9.95 6.92 -26" color="#2b2b30" >
+</a-box>
+<a-cylinder radius="0.13" height="7.2" position="-10.55 3.72 -13" color="#6e6257" >
+</a-cylinder>
+<a-box width="1.7" height="0.12" depth="0.12" position="-10.55 6.52 -13" color="#6e6257" >
+</a-box>
+<a-box width="0.03" height="0.03" depth="26" position="-11.15 6.92 0" color="#2b2b30" >
+</a-box>
+<a-box width="0.03" height="0.03" depth="26" position="-9.95 6.92 0" color="#2b2b30" >
+</a-box>
+<a-cylinder radius="0.13" height="7.2" position="-10.55 3.72 13" color="#6e6257" >
+</a-cylinder>
+<a-box width="1.7" height="0.12" depth="0.12" position="-10.55 6.52 13" color="#6e6257" >
+</a-box>
+<a-box width="0.03" height="0.03" depth="26" position="-11.15 6.92 26" color="#2b2b30" >
+</a-box>
+<a-box width="0.03" height="0.03" depth="26" position="-9.95 6.92 26" color="#2b2b30" >
+</a-box>
+<a-cylinder radius="0.13" height="7.2" position="-10.55 3.72 39" color="#6e6257" >
+</a-cylinder>
+<a-box width="1.7" height="0.12" depth="0.12" position="-10.55 6.52 39" color="#6e6257" >
+</a-box>
+<a-box width="0.03" height="0.03" depth="26" position="-11.15 6.92 52" color="#2b2b30" >
+</a-box>
+<a-box width="0.03" height="0.03" depth="26" position="-9.95 6.92 52" color="#2b2b30" >
+</a-box>
+<a-cylinder radius="0.13" height="7.2" position="-10.55 3.72 65" color="#6e6257" >
+</a-cylinder>
+<a-box width="1.7" height="0.12" depth="0.12" position="-10.55 6.52 65" color="#6e6257" >
+</a-box>
+<a-box width="0.07" height="0.07" depth="8" position="-8.28 0.67 -16" color="#dfe3e8" >
+</a-box>
+<a-cylinder radius="0.04" height="0.6" position="-8.28 0.42 -19.5" color="#c9ccd4" >
+</a-cylinder>
+<a-cylinder radius="0.04" height="0.6" position="-8.28 0.42 -17.75" color="#c9ccd4" >
+</a-cylinder>
+<a-cylinder radius="0.04" height="0.6" position="-8.28 0.42 -16" color="#c9ccd4" >
+</a-cylinder>
+<a-cylinder radius="0.04" height="0.6" position="-8.28 0.42 -14.25" color="#c9ccd4" >
+</a-cylinder>
+<a-cylinder radius="0.04" height="0.6" position="-8.28 0.42 -12.5" color="#c9ccd4" >
+</a-cylinder>
+<a-box width="0.07" height="0.07" depth="8" position="-8.28 0.67 -6" color="#dfe3e8" >
+</a-box>
+<a-cylinder radius="0.04" height="0.6" position="-8.28 0.42 -9.5" color="#c9ccd4" >
+</a-cylinder>
+<a-cylinder radius="0.04" height="0.6" position="-8.28 0.42 -7.75" color="#c9ccd4" >
+</a-cylinder>
+<a-cylinder radius="0.04" height="0.6" position="-8.28 0.42 -6" color="#c9ccd4" >
+</a-cylinder>
+<a-cylinder radius="0.04" height="0.6" position="-8.28 0.42 -4.25" color="#c9ccd4" >
+</a-cylinder>
+<a-cylinder radius="0.04" height="0.6" position="-8.28 0.42 -2.5" color="#c9ccd4" >
+</a-cylinder>
+<a-box width="0.07" height="0.07" depth="8" position="-8.28 0.67 16" color="#dfe3e8" >
+</a-box>
+<a-cylinder radius="0.04" height="0.6" position="-8.28 0.42 12.5" color="#c9ccd4" >
+</a-cylinder>
+<a-cylinder radius="0.04" height="0.6" position="-8.28 0.42 14.25" color="#c9ccd4" >
+</a-cylinder>
+<a-cylinder radius="0.04" height="0.6" position="-8.28 0.42 16" color="#c9ccd4" >
+</a-cylinder>
+<a-cylinder radius="0.04" height="0.6" position="-8.28 0.42 17.75" color="#c9ccd4" >
+</a-cylinder>
+<a-cylinder radius="0.04" height="0.6" position="-8.28 0.42 19.5" color="#c9ccd4" >
+</a-cylinder>
+<a-box width="0.07" height="0.07" depth="8" position="-8.28 0.67 26" color="#dfe3e8" >
+</a-box>
+<a-cylinder radius="0.04" height="0.6" position="-8.28 0.42 22.5" color="#c9ccd4" >
+</a-cylinder>
+<a-cylinder radius="0.04" height="0.6" position="-8.28 0.42 24.25" color="#c9ccd4" >
+</a-cylinder>
+<a-cylinder radius="0.04" height="0.6" position="-8.28 0.42 26" color="#c9ccd4" >
+</a-cylinder>
+<a-cylinder radius="0.04" height="0.6" position="-8.28 0.42 27.75" color="#c9ccd4" >
+</a-cylinder>
+<a-cylinder radius="0.04" height="0.6" position="-8.28 0.42 29.5" color="#c9ccd4" >
+</a-cylinder>
+<a-entity position="4.5 0.01 -34" rotation="0 180 0">
+<a-box width="0.45" height="0.02" depth="2" position="0 0 -0.2" color="#f5f5f0" >
+</a-box>
+<a-box width="0.4" height="0.02" depth="1.15" position="-0.34 0 0.95" color="#f5f5f0" rotation="0 38 0">
+</a-box>
+<a-box width="0.4" height="0.02" depth="1.15" position="0.34 0 0.95" color="#f5f5f0" rotation="0 -38 0">
+</a-box>
+</a-entity>
+<a-entity position="4.5 0.01 30" rotation="0 180 0">
+<a-box width="0.45" height="0.02" depth="2" position="0 0 -0.2" color="#f5f5f0" >
+</a-box>
+<a-box width="0.4" height="0.02" depth="1.15" position="-0.34 0 0.95" color="#f5f5f0" rotation="0 38 0">
+</a-box>
+<a-box width="0.4" height="0.02" depth="1.15" position="0.34 0 0.95" color="#f5f5f0" rotation="0 -38 0">
+</a-box>
+</a-entity>
+<a-entity position="-4.5 0.01 -30" rotation="0 0 0">
+<a-box width="0.45" height="0.02" depth="2" position="0 0 -0.2" color="#f5f5f0" >
+</a-box>
+<a-box width="0.4" height="0.02" depth="1.15" position="-0.34 0 0.95" color="#f5f5f0" rotation="0 38 0">
+</a-box>
+<a-box width="0.4" height="0.02" depth="1.15" position="0.34 0 0.95" color="#f5f5f0" rotation="0 -38 0">
+</a-box>
+</a-entity>
+<a-entity position="-4.5 0.01 34" rotation="0 0 0">
+<a-box width="0.45" height="0.02" depth="2" position="0 0 -0.2" color="#f5f5f0" >
+</a-box>
+<a-box width="0.4" height="0.02" depth="1.15" position="-0.34 0 0.95" color="#f5f5f0" rotation="0 38 0">
+</a-box>
+<a-box width="0.4" height="0.02" depth="1.15" position="0.34 0 0.95" color="#f5f5f0" rotation="0 -38 0">
+</a-box>
+</a-entity>
+<a-cylinder radius="0.05" height="2.3" position="-8.55 1.27 16" color="#3a3f44" >
+</a-cylinder>
+<a-plane class="jsign" data-t="バス停" data-bg="#f5f5f5" data-fg="#1d3a6e" width="1.15" height="0.55" position="-8.55 2.27 16" rotation="0 90 0" color="#f5f5f5">
+</a-plane>
+<a-entity class="mover" data-kind="car" data-lane="cE0" data-gap="7.5" data-dir="-1" data-span="156" position="2.75 0 78" rotation="0 180 0" animation="property: position; from: 2.75 0 78; to: 2.75 0 -78; dur: 15000; delay: 0; loop: true; easing: linear">
+<a-box width="1.8" height="0.6" depth="4.3" position="0 0.6 0" color="#3a3f4a" >
+</a-box>
+<a-box width="1.66" height="0.6" depth="2.1" position="0 1.18 -0.25" color="#bfe3ec" >
+</a-box>
+<a-box width="1.74" height="0.13" depth="2.2" position="0 1.54 -0.25" color="#3a3f4a" >
+</a-box>
+<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 2.16" color="#fff6c9" >
+</a-box>
+<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 2.16" color="#fff6c9" >
+</a-box>
+<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 -2.16" color="#e0483e" >
+</a-box>
+<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 -2.16" color="#e0483e" >
+</a-box>
+<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 -1.45" color="#1c1c22" >
+</a-box>
+<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 1.45" color="#1c1c22" >
+</a-box>
+<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 -1.45" color="#1c1c22" >
+</a-box>
+<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 1.45" color="#1c1c22" >
+</a-box>
+</a-entity>
+<a-entity class="mover" data-kind="car" data-lane="cE0" data-gap="7.5" data-dir="-1" data-span="156" position="2.75 0 78" rotation="0 180 0" animation="property: position; from: 2.75 0 78; to: 2.75 0 -78; dur: 19000; delay: 5200; loop: true; easing: linear">
+<a-box width="1.8" height="0.6" depth="4.3" position="0 0.6 0" color="#7a1f1f" >
+</a-box>
+<a-box width="1.66" height="0.6" depth="2.1" position="0 1.18 -0.25" color="#bfe3ec" >
+</a-box>
+<a-box width="1.74" height="0.13" depth="2.2" position="0 1.54 -0.25" color="#7a1f1f" >
+</a-box>
+<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 2.16" color="#fff6c9" >
+</a-box>
+<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 2.16" color="#fff6c9" >
+</a-box>
+<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 -2.16" color="#e0483e" >
+</a-box>
+<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 -2.16" color="#e0483e" >
+</a-box>
+<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 -1.45" color="#1c1c22" >
+</a-box>
+<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 1.45" color="#1c1c22" >
+</a-box>
+<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 -1.45" color="#1c1c22" >
+</a-box>
+<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 1.45" color="#1c1c22" >
+</a-box>
+</a-entity>
+<a-entity class="mover" data-kind="car" data-lane="cE1" data-gap="7.5" data-dir="-1" data-span="156" position="6.25 0 78" rotation="0 180 0" animation="property: position; from: 6.25 0 78; to: 6.25 0 -78; dur: 17500; delay: 2600; loop: true; easing: linear">
+<a-box width="1.8" height="0.6" depth="4.3" position="0 0.6 0" color="#8a6d3b" >
+</a-box>
+<a-box width="1.66" height="0.6" depth="2.1" position="0 1.18 -0.25" color="#bfe3ec" >
+</a-box>
+<a-box width="1.74" height="0.13" depth="2.2" position="0 1.54 -0.25" color="#8a6d3b" >
+</a-box>
+<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 2.16" color="#fff6c9" >
+</a-box>
+<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 2.16" color="#fff6c9" >
+</a-box>
+<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 -2.16" color="#e0483e" >
+</a-box>
+<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 -2.16" color="#e0483e" >
+</a-box>
+<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 -1.45" color="#1c1c22" >
+</a-box>
+<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 1.45" color="#1c1c22" >
+</a-box>
+<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 -1.45" color="#1c1c22" >
+</a-box>
+<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 1.45" color="#1c1c22" >
+</a-box>
+</a-entity>
+<a-entity class="mover" data-kind="car" data-lane="cE1" data-gap="7.5" data-dir="-1" data-span="156" position="6.25 0 78" rotation="0 180 0" animation="property: position; from: 6.25 0 78; to: 6.25 0 -78; dur: 21500; delay: 7800; loop: true; easing: linear">
+<a-box width="1.8" height="0.6" depth="4.3" position="0 0.6 0" color="#5b2a6e" >
+</a-box>
+<a-box width="1.66" height="0.6" depth="2.1" position="0 1.18 -0.25" color="#bfe3ec" >
+</a-box>
+<a-box width="1.74" height="0.13" depth="2.2" position="0 1.54 -0.25" color="#5b2a6e" >
+</a-box>
+<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 2.16" color="#fff6c9" >
+</a-box>
+<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 2.16" color="#fff6c9" >
+</a-box>
+<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 -2.16" color="#e0483e" >
+</a-box>
+<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 -2.16" color="#e0483e" >
+</a-box>
+<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 -1.45" color="#1c1c22" >
+</a-box>
+<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 1.45" color="#1c1c22" >
+</a-box>
+<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 -1.45" color="#1c1c22" >
+</a-box>
+<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 1.45" color="#1c1c22" >
+</a-box>
+</a-entity>
+<a-entity class="mover" data-kind="car" data-lane="cW0" data-gap="7.5" data-dir="1" data-span="156" position="-2.75 0 -78" rotation="0 0 0" animation="property: position; from: -2.75 0 -78; to: -2.75 0 78; dur: 15000; delay: 900; loop: true; easing: linear">
+<a-box width="1.8" height="0.6" depth="4.3" position="0 0.6 0" color="#e8e8e8" >
+</a-box>
+<a-box width="1.66" height="0.6" depth="2.1" position="0 1.18 -0.25" color="#bfe3ec" >
+</a-box>
+<a-box width="1.74" height="0.13" depth="2.2" position="0 1.54 -0.25" color="#e8e8e8" >
+</a-box>
+<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 2.16" color="#fff6c9" >
+</a-box>
+<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 2.16" color="#fff6c9" >
+</a-box>
+<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 -2.16" color="#e0483e" >
+</a-box>
+<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 -2.16" color="#e0483e" >
+</a-box>
+<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 -1.45" color="#1c1c22" >
+</a-box>
+<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 1.45" color="#1c1c22" >
+</a-box>
+<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 -1.45" color="#1c1c22" >
+</a-box>
+<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 1.45" color="#1c1c22" >
+</a-box>
+</a-entity>
+<a-entity class="mover" data-kind="car" data-lane="cW0" data-gap="7.5" data-dir="1" data-span="156" position="-2.75 0 -78" rotation="0 0 0" animation="property: position; from: -2.75 0 -78; to: -2.75 0 78; dur: 19000; delay: 6100; loop: true; easing: linear">
+<a-box width="1.8" height="0.6" depth="4.3" position="0 0.6 0" color="#5b2a6e" >
+</a-box>
+<a-box width="1.66" height="0.6" depth="2.1" position="0 1.18 -0.25" color="#bfe3ec" >
+</a-box>
+<a-box width="1.74" height="0.13" depth="2.2" position="0 1.54 -0.25" color="#5b2a6e" >
+</a-box>
+<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 2.16" color="#fff6c9" >
+</a-box>
+<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 2.16" color="#fff6c9" >
+</a-box>
+<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 -2.16" color="#e0483e" >
+</a-box>
+<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 -2.16" color="#e0483e" >
+</a-box>
+<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 -1.45" color="#1c1c22" >
+</a-box>
+<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 1.45" color="#1c1c22" >
+</a-box>
+<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 -1.45" color="#1c1c22" >
+</a-box>
+<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 1.45" color="#1c1c22" >
+</a-box>
+</a-entity>
+<a-entity class="mover" data-kind="car" data-lane="cW1" data-gap="7.5" data-dir="1" data-span="156" position="-6.25 0 -78" rotation="0 0 0" animation="property: position; from: -6.25 0 -78; to: -6.25 0 78; dur: 17500; delay: 3500; loop: true; easing: linear">
+<a-box width="1.8" height="0.6" depth="4.3" position="0 0.6 0" color="#c0c4cc" >
+</a-box>
+<a-box width="1.66" height="0.6" depth="2.1" position="0 1.18 -0.25" color="#bfe3ec" >
+</a-box>
+<a-box width="1.74" height="0.13" depth="2.2" position="0 1.54 -0.25" color="#c0c4cc" >
+</a-box>
+<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 2.16" color="#fff6c9" >
+</a-box>
+<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 2.16" color="#fff6c9" >
+</a-box>
+<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 -2.16" color="#e0483e" >
+</a-box>
+<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 -2.16" color="#e0483e" >
+</a-box>
+<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 -1.45" color="#1c1c22" >
+</a-box>
+<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 1.45" color="#1c1c22" >
+</a-box>
+<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 -1.45" color="#1c1c22" >
+</a-box>
+<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 1.45" color="#1c1c22" >
+</a-box>
+</a-entity>
+<a-entity class="mover" data-kind="car" data-lane="cW1" data-gap="7.5" data-dir="1" data-span="156" position="-6.25 0 -78" rotation="0 0 0" animation="property: position; from: -6.25 0 -78; to: -6.25 0 78; dur: 21500; delay: 8700; loop: true; easing: linear">
+<a-box width="1.8" height="0.6" depth="4.3" position="0 0.6 0" color="#3a3f4a" >
+</a-box>
+<a-box width="1.66" height="0.6" depth="2.1" position="0 1.18 -0.25" color="#bfe3ec" >
+</a-box>
+<a-box width="1.74" height="0.13" depth="2.2" position="0 1.54 -0.25" color="#3a3f4a" >
+</a-box>
+<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 2.16" color="#fff6c9" >
+</a-box>
+<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 2.16" color="#fff6c9" >
+</a-box>
+<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 -2.16" color="#e0483e" >
+</a-box>
+<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 -2.16" color="#e0483e" >
+</a-box>
+<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 -1.45" color="#1c1c22" >
+</a-box>
+<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 1.45" color="#1c1c22" >
+</a-box>
+<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 -1.45" color="#1c1c22" >
+</a-box>
+<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 1.45" color="#1c1c22" >
+</a-box>
+</a-entity>
+<a-entity class="mover" data-kind="car" data-lane="cW0" data-gap="13" data-dir="1" data-span="156" position="-2.75 0 -78" rotation="0 0 0" animation="property: position; from: -2.75 0 -78; to: -2.75 0 78; dur: 21000; delay: 9500; loop: true; easing: linear">
+<a-box width="2.4" height="1.5" depth="9.5" position="0 1.35 0" color="#2e8f86" >
+</a-box>
+<a-box width="2.44" height="0.35" depth="9.54" position="0 0.5 0" color="#333a44" >
+</a-box>
+<a-box width="2.3" height="0.35" depth="9" position="0 2.68 0" color="#2e8f86" >
+</a-box>
+<a-box width="0.05" height="0.78" depth="1.02" position="-1.21 2.05 -3.5" color="#d8d2c0" >
+</a-box>
+<a-box width="0.06" height="0.66" depth="0.9" position="-1.21 2.05 -3.5" color="#7fa8c9" >
+</a-box>
+<a-box width="0.05" height="0.78" depth="1.02" position="-1.21 2.05 -2.35" color="#d8d2c0" >
+</a-box>
+<a-box width="0.06" height="0.66" depth="0.9" position="-1.21 2.05 -2.35" color="#7fa8c9" >
+</a-box>
+<a-box width="0.05" height="0.78" depth="1.02" position="-1.21 2.05 -1.2" color="#d8d2c0" >
+</a-box>
+<a-box width="0.06" height="0.66" depth="0.9" position="-1.21 2.05 -1.2" color="#7fa8c9" >
+</a-box>
+<a-box width="0.05" height="0.78" depth="1.02" position="-1.21 2.05 1.6" color="#d8d2c0" >
+</a-box>
+<a-box width="0.06" height="0.66" depth="0.9" position="-1.21 2.05 1.6" color="#7fa8c9" >
+</a-box>
+<a-box width="0.05" height="0.78" depth="1.02" position="-1.21 2.05 2.75" color="#d8d2c0" >
+</a-box>
+<a-box width="0.06" height="0.66" depth="0.9" position="-1.21 2.05 2.75" color="#7fa8c9" >
+</a-box>
+<a-box width="0.05" height="0.78" depth="1.02" position="-1.21 2.05 3.9" color="#d8d2c0" >
+</a-box>
+<a-box width="0.06" height="0.66" depth="0.9" position="-1.21 2.05 3.9" color="#7fa8c9" >
+</a-box>
+<a-box width="0.05" height="0.78" depth="1.02" position="1.21 2.05 -3.5" color="#d8d2c0" >
+</a-box>
+<a-box width="0.06" height="0.66" depth="0.9" position="1.21 2.05 -3.5" color="#7fa8c9" >
+</a-box>
+<a-box width="0.05" height="0.78" depth="1.02" position="1.21 2.05 -2.35" color="#d8d2c0" >
+</a-box>
+<a-box width="0.06" height="0.66" depth="0.9" position="1.21 2.05 -2.35" color="#7fa8c9" >
+</a-box>
+<a-box width="0.05" height="0.78" depth="1.02" position="1.21 2.05 -1.2" color="#d8d2c0" >
+</a-box>
+<a-box width="0.06" height="0.66" depth="0.9" position="1.21 2.05 -1.2" color="#7fa8c9" >
+</a-box>
+<a-box width="0.05" height="0.78" depth="1.02" position="1.21 2.05 1.6" color="#d8d2c0" >
+</a-box>
+<a-box width="0.06" height="0.66" depth="0.9" position="1.21 2.05 1.6" color="#7fa8c9" >
+</a-box>
+<a-box width="0.05" height="0.78" depth="1.02" position="1.21 2.05 2.75" color="#d8d2c0" >
+</a-box>
+<a-box width="0.06" height="0.66" depth="0.9" position="1.21 2.05 2.75" color="#7fa8c9" >
+</a-box>
+<a-box width="0.05" height="0.78" depth="1.02" position="1.21 2.05 3.9" color="#d8d2c0" >
+</a-box>
+<a-box width="0.06" height="0.66" depth="0.9" position="1.21 2.05 3.9" color="#7fa8c9" >
+</a-box>
+<a-box width="0.05" height="1.8" depth="1.1" position="-1.21 1.45 4.15" color="#2b2f36" >
+</a-box>
+<a-box width="1.9" height="0.85" depth="0.07" position="0 2 4.78" color="#7fa8c9" >
+</a-box>
+<a-sphere radius="0.13" position="-0.85 0.95 4.78" color="#fff6c9" >
+</a-sphere>
+<a-sphere radius="0.13" position="0.85 0.95 4.78" color="#fff6c9" >
+</a-sphere>
+<a-box width="1.7" height="0.16" depth="3.4" position="0 2.93 -0.4" color="#cfd4d8" >
+</a-box>
+<a-box width="1.25" height="0.36" depth="0.06" position="0 2.6 4.8" color="#22262e" >
+</a-box>
+<a-box width="1.05" height="0.2" depth="0.07" position="0 2.6 4.81" color="#ffd76a" >
+</a-box>
+<a-box width="0.07" height="0.26" depth="0.16" position="-1.3 2.05 4.5" color="#22262e" >
+</a-box>
+<a-box width="0.07" height="0.26" depth="0.16" position="1.3 2.05 4.5" color="#22262e" >
+</a-box>
+<a-box width="2.44" height="0.16" depth="9.54" position="0 1.02 0" color="#f5f5f0" >
+</a-box>
+<a-sphere radius="0.09" position="-0.85 0.95 -4.78" color="#e0483e" >
+</a-sphere>
+<a-sphere radius="0.09" position="0.85 0.95 -4.78" color="#e0483e" >
+</a-sphere>
+<a-entity class="spin" data-r="0.48" position="-1.2 0.48 -3.4" animation="property: rotation; from: 0 0 0; to: 360 0 0; dur: 420; loop: true; easing: linear">
+<a-cylinder radius="0.48" height="0.14" rotation="0 0 90" color="#1c1c22">
+</a-cylinder>
+<a-cylinder radius="0.24" height="0.15" rotation="0 0 90" color="#c9ccd4">
+</a-cylinder>
+</a-entity>
+<a-entity class="spin" data-r="0.48" position="1.2 0.48 -3.4" animation="property: rotation; from: 0 0 0; to: 360 0 0; dur: 420; loop: true; easing: linear">
+<a-cylinder radius="0.48" height="0.14" rotation="0 0 90" color="#1c1c22">
+</a-cylinder>
+<a-cylinder radius="0.24" height="0.15" rotation="0 0 90" color="#c9ccd4">
+</a-cylinder>
+</a-entity>
+<a-entity class="spin" data-r="0.48" position="-1.2 0.48 3.4" animation="property: rotation; from: 0 0 0; to: 360 0 0; dur: 420; loop: true; easing: linear">
+<a-cylinder radius="0.48" height="0.14" rotation="0 0 90" color="#1c1c22">
+</a-cylinder>
+<a-cylinder radius="0.24" height="0.15" rotation="0 0 90" color="#c9ccd4">
+</a-cylinder>
+</a-entity>
+<a-entity class="spin" data-r="0.48" position="1.2 0.48 3.4" animation="property: rotation; from: 0 0 0; to: 360 0 0; dur: 420; loop: true; easing: linear">
+<a-cylinder radius="0.48" height="0.14" rotation="0 0 90" color="#1c1c22">
+</a-cylinder>
+<a-cylinder radius="0.24" height="0.15" rotation="0 0 90" color="#c9ccd4">
+</a-cylinder>
+</a-entity>
+</a-entity>
+<a-entity class="mover" data-kind="walk" data-lane="wEp" data-gap="1.7" data-dir="1" data-span="80" position="9.43 0.12 -40" rotation="0 0 0" animation="property: position; from: 9.43 0.12 -40; to: 9.43 0.12 40; dur: 56000; delay: 0; loop: true; easing: linear">
+<a-entity scale="1.04 1.04 1.04">
+<a-entity class="bob" animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
+<a-entity class="limb" position="-0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
+</a-box>
+<a-entity class="limb" position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 140; dir: alternate; loop: true">
+<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
+</a-box>
+<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+</a-box>
+</a-entity>
+</a-entity>
+<a-entity class="limb" position="0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
+</a-box>
+<a-entity class="limb" position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 390; dir: alternate; loop: true">
+<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
+</a-box>
+<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+</a-box>
+</a-entity>
+</a-entity>
+<a-box width="0.4" height="0.2" depth="0.23" position="0 0.99 0" color="#3a3f4a">
+</a-box>
+<a-box width="0.44" height="0.52" depth="0.25" position="0 1.3 0" color="#7a5fb0">
+</a-box>
+<a-entity class="limb" position="-0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#7a5fb0">
+</a-box>
+<a-entity position="0 -0.4 0" rotation="-16 0 0">
+<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#d9a066">
+</a-box>
+</a-entity>
+</a-entity>
+<a-entity class="limb" position="0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#7a5fb0">
+</a-box>
+<a-entity position="0 -0.4 0" rotation="-16 0 0">
+<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#d9a066">
+</a-box>
+</a-entity>
+</a-entity>
+<a-cylinder radius="0.05" height="0.09" position="0 1.58 0" color="#d9a066" >
+</a-cylinder>
+<a-sphere radius="0.15" position="0 1.69 0" color="#d9a066" >
+</a-sphere>
+<a-sphere radius="0.16" position="0 1.73 -0.01" scale="1 0.8 1" color="#4a3423">
+</a-sphere>
+<a-box width="0.36" height="0.46" depth="0.17" position="0 1.32 -0.21" color="#8a2f35">
+</a-box>
+</a-entity>
+</a-entity>
+</a-entity>
+<a-entity class="mover" data-kind="walk" data-lane="wEm" data-gap="1.7" data-dir="-1" data-span="80" position="9.21 0.12 40" rotation="0 180 0" animation="property: position; from: 9.21 0.12 40; to: 9.21 0.12 -40; dur: 56000; delay: 3900; loop: true; easing: linear">
+<a-entity scale="1.01 1.01 1.01">
+<a-entity class="bob" animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
+<a-entity class="limb" position="-0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
+</a-box>
+<a-entity class="limb" position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 140; dir: alternate; loop: true">
+<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
+</a-box>
+<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+</a-box>
+</a-entity>
+</a-entity>
+<a-entity class="limb" position="0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
+</a-box>
+<a-entity class="limb" position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 390; dir: alternate; loop: true">
+<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
+</a-box>
+<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+</a-box>
+</a-entity>
+</a-entity>
+<a-box width="0.4" height="0.2" depth="0.23" position="0 0.99 0" color="#3a3f4a">
+</a-box>
+<a-box width="0.44" height="0.52" depth="0.25" position="0 1.3 0" color="#d4698b">
+</a-box>
+<a-entity class="limb" position="-0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#d4698b">
+</a-box>
+<a-entity position="0 -0.4 0" rotation="-16 0 0">
+<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#a06844">
+</a-box>
+</a-entity>
+</a-entity>
+<a-entity class="limb" position="0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#d4698b">
+</a-box>
+<a-entity position="0 -0.4 0" rotation="-16 0 0">
+<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#a06844">
+</a-box>
+</a-entity>
+</a-entity>
+<a-cylinder radius="0.05" height="0.09" position="0 1.58 0" color="#a06844" >
+</a-cylinder>
+<a-sphere radius="0.15" position="0 1.69 0" color="#a06844" >
+</a-sphere>
+<a-sphere radius="0.16" position="0 1.73 -0.01" scale="1 0.8 1" color="#26221f">
+</a-sphere>
+</a-entity>
+</a-entity>
+</a-entity>
+<a-entity class="mover" data-kind="walk" data-lane="wWm" data-gap="1.7" data-dir="-1" data-span="80" position="-9.43 0.12 40" rotation="0 180 0" animation="property: position; from: -9.43 0.12 40; to: -9.43 0.12 -40; dur: 56000; delay: 1300; loop: true; easing: linear">
+<a-entity scale="0.99 0.99 0.99">
+<a-entity class="bob" animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
+<a-entity class="limb" position="-0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
+</a-box>
+<a-entity class="limb" position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 140; dir: alternate; loop: true">
+<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
+</a-box>
+<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+</a-box>
+</a-entity>
+</a-entity>
+<a-entity class="limb" position="0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
+</a-box>
+<a-entity class="limb" position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 390; dir: alternate; loop: true">
+<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
+</a-box>
+<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+</a-box>
+</a-entity>
+</a-entity>
+<a-box width="0.4" height="0.2" depth="0.23" position="0 0.99 0" color="#3a3f4a">
+</a-box>
+<a-box width="0.44" height="0.52" depth="0.25" position="0 1.3 0" color="#e0a83c">
+</a-box>
+<a-entity class="limb" position="-0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#e0a83c">
+</a-box>
+<a-entity position="0 -0.4 0" rotation="-16 0 0">
+<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#c68850">
+</a-box>
+</a-entity>
+</a-entity>
+<a-entity class="limb" position="0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#e0a83c">
+</a-box>
+<a-entity position="0 -0.4 0" rotation="-16 0 0">
+<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#c68850">
+</a-box>
+</a-entity>
+</a-entity>
+<a-cylinder radius="0.05" height="0.09" position="0 1.58 0" color="#c68850" >
+</a-cylinder>
+<a-sphere radius="0.15" position="0 1.69 0" color="#c68850" >
+</a-sphere>
+<a-sphere radius="0.16" position="0 1.73 -0.01" scale="1 0.8 1" color="#6e6e6e">
+</a-sphere>
+</a-entity>
+</a-entity>
+</a-entity>
+<a-entity class="mover" data-kind="walk" data-lane="wWp" data-gap="1.7" data-dir="1" data-span="80" position="-9.18 0.12 -40" rotation="0 0 0" animation="property: position; from: -9.18 0.12 -40; to: -9.18 0.12 40; dur: 56000; delay: 5200; loop: true; easing: linear">
+<a-entity scale="0.95 0.95 0.95">
+<a-entity class="bob" animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
+<a-entity class="limb" position="-0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
+</a-box>
+<a-entity class="limb" position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 140; dir: alternate; loop: true">
+<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
+</a-box>
+<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+</a-box>
+</a-entity>
+</a-entity>
+<a-entity class="limb" position="0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
+</a-box>
+<a-entity class="limb" position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 390; dir: alternate; loop: true">
+<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
+</a-box>
+<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+</a-box>
+</a-entity>
+</a-entity>
+<a-box width="0.4" height="0.2" depth="0.23" position="0 0.99 0" color="#3a3f4a">
+</a-box>
+<a-box width="0.44" height="0.52" depth="0.25" position="0 1.3 0" color="#4d9e57">
+</a-box>
+<a-entity class="limb" position="-0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#4d9e57">
+</a-box>
+<a-entity position="0 -0.4 0" rotation="-16 0 0">
+<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#c68850">
+</a-box>
+</a-entity>
+</a-entity>
+<a-entity class="limb" position="0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#4d9e57">
+</a-box>
+<a-entity position="0 -0.4 0" rotation="-16 0 0">
+<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#c68850">
+</a-box>
+</a-entity>
+</a-entity>
+<a-cylinder radius="0.05" height="0.09" position="0 1.58 0" color="#c68850" >
+</a-cylinder>
+<a-sphere radius="0.15" position="0 1.69 0" color="#c68850" >
+</a-sphere>
+<a-sphere radius="0.16" position="0 1.73 -0.01" scale="1 0.8 1" color="#26221f">
+</a-sphere>
+</a-entity>
+</a-entity>
+</a-entity>
+<a-entity class="mover" data-kind="walk" data-lane="wEp" data-gap="1.7" data-dir="1" data-span="80" position="9.71 0.12 -40" rotation="0 0 0" animation="property: position; from: 9.71 0.12 -40; to: 9.71 0.12 40; dur: 56000; delay: 2600; loop: true; easing: linear">
+<a-entity scale="0.97 0.97 0.97">
+<a-entity class="bob" animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
+<a-entity class="limb" position="-0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
+</a-box>
+<a-entity class="limb" position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 140; dir: alternate; loop: true">
+<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
+</a-box>
+<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+</a-box>
+</a-entity>
+</a-entity>
+<a-entity class="limb" position="0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
+</a-box>
+<a-entity class="limb" position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 390; dir: alternate; loop: true">
+<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
+</a-box>
+<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+</a-box>
+</a-entity>
+</a-entity>
+<a-box width="0.4" height="0.2" depth="0.23" position="0 0.99 0" color="#3a3f4a">
+</a-box>
+<a-box width="0.44" height="0.52" depth="0.25" position="0 1.3 0" color="#c0504d">
+</a-box>
+<a-entity class="limb" position="-0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#c0504d">
+</a-box>
+<a-entity position="0 -0.4 0" rotation="-16 0 0">
+<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#a06844">
+</a-box>
+</a-entity>
+</a-entity>
+<a-entity class="limb" position="0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#c0504d">
+</a-box>
+<a-entity position="0 -0.4 0" rotation="-16 0 0">
+<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#a06844">
+</a-box>
+</a-entity>
+</a-entity>
+<a-cylinder radius="0.05" height="0.09" position="0 1.58 0" color="#a06844" >
+</a-cylinder>
+<a-sphere radius="0.15" position="0 1.69 0" color="#a06844" >
+</a-sphere>
+<a-sphere radius="0.16" position="0 1.73 -0.01" scale="1 0.8 1" color="#26221f">
+</a-sphere>
+</a-entity>
+</a-entity>
+</a-entity>
+<a-entity class="mover" data-kind="walk" data-lane="wEm" data-gap="1.7" data-dir="-1" data-span="80" position="9.9 0.12 40" rotation="0 180 0" animation="property: position; from: 9.9 0.12 40; to: 9.9 0.12 -40; dur: 56000; delay: 6500; loop: true; easing: linear">
+<a-entity scale="1.03 1.03 1.03">
+<a-entity class="bob" animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
+<a-entity class="limb" position="-0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
+</a-box>
+<a-entity class="limb" position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 140; dir: alternate; loop: true">
+<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
+</a-box>
+<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+</a-box>
+</a-entity>
+</a-entity>
+<a-entity class="limb" position="0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
+</a-box>
+<a-entity class="limb" position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 390; dir: alternate; loop: true">
+<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
+</a-box>
+<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+</a-box>
+</a-entity>
+</a-entity>
+<a-box width="0.4" height="0.2" depth="0.23" position="0 0.99 0" color="#3a3f4a">
+</a-box>
+<a-box width="0.44" height="0.52" depth="0.25" position="0 1.3 0" color="#3f6fb5">
+</a-box>
+<a-entity class="limb" position="-0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#3f6fb5">
+</a-box>
+<a-entity position="0 -0.4 0" rotation="-16 0 0">
+<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#d9a066">
+</a-box>
+</a-entity>
+</a-entity>
+<a-entity class="limb" position="0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#3f6fb5">
+</a-box>
+<a-entity position="0 -0.4 0" rotation="-16 0 0">
+<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#d9a066">
+</a-box>
+</a-entity>
+</a-entity>
+<a-cylinder radius="0.05" height="0.09" position="0 1.58 0" color="#d9a066" >
+</a-cylinder>
+<a-sphere radius="0.15" position="0 1.69 0" color="#d9a066" >
+</a-sphere>
+<a-sphere radius="0.16" position="0 1.73 -0.01" scale="1 0.8 1" color="#26221f">
+</a-sphere>
+</a-entity>
+</a-entity>
+</a-entity>
+<a-entity class="mover" data-kind="walk" data-lane="wWm" data-gap="1.7" data-dir="-1" data-span="80" position="-9.62 0.12 40" rotation="0 180 0" animation="property: position; from: -9.62 0.12 40; to: -9.62 0.12 -40; dur: 56000; delay: 3900; loop: true; easing: linear">
+<a-entity scale="0.99 0.99 0.99">
+<a-entity class="bob" animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
+<a-entity class="limb" position="-0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
+</a-box>
+<a-entity class="limb" position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 140; dir: alternate; loop: true">
+<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
+</a-box>
+<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+</a-box>
+</a-entity>
+</a-entity>
+<a-entity class="limb" position="0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
+</a-box>
+<a-entity class="limb" position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 390; dir: alternate; loop: true">
+<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
+</a-box>
+<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+</a-box>
+</a-entity>
+</a-entity>
+<a-box width="0.4" height="0.2" depth="0.23" position="0 0.99 0" color="#3a3f4a">
+</a-box>
+<a-box width="0.44" height="0.52" depth="0.25" position="0 1.3 0" color="#5b7fa6">
+</a-box>
+<a-entity class="limb" position="-0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#5b7fa6">
+</a-box>
+<a-entity position="0 -0.4 0" rotation="-16 0 0">
+<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#c68850">
+</a-box>
+</a-entity>
+</a-entity>
+<a-entity class="limb" position="0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#5b7fa6">
+</a-box>
+<a-entity position="0 -0.4 0" rotation="-16 0 0">
+<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#c68850">
+</a-box>
+</a-entity>
+</a-entity>
+<a-cylinder radius="0.05" height="0.09" position="0 1.58 0" color="#c68850" >
+</a-cylinder>
+<a-sphere radius="0.15" position="0 1.69 0" color="#c68850" >
+</a-sphere>
+<a-sphere radius="0.16" position="0 1.73 -0.01" scale="1 0.8 1" color="#26221f">
+</a-sphere>
+</a-entity>
+</a-entity>
+</a-entity>
+<a-entity class="mover" data-kind="walk" data-lane="wWp" data-gap="1.7" data-dir="1" data-span="80" position="-8.97 0.12 -40" rotation="0 0 0" animation="property: position; from: -8.97 0.12 -40; to: -8.97 0.12 40; dur: 56000; delay: 7800; loop: true; easing: linear">
+<a-entity scale="1.00 1.00 1.00">
+<a-entity class="bob" animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
+<a-entity class="limb" position="-0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
+</a-box>
+<a-entity class="limb" position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 140; dir: alternate; loop: true">
+<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
+</a-box>
+<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+</a-box>
+</a-entity>
+</a-entity>
+<a-entity class="limb" position="0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
+</a-box>
+<a-entity class="limb" position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 390; dir: alternate; loop: true">
+<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
+</a-box>
+<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+</a-box>
+</a-entity>
+</a-entity>
+<a-box width="0.4" height="0.2" depth="0.23" position="0 0.99 0" color="#3a3f4a">
+</a-box>
+<a-box width="0.44" height="0.52" depth="0.25" position="0 1.3 0" color="#e0a83c">
+</a-box>
+<a-entity class="limb" position="-0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#e0a83c">
+</a-box>
+<a-entity position="0 -0.4 0" rotation="-16 0 0">
+<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#e8b98d">
+</a-box>
+</a-entity>
+</a-entity>
+<a-entity class="limb" position="0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#e0a83c">
+</a-box>
+<a-entity position="0 -0.4 0" rotation="-16 0 0">
+<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#e8b98d">
+</a-box>
+</a-entity>
+</a-entity>
+<a-cylinder radius="0.05" height="0.09" position="0 1.58 0" color="#e8b98d" >
+</a-cylinder>
+<a-sphere radius="0.15" position="0 1.69 0" color="#e8b98d" >
+</a-sphere>
+<a-sphere radius="0.16" position="0 1.73 -0.01" scale="1 0.8 1" color="#4a3423">
+</a-sphere>
+<a-box width="0.36" height="0.46" depth="0.17" position="0 1.32 -0.21" color="#31517d">
+</a-box>
+</a-entity>
+</a-entity>
+</a-entity>
+<a-entity class="mover" data-kind="walk" data-lane="wEp" data-gap="1.7" data-dir="1" data-span="80" position="8.88 0.12 -40" rotation="0 0 0" animation="property: position; from: 8.88 0.12 -40; to: 8.88 0.12 40; dur: 56000; delay: 5200; loop: true; easing: linear">
+<a-entity scale="1.01 1.01 1.01">
+<a-entity class="bob" animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
+<a-entity class="limb" position="-0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
+</a-box>
+<a-entity class="limb" position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 140; dir: alternate; loop: true">
+<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
+</a-box>
+<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+</a-box>
+</a-entity>
+</a-entity>
+<a-entity class="limb" position="0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
+</a-box>
+<a-entity class="limb" position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 390; dir: alternate; loop: true">
+<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
+</a-box>
+<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+</a-box>
+</a-entity>
+</a-entity>
+<a-box width="0.4" height="0.2" depth="0.23" position="0 0.99 0" color="#3a3f4a">
+</a-box>
+<a-box width="0.44" height="0.52" depth="0.25" position="0 1.3 0" color="#4d9e57">
+</a-box>
+<a-entity class="limb" position="-0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#4d9e57">
+</a-box>
+<a-entity position="0 -0.4 0" rotation="-16 0 0">
+<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#a06844">
+</a-box>
+</a-entity>
+</a-entity>
+<a-entity class="limb" position="0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#4d9e57">
+</a-box>
+<a-entity position="0 -0.4 0" rotation="-16 0 0">
+<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#a06844">
+</a-box>
+</a-entity>
+</a-entity>
+<a-cylinder radius="0.05" height="0.09" position="0 1.58 0" color="#a06844" >
+</a-cylinder>
+<a-sphere radius="0.15" position="0 1.69 0" color="#a06844" >
+</a-sphere>
+<a-sphere radius="0.16" position="0 1.73 -0.01" scale="1 0.8 1" color="#6e6e6e">
+</a-sphere>
+</a-entity>
+</a-entity>
+</a-entity>
+<a-entity class="mover" data-kind="walk" data-lane="wEm" data-gap="1.7" data-dir="-1" data-span="80" position="9.2 0.12 40" rotation="0 180 0" animation="property: position; from: 9.2 0.12 40; to: 9.2 0.12 -40; dur: 56000; delay: 9100; loop: true; easing: linear">
+<a-entity scale="0.95 0.95 0.95">
+<a-entity class="bob" animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
+<a-entity class="limb" position="-0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
+</a-box>
+<a-entity class="limb" position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 140; dir: alternate; loop: true">
+<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
+</a-box>
+<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+</a-box>
+</a-entity>
+</a-entity>
+<a-entity class="limb" position="0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
+</a-box>
+<a-entity class="limb" position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 390; dir: alternate; loop: true">
+<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
+</a-box>
+<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+</a-box>
+</a-entity>
+</a-entity>
+<a-box width="0.4" height="0.2" depth="0.23" position="0 0.99 0" color="#3a3f4a">
+</a-box>
+<a-box width="0.44" height="0.52" depth="0.25" position="0 1.3 0" color="#d4698b">
+</a-box>
+<a-entity class="limb" position="-0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#d4698b">
+</a-box>
+<a-entity position="0 -0.4 0" rotation="-16 0 0">
+<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#c68850">
+</a-box>
+</a-entity>
+</a-entity>
+<a-entity class="limb" position="0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#d4698b">
+</a-box>
+<a-entity position="0 -0.4 0" rotation="-16 0 0">
+<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#c68850">
+</a-box>
+</a-entity>
+</a-entity>
+<a-cylinder radius="0.05" height="0.09" position="0 1.58 0" color="#c68850" >
+</a-cylinder>
+<a-sphere radius="0.15" position="0 1.69 0" color="#c68850" >
+</a-sphere>
+<a-sphere radius="0.16" position="0 1.73 -0.01" scale="1 0.8 1" color="#26221f">
+</a-sphere>
+</a-entity>
+</a-entity>
+</a-entity>
+<a-entity class="mover" data-kind="walk" data-lane="wWm" data-gap="1.7" data-dir="-1" data-span="80" position="-9.52 0.12 40" rotation="0 180 0" animation="property: position; from: -9.52 0.12 40; to: -9.52 0.12 -40; dur: 56000; delay: 6500; loop: true; easing: linear">
+<a-entity scale="0.95 0.95 0.95">
+<a-entity class="bob" animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
+<a-entity class="limb" position="-0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
+</a-box>
+<a-entity class="limb" position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 140; dir: alternate; loop: true">
+<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
+</a-box>
+<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+</a-box>
+</a-entity>
+</a-entity>
+<a-entity class="limb" position="0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
+</a-box>
+<a-entity class="limb" position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 390; dir: alternate; loop: true">
+<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
+</a-box>
+<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+</a-box>
+</a-entity>
+</a-entity>
+<a-box width="0.4" height="0.2" depth="0.23" position="0 0.99 0" color="#3a3f4a">
+</a-box>
+<a-box width="0.44" height="0.52" depth="0.25" position="0 1.3 0" color="#d4698b">
+</a-box>
+<a-entity class="limb" position="-0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#d4698b">
+</a-box>
+<a-entity position="0 -0.4 0" rotation="-16 0 0">
+<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#a06844">
+</a-box>
+</a-entity>
+</a-entity>
+<a-entity class="limb" position="0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#d4698b">
+</a-box>
+<a-entity position="0 -0.4 0" rotation="-16 0 0">
+<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#a06844">
+</a-box>
+</a-entity>
+</a-entity>
+<a-cylinder radius="0.05" height="0.09" position="0 1.58 0" color="#a06844" >
+</a-cylinder>
+<a-sphere radius="0.15" position="0 1.69 0" color="#a06844" >
+</a-sphere>
+<a-sphere radius="0.16" position="0 1.73 -0.01" scale="1 0.8 1" color="#6e6e6e">
+</a-sphere>
+<a-box width="0.36" height="0.46" depth="0.17" position="0 1.32 -0.21" color="#31517d">
+</a-box>
+</a-entity>
+</a-entity>
+</a-entity>
+<a-entity class="mover" data-kind="walk" data-lane="wWp" data-gap="1.7" data-dir="1" data-span="80" position="-8.85 0.12 -40" rotation="0 0 0" animation="property: position; from: -8.85 0.12 -40; to: -8.85 0.12 40; dur: 56000; delay: 10400; loop: true; easing: linear">
+<a-entity scale="0.97 0.97 0.97">
+<a-entity class="bob" animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
+<a-entity class="limb" position="-0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
+</a-box>
+<a-entity class="limb" position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 140; dir: alternate; loop: true">
+<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
+</a-box>
+<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+</a-box>
+</a-entity>
+</a-entity>
+<a-entity class="limb" position="0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
+</a-box>
+<a-entity class="limb" position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 390; dir: alternate; loop: true">
+<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
+</a-box>
+<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+</a-box>
+</a-entity>
+</a-entity>
+<a-box width="0.4" height="0.2" depth="0.23" position="0 0.99 0" color="#3a3f4a">
+</a-box>
+<a-box width="0.44" height="0.52" depth="0.25" position="0 1.3 0" color="#4d9e57">
+</a-box>
+<a-entity class="limb" position="-0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#4d9e57">
+</a-box>
+<a-entity position="0 -0.4 0" rotation="-16 0 0">
+<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#d9a066">
+</a-box>
+</a-entity>
+</a-entity>
+<a-entity class="limb" position="0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#4d9e57">
+</a-box>
+<a-entity position="0 -0.4 0" rotation="-16 0 0">
+<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#d9a066">
+</a-box>
+</a-entity>
+</a-entity>
+<a-cylinder radius="0.05" height="0.09" position="0 1.58 0" color="#d9a066" >
+</a-cylinder>
+<a-sphere radius="0.15" position="0 1.69 0" color="#d9a066" >
+</a-sphere>
+<a-sphere radius="0.16" position="0 1.73 -0.01" scale="1 0.8 1" color="#4a3423">
+</a-sphere>
+<a-box width="0.36" height="0.46" depth="0.17" position="0 1.32 -0.21" color="#31517d">
+</a-box>
+</a-entity>
+</a-entity>
+</a-entity>
+<a-entity class="mover" data-kind="bike" data-lane="sbEm" data-gap="3" data-dir="-1" data-span="112" position="10.7 0.12 56" rotation="0 180 0" animation="property: position; from: 10.7 0.12 56; to: 10.7 0.12 -56; dur: 26000; delay: 0; loop: true; easing: linear">
+<a-cylinder radius="0.05" height="0.75" position="-0.28 0.62 0" color="#333a44" rotation="20 0 0">
+</a-cylinder>
+<a-cylinder radius="0.05" height="0.8" position="0.3 0.6 0" color="#333a44" rotation="-18 0 0">
+</a-cylinder>
+<a-box width="0.06" height="0.06" depth="0.62" position="0 0.78 0" color="#333a44" >
+</a-box>
+<a-box width="0.5" height="0.05" depth="0.08" position="0 1.02 0.34" color="#333a44" >
+</a-box>
+<a-box width="0.34" height="0.05" depth="0.16" position="0 0.98 -0.3" color="#22262e" >
+</a-box>
+<a-box width="0.3" height="0.05" depth="0.05" position="0 0.37 0" color="#22262e" >
+</a-box>
+<a-entity position="0 0.37 0.52" class="spin" data-r="0.34" animation="property: rotation; from: 0 0 0; to: 360 0 0; dur: 480; loop: true; easing: linear">
+<a-torus radius="0.34" radius-tubular="0.03" rotation="0 90 0" color="#22262e">
+</a-torus>
+</a-entity>
+<a-entity position="0 0.37 -0.52" class="spin" data-r="0.34" animation="property: rotation; from: 0 0 0; to: 360 0 0; dur: 480; loop: true; easing: linear">
+<a-torus radius="0.34" radius-tubular="0.03" rotation="0 90 0" color="#22262e">
+</a-torus>
+</a-entity>
+<a-entity class="limb" position="-0.12 0.95 0" animation="property: rotation; from: -18 0 0; to: 18 0 0; dur: 300; dir: alternate; loop: true">
+<a-box width="0.13" height="0.62" depth="0.15" position="0 -0.3 0" color="#3a3f4a">
+</a-box>
+</a-entity>
+<a-entity class="limb" position="0.12 0.95 0" animation="property: rotation; from: -18 0 0; to: 18 0 0; dur: 300; delay: 150; dir: alternate; loop: true">
+<a-box width="0.13" height="0.62" depth="0.15" position="0 -0.3 0" color="#3a3f4a">
+</a-box>
+</a-entity>
+<a-box width="0.42" height="0.58" depth="0.23" position="0 1.32 0.02" color="#4d9e57" rotation="12 0 0">
+</a-box>
+<a-box width="0.1" height="0.55" depth="0.12" position="-0.27 1.35 0.22" color="#4d9e57" rotation="55 0 0">
+</a-box>
+<a-box width="0.1" height="0.55" depth="0.12" position="0.27 1.35 0.22" color="#4d9e57" rotation="55 0 0">
+</a-box>
+<a-sphere radius="0.15" position="0 1.78 0.05" color="#d9a066" >
+</a-sphere>
+<a-sphere radius="0.16" position="0 1.82 0.03" scale="1 0.8 1" color="#26221f">
+</a-sphere>
+</a-entity>
+<a-entity class="mover crosser" data-kind="walk" data-rot="90" position="-8.5 0 7" animation="property: position; from: -8.5 0 7; to: 8.5 0 7; dur: 19000; delay: 0; dir: alternate; loop: true; easing: linear">
+<a-entity class="cinner" rotation="0 90 0">
+<a-entity class="bob" animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
+<a-entity class="limb" position="-0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
+</a-box>
+<a-entity class="limb" position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 140; dir: alternate; loop: true">
+<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
+</a-box>
+<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+</a-box>
+</a-entity>
+</a-entity>
+<a-entity class="limb" position="0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
+</a-box>
+<a-entity class="limb" position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 390; dir: alternate; loop: true">
+<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
+</a-box>
+<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+</a-box>
+</a-entity>
+</a-entity>
+<a-box width="0.4" height="0.2" depth="0.23" position="0 0.99 0" color="#3a3f4a">
+</a-box>
+<a-box width="0.44" height="0.52" depth="0.25" position="0 1.3 0" color="#4d9e57">
+</a-box>
+<a-entity class="limb" position="-0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#4d9e57">
+</a-box>
+<a-entity position="0 -0.4 0" rotation="-16 0 0">
+<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#c68850">
+</a-box>
+</a-entity>
+</a-entity>
+<a-entity class="limb" position="0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#4d9e57">
+</a-box>
+<a-entity position="0 -0.4 0" rotation="-16 0 0">
+<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#c68850">
+</a-box>
+</a-entity>
+</a-entity>
+<a-cylinder radius="0.05" height="0.09" position="0 1.58 0" color="#c68850" >
+</a-cylinder>
+<a-sphere radius="0.15" position="0 1.69 0" color="#c68850" >
+</a-sphere>
+<a-sphere radius="0.16" position="0 1.73 -0.01" scale="1 0.8 1" color="#4a3423">
+</a-sphere>
+<a-box width="0.36" height="0.46" depth="0.17" position="0 1.32 -0.21" color="#5d5648">
+</a-box>
+</a-entity>
+</a-entity>
+</a-entity>
+<a-entity class="mover crosser" data-kind="walk" data-rot="-90" position="8.5 0 7" animation="property: position; from: 8.5 0 7; to: -8.5 0 7; dur: 21000; delay: 4000; dir: alternate; loop: true; easing: linear">
+<a-entity class="cinner" rotation="0 -90 0">
+<a-entity class="bob" animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
+<a-entity class="limb" position="-0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
+</a-box>
+<a-entity class="limb" position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 140; dir: alternate; loop: true">
+<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
+</a-box>
+<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+</a-box>
+</a-entity>
+</a-entity>
+<a-entity class="limb" position="0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
+</a-box>
+<a-entity class="limb" position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 390; dir: alternate; loop: true">
+<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
+</a-box>
+<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+</a-box>
+</a-entity>
+</a-entity>
+<a-box width="0.4" height="0.2" depth="0.23" position="0 0.99 0" color="#3a3f4a">
+</a-box>
+<a-box width="0.44" height="0.52" depth="0.25" position="0 1.3 0" color="#4fb3bf">
+</a-box>
+<a-entity class="limb" position="-0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#4fb3bf">
+</a-box>
+<a-entity position="0 -0.4 0" rotation="-16 0 0">
+<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#e8b98d">
+</a-box>
+</a-entity>
+</a-entity>
+<a-entity class="limb" position="0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#4fb3bf">
+</a-box>
+<a-entity position="0 -0.4 0" rotation="-16 0 0">
+<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#e8b98d">
+</a-box>
+</a-entity>
+</a-entity>
+<a-cylinder radius="0.05" height="0.09" position="0 1.58 0" color="#e8b98d" >
+</a-cylinder>
+<a-sphere radius="0.15" position="0 1.69 0" color="#e8b98d" >
+</a-sphere>
+<a-sphere radius="0.16" position="0 1.73 -0.01" scale="1 0.8 1" color="#4a3423">
+</a-sphere>
+</a-entity>
+</a-entity>
+</a-entity>
+<a-box width="3.4" height="0.09" depth="150" position="13.6 -0.04 0" color="#4c4f55" >
+</a-box>
+<a-entity class="mover" data-kind="car" data-lane="cSR" data-gap="7.5" data-dir="-1" data-span="140" position="13.6 0 70" rotation="0 180 0" animation="property: position; from: 13.6 0 70; to: 13.6 0 -70; dur: 30000; delay: 0; loop: true; easing: linear">
+<a-box width="1.8" height="0.6" depth="4.3" position="0 0.6 0" color="#7a1f1f" >
+</a-box>
+<a-box width="1.66" height="0.6" depth="2.1" position="0 1.18 -0.25" color="#bfe3ec" >
+</a-box>
+<a-box width="1.74" height="0.13" depth="2.2" position="0 1.54 -0.25" color="#7a1f1f" >
+</a-box>
+<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 2.16" color="#fff6c9" >
+</a-box>
+<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 2.16" color="#fff6c9" >
+</a-box>
+<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 -2.16" color="#e0483e" >
+</a-box>
+<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 -2.16" color="#e0483e" >
+</a-box>
+<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 -1.45" color="#1c1c22" >
+</a-box>
+<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 1.45" color="#1c1c22" >
+</a-box>
+<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 -1.45" color="#1c1c22" >
+</a-box>
+<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 1.45" color="#1c1c22" >
+</a-box>
+</a-entity>
+<a-entity class="mover" data-kind="car" data-lane="cSR" data-gap="7.5" data-dir="-1" data-span="140" position="13.6 0 70" rotation="0 180 0" animation="property: position; from: 13.6 0 70; to: 13.6 0 -70; dur: 32000; delay: 15000; loop: true; easing: linear">
+<a-box width="1.8" height="0.6" depth="4.3" position="0 0.6 0" color="#8a6d3b" >
+</a-box>
+<a-box width="1.66" height="0.6" depth="2.1" position="0 1.18 -0.25" color="#bfe3ec" >
+</a-box>
+<a-box width="1.74" height="0.13" depth="2.2" position="0 1.54 -0.25" color="#8a6d3b" >
+</a-box>
+<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 2.16" color="#fff6c9" >
+</a-box>
+<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 2.16" color="#fff6c9" >
+</a-box>
+<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 -2.16" color="#e0483e" >
+</a-box>
+<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 -2.16" color="#e0483e" >
+</a-box>
+<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 -1.45" color="#1c1c22" >
+</a-box>
+<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 1.45" color="#1c1c22" >
+</a-box>
+<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 -1.45" color="#1c1c22" >
+</a-box>
+<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 1.45" color="#1c1c22" >
+</a-box>
+</a-entity>
+<a-box width="2" height="0.36" depth="16" position="0 0.18 -40" color="#9aa0a4" >
+</a-box>
+<a-box width="2" height="0.36" depth="16" position="0 0.18 0" color="#9aa0a4" >
+</a-box>
+<a-box width="2" height="0.36" depth="16" position="0 0.18 40" color="#9aa0a4" >
+</a-box>
+<a-box width="0.34" height="1.6" depth="0" position="1.1 -20 #6b4a2f" color="undefined" >
+</a-box>
+<a-box width="2" height="1.6" depth="2" position="0 2.6 -20" color="#3e7d3a" >
+</a-box>
+<a-box width="1.3" height="1" depth="1.3" position="0 3.8 -20" color="#3e7d3a" >
+</a-box>
+<a-box width="1.2" height="1.1" depth="1.2" position="0.9 2.3 -19.5" color="#3e7d3a" >
+</a-box>
+<a-box width="1.2" height="1.1" depth="1.2" position="-0.9 2.4 -20.4" color="#4c8a44" >
+</a-box>
+<a-box width="0.34" height="1.6" depth="0" position="1.1 20 #6b4a2f" color="undefined" >
+</a-box>
+<a-box width="2" height="1.6" depth="2" position="0 2.6 20" color="#3e7d3a" >
+</a-box>
+<a-box width="1.3" height="1" depth="1.3" position="0 3.8 20" color="#3e7d3a" >
+</a-box>
+<a-box width="1.2" height="1.1" depth="1.2" position="0.9 2.3 20.5" color="#3e7d3a" >
+</a-box>
+<a-box width="1.2" height="1.1" depth="1.2" position="-0.9 2.4 19.6" color="#4c8a44" >
+</a-box>
+<a-box width="0.34" height="1.6" depth="0" position="1.1 58 #6b4a2f" color="undefined" >
+</a-box>
+<a-box width="2" height="1.6" depth="2" position="0 2.6 58" color="#3e7d3a" >
+</a-box>
+<a-box width="1.3" height="1" depth="1.3" position="0 3.8 58" color="#3e7d3a" >
+</a-box>
+<a-box width="1.2" height="1.1" depth="1.2" position="0.9 2.3 58.5" color="#3e7d3a" >
+</a-box>
+<a-box width="1.2" height="1.1" depth="1.2" position="-0.9 2.4 57.6" color="#4c8a44" >
+</a-box>
+<a-box width="0.15" height="0.02" depth="2.2" position="13.6 0.01 -72" color="#f5f5f0" >
+</a-box>
+<a-box width="0.15" height="0.02" depth="2.2" position="13.6 0.01 -66" color="#f5f5f0" >
+</a-box>
+<a-box width="0.15" height="0.02" depth="2.2" position="13.6 0.01 -60" color="#f5f5f0" >
+</a-box>
+<a-box width="0.15" height="0.02" depth="2.2" position="13.6 0.01 -54" color="#f5f5f0" >
+</a-box>
+<a-box width="0.15" height="0.02" depth="2.2" position="13.6 0.01 -48" color="#f5f5f0" >
+</a-box>
+<a-box width="0.15" height="0.02" depth="2.2" position="13.6 0.01 -42" color="#f5f5f0" >
+</a-box>
+<a-box width="0.15" height="0.02" depth="2.2" position="13.6 0.01 -36" color="#f5f5f0" >
+</a-box>
+<a-box width="0.15" height="0.02" depth="2.2" position="13.6 0.01 -30" color="#f5f5f0" >
+</a-box>
+<a-box width="0.15" height="0.02" depth="2.2" position="13.6 0.01 -24" color="#f5f5f0" >
+</a-box>
+<a-box width="0.15" height="0.02" depth="2.2" position="13.6 0.01 -18" color="#f5f5f0" >
+</a-box>
+<a-box width="0.15" height="0.02" depth="2.2" position="13.6 0.01 -12" color="#f5f5f0" >
+</a-box>
+<a-box width="0.15" height="0.02" depth="2.2" position="13.6 0.01 -6" color="#f5f5f0" >
+</a-box>
+<a-box width="0.15" height="0.02" depth="2.2" position="13.6 0.01 0" color="#f5f5f0" >
+</a-box>
+<a-box width="0.15" height="0.02" depth="2.2" position="13.6 0.01 12" color="#f5f5f0" >
+</a-box>
+<a-box width="0.15" height="0.02" depth="2.2" position="13.6 0.01 18" color="#f5f5f0" >
+</a-box>
+<a-box width="0.15" height="0.02" depth="2.2" position="13.6 0.01 24" color="#f5f5f0" >
+</a-box>
+<a-box width="0.15" height="0.02" depth="2.2" position="13.6 0.01 30" color="#f5f5f0" >
+</a-box>
+<a-box width="0.15" height="0.02" depth="2.2" position="13.6 0.01 36" color="#f5f5f0" >
+</a-box>
+<a-box width="0.15" height="0.02" depth="2.2" position="13.6 0.01 42" color="#f5f5f0" >
+</a-box>
+<a-box width="0.15" height="0.02" depth="2.2" position="13.6 0.01 48" color="#f5f5f0" >
+</a-box>
+<a-box width="0.15" height="0.02" depth="2.2" position="13.6 0.01 54" color="#f5f5f0" >
+</a-box>
+<a-box width="0.15" height="0.02" depth="2.2" position="13.6 0.01 60" color="#f5f5f0" >
+</a-box>
+<a-box width="0.15" height="0.02" depth="2.2" position="13.6 0.01 66" color="#f5f5f0" >
+</a-box>
+<a-box width="0.15" height="0.02" depth="2.2" position="13.6 0.01 72" color="#f5f5f0" >
+</a-box>
+<a-box width="0.12" height="0.02" depth="150" position="15.18 0.01 0" color="#f5f5f0" >
+</a-box>
+<a-entity data-bldg="1" data-tex="planks" position="20.3 0 -62.67">
+<a-box width="10.09" height="7.28" depth="7.42" position="0 3.64 0" color="#ffffff">
+</a-box>
+<a-box width="10.39" height="0.35" depth="7.72" position="0 7.45 0" color="#8a8f96">
+</a-box>
+</a-entity>
+<a-entity data-bldg="1" data-tex="stone" position="20.3 0 -51.14">
+<a-box width="10.2" height="16.05" depth="8.85" position="0 8.02 0" color="#ffffff">
+</a-box>
+<a-box width="10.5" height="0.35" depth="9.15" position="0 16.22 0" color="#8a8f96">
+</a-box>
+</a-entity>
+<a-entity data-bldg="1" data-tex="stone" position="20.3 0 -37.16">
+<a-box width="9.63" height="14.37" depth="7.93" position="0 7.18 0" color="#ffffff">
+</a-box>
+<a-box width="9.93" height="0.35" depth="8.23" position="0 14.54 0" color="#8a8f96">
+</a-box>
+</a-entity>
+<a-entity data-bldg="1" data-tex="planks" position="20.3 0 -24.17">
+<a-box width="9.57" height="13.96" depth="7.89" position="0 6.98 0" color="#ffffff">
+</a-box>
+<a-box width="9.87" height="0.35" depth="8.19" position="0 14.13 0" color="#8a8f96">
+</a-box>
+</a-entity>
+<a-plane class="jsign" data-t="カフェ" data-bg="#7a4a2f" data-fg="#fff" width="5.5" height="0.95" position="15.33 3.05 -24.17" rotation="0 -90 0" color="#7a4a2f">
+</a-plane>
+<a-entity data-bldg="1" data-tex="planks" position="20.3 0 -12.11">
+<a-box width="10.91" height="7.17" depth="9.41" position="0 3.59 0" color="#ffffff">
+</a-box>
+<a-box width="11.21" height="0.35" depth="9.71" position="0 7.34 0" color="#8a8f96">
+</a-box>
+</a-entity>
+<a-entity data-bldg="1" data-tex="sand" position="20.3 0 12.84">
+<a-box width="10.95" height="10.2" depth="8.83" position="0 5.1 0" color="#ffffff">
+</a-box>
+<a-box width="11.25" height="0.35" depth="9.13" position="0 10.37 0" color="#8a8f96">
+</a-box>
+</a-entity>
+<a-entity data-bldg="1" data-tex="brick" position="20.3 0 28.21">
+<a-box width="9.45" height="7.77" depth="8.61" position="0 3.89 0" color="#ffffff">
+</a-box>
+<a-box width="9.75" height="0.35" depth="8.91" position="0 7.94 0" color="#8a8f96">
+</a-box>
+</a-entity>
+<a-entity data-bldg="1" data-tex="planks" position="20.3 0 39.39">
+<a-box width="8.4" height="11.54" depth="7.87" position="0 5.77 0" color="#ffffff">
+</a-box>
+<a-box width="8.7" height="0.35" depth="8.17" position="0 11.71 0" color="#8a8f96">
+</a-box>
+</a-entity>
+<a-entity data-bldg="1" data-tex="planks" position="20.3 0 52.42">
+<a-box width="8.37" height="7.43" depth="8.57" position="0 3.71 0" color="#ffffff">
+</a-box>
+<a-box width="8.67" height="0.35" depth="8.87" position="0 7.6 0" color="#8a8f96">
+</a-box>
+</a-entity>
+<a-entity class="cloud" position="26.51 62.22 62.57" animation="property: position; from: 26.51 62.22 62.57; to: 60.51 62.22 62.57; dur: 210000; dir: alternate; loop: true; easing: linear">
+<a-box width="17.5" height="1.6" depth="10.65" position="0 0 0" color="#ffffff" >
+</a-box>
+<a-box width="9.62" height="1.6" depth="8.52" position="3.15 1.3 0" color="#ffffff" >
+</a-box>
+</a-entity>
+<a-entity class="cloud" position="-55.15 57.53 -32.57" animation="property: position; from: -55.15 57.53 -32.57; to: -21.15 57.53 -32.57; dur: 247000; dir: alternate; loop: true; easing: linear">
+<a-box width="21.45" height="1.6" depth="6.34" position="0 0 0" color="#ffffff" >
+</a-box>
+<a-box width="11.8" height="1.6" depth="5.07" position="3.86 1.3 0" color="#ffffff" >
+</a-box>
+</a-entity>
+<a-entity class="cloud" position="-26.74 59.16 -36.79" animation="property: position; from: -26.74 59.16 -36.79; to: 7.26 59.16 -36.79; dur: 284000; dir: alternate; loop: true; easing: linear">
+<a-box width="26.29" height="1.6" depth="10.26" position="0 0 0" color="#ffffff" >
+</a-box>
+<a-box width="14.46" height="1.6" depth="8.21" position="4.73 1.3 0" color="#ffffff" >
+</a-box>
+</a-entity>
+<a-entity class="cloud" position="19.12 60.09 56.96" animation="property: position; from: 19.12 60.09 56.96; to: 53.12 60.09 56.96; dur: 321000; dir: alternate; loop: true; easing: linear">
+<a-box width="21.23" height="1.6" depth="7.46" position="0 0 0" color="#ffffff" >
+</a-box>
+<a-box width="11.68" height="1.6" depth="5.97" position="3.82 1.3 0" color="#ffffff" >
+</a-box>
+</a-entity>
+<a-entity class="cloud" position="50.49 56.45 9.09" animation="property: position; from: 50.49 56.45 9.09; to: 84.49 56.45 9.09; dur: 358000; dir: alternate; loop: true; easing: linear">
+<a-box width="13.37" height="1.6" depth="10.31" position="0 0 0" color="#ffffff" >
+</a-box>
+<a-box width="7.35" height="1.6" depth="8.24" position="2.41 1.3 0" color="#ffffff" >
+</a-box>
+</a-entity>
+<a-entity class="cloud" position="-8.73 57.54 -49.15" animation="property: position; from: -8.73 57.54 -49.15; to: 25.27 57.54 -49.15; dur: 395000; dir: alternate; loop: true; easing: linear">
+<a-box width="25.27" height="1.6" depth="10.19" position="0 0 0" color="#ffffff" >
+</a-box>
+<a-box width="13.9" height="1.6" depth="8.15" position="4.55 1.3 0" color="#ffffff" >
+</a-box>
+</a-entity>
+</a-entity>
+
+</a-scene>
+<script>
+var LOCS = [{"name":"神戸市","feat":"側道あり。中央分離帯はコンクリート製と緑化の2種類。コミュニティバス運行"}];
+var cur = 0; var SIG_G = 5200, SIG_R = 5200;
+function showLoc(i){
+cur = (i + LOCS.length) % LOCS.length;
+for(var k=0;k<LOCS.length;k++){ var e = document.getElementById('loc'+k); if(e) e.setAttribute('visible', k===cur); }
+document.getElementById('locSel').value = cur;
+document.getElementById('feat').textContent = LOCS[cur].feat;
+document.getElementById('status').textContent = '表示中: ' + LOCS[cur].name;
+}
+document.getElementById('locSel').addEventListener('change', function(){ showLoc(parseInt(this.value,10)); });
+document.getElementById('prevBtn').addEventListener('click', function(){ showLoc(cur-1); });
+document.getElementById('nextBtn').addEventListener('click', function(){ showLoc(cur+1); });
+document.getElementById('feat').textContent = LOCS[cur].feat;
+// 信号サイクル（表示中の地点だけ色を変える。失敗してもシーンは動き続ける）
+var phase = 0;
+function setLamp(cls, on, onColor, offColor){
+var els = document.querySelectorAll('#loc'+cur+' .'+cls);
+for(var i=0;i<els.length;i++) els[i].setAttribute('color', on? onColor : offColor);
+}
+function cycleSignal(){
+try{
+if(phase===0){ setLamp('sg',true,'#2bd95f','#1d5728'); setLamp('sy',false,'#ffd60a','#574d1d'); setLamp('sr',false,'#ff3b30','#571d1d'); }
+if(phase===1){ setLamp('sg',false,'#2bd95f','#1d5728'); setLamp('sy',true,'#ffd60a','#574d1d'); }
+if(phase===2){ setLamp('sy',false,'#ffd60a','#574d1d'); setLamp('sr',true,'#ff3b30','#571d1d'); }
+phase = (phase+1)%3;
+}catch(e){}
+setTimeout(cycleSignal, phase===2? 1400 : (phase===1? SIG_G : SIG_R));
+}
+setTimeout(cycleSignal, 600);
+
+</script>
+<script>
+// 道の10選VR：環境・看板・アニメーション管理（速度/交通量/当たり判定）・VRパネル
+// 種類の判定は推測ではなく、各移動体に埋め込んだ data-kind を使う。
+(function(){
+var $=function(id){return document.getElementById(id);};
+var clamp=function(v,a,b){return Math.max(a,Math.min(b,v));};
+var sceneEl=document.querySelector('a-scene');
+var locEls=[].slice.call(document.querySelectorAll('.loc'));
+var SPD={car:1,bike:1,walk:1,tram:1}, CNT={car:1,walk:1}, PAUSED=false;
+
+/* ===== 空のグラデーションと時間帯 ===== */
+var skyCv=$('skycv');
+function drawSky(top,hor){
+var c=skyCv.getContext('2d'),g=c.createLinearGradient(0,0,0,256);
+g.addColorStop(0,top);g.addColorStop(0.5,hor);g.addColorStop(1,hor);
+c.fillStyle=g;c.fillRect(0,0,8,256);
+var skyEl=$('sky');
+var m=skyEl.getObject3D?skyEl.getObject3D('mesh'):null;
+if(m&&m.material&&m.material.map)m.material.map.needsUpdate=true;
+}
+var TOD=[
+{top:'#4f93d1',hor:'#dcebf5',fog:'#d3e4f0',amb:.55,hemi:.5,sun:.95,sc:'#fff4e0'},
+{top:'#44588f',hor:'#f2b07a',fog:'#e6b896',amb:.45,hemi:.4,sun:.8,sc:'#ffa860'},
+{top:'#78828c',hor:'#c5cbd1',fog:'#c0c6cc',amb:.7,hemi:.4,sun:.35,sc:'#dfe6ee'}];
+function setTOD(i){
+var t=TOD[i]; $('todSel').value=i; drawSky(t.top,t.hor);
+sceneEl.setAttribute('background','color',t.hor);
+sceneEl.setAttribute('fog','color',t.fog);
+$('amb').setAttribute('light','intensity',t.amb);
+$('hemi').setAttribute('light','intensity',t.hemi);
+$('sun').setAttribute('light',{intensity:t.sun,color:t.sc});
+}
+drawSky(TOD[0].top,TOD[0].hor);
+$('todSel').addEventListener('change',function(){ setTOD(+this.value); });
+$('fogChk').addEventListener('change',function(){ sceneEl.setAttribute('fog','far',this.checked?170:3000); });
+
+/* ===== 日本語看板をCanvasで描画（a-textの標準フォントは日本語非対応） ===== */
+try{
+var signs=document.querySelectorAll('.jsign');
+for(var si=0;si<signs.length;si++){ (function(p,idx){
+var cv=document.createElement('canvas'); cv.width=512; cv.height=128;
+var c=cv.getContext('2d');
+c.fillStyle=p.getAttribute('data-bg')||'#333'; c.fillRect(0,0,512,128);
+c.fillStyle=p.getAttribute('data-fg')||'#fff';
+c.font='bold 56px sans-serif'; c.textAlign='center'; c.textBaseline='middle';
+c.fillText(p.getAttribute('data-t')||'',256,70);
+cv.id='sgn'+idx; cv.style.display='none'; document.body.appendChild(cv);
+p.setAttribute('material','shader: flat; src: #sgn'+idx);
+})(signs[si],si); }
+}catch(e){}
+
+/* ===== アニメーション管理 ===== */
+var items=[];
+// getAttribute('animation') は初期化前は文字列、初期化後はオブジェクトを返す。両対応。
+function parseAnim(el){
+var s=el.getAttribute('animation');
+if(!s) return {};
+if(typeof s==='object') return s;
+var o={};
+s.split(';').forEach(function(x){ var i=x.indexOf(':'); if(i>0) o[x.slice(0,i).trim()]=x.slice(i+1).trim(); });
+return o;
+}
+function v3str(v){ if(v==null) return null; if(typeof v==='string') return v; return v.x+' '+v.y+' '+v.z; }
+function kindOfEl(el){ var a=el.closest?el.closest('[data-kind]'):null; return a?a.getAttribute('data-kind'):null; }
+function moverOf(el){ var a=el.closest?el.closest('.mover'):null; return a; }
+function applyState(el){
+var kind=kindOfEl(el); if(!kind) return;
+var loc=el.closest?el.closest('.loc'):null;
+if(loc&&loc.id!=='loc'+cur){ el.setAttribute('animation','enabled',false); return; }
+var en=!PAUSED&&SPD[kind]>0;
+if(el.classList.contains('mover')||el.classList.contains('spin')){
+var mv=moverOf(el);
+if(mv&&(mv.getAttribute('data-stop')==='1'||mv.getAttribute('data-sig')==='1')) en=false;
+}
+el.setAttribute('animation','enabled',en);
+}
+function collect(){
+items=[];
+locEls.forEach(function(L,li){
+[].slice.call(L.querySelectorAll('[animation]')).forEach(function(el){
+var a=parseAnim(el);
+items.push({el:el,li:li,dur:+(a.dur||0),delay:+(a.delay||0),kind:kindOfEl(el)});
+});
+});
+if(!motionSynced){ motionSynced=true; try{ syncMotion(); }catch(e){} }
+}
+var motionSynced=false;
+// 移動速度に手足の振りと車輪の回転を合わせる（歩幅0.62m、車輪は円周÷速度）
+function syncMotion(){
+locEls.forEach(function(L){
+[].slice.call(L.querySelectorAll('.mover')).forEach(function(mv){
+var a=parseAnim(mv); var dur=+(a.dur||0); if(!dur) return;
+var from=v3str(a.from), to=v3str(a.to); if(!from||!to) return;
+var fp=from.split(' ').map(Number), tp=to.split(' ').map(Number);
+var span=Math.max(Math.abs(tp[0]-fp[0]), Math.abs(tp[2]-fp[2])); if(!span) return;
+var v=span/dur; // m/ms
+var stepDur=Math.round(Math.min(1150, Math.max(230, 0.62/v)));
+items.forEach(function(it){
+if(!mv.contains(it.el)||!it.dur) return;
+var el=it.el, nd=null;
+if(el.classList.contains('limb')) nd=stepDur;
+else if(el.classList.contains('bob')) nd=Math.round(stepDur/2);
+else if(el.classList.contains('spin')&&el.getAttribute('data-r')) nd=Math.round(Math.min(4000, Math.max(90, 2*Math.PI*parseFloat(el.getAttribute('data-r'))/v)));
+if(nd===null) return;
+var ratio=nd/it.dur;
+it.dur=nd; it.delay=Math.round(it.delay*ratio);
+var f=SPD[it.kind]||1;
+el.setAttribute('animation',{dur:Math.max(1,Math.round(it.dur/f)), delay:Math.round(it.delay/f)});
+});
+});
+});
+}
+// 速度変更：進み具合を引き継いでから dur/delay を換算し直す（先頭に戻さない）
+function retime(it,f){
+var el=it.el;
+var comp=el.components&&el.components.animation, inst=comp&&comp.animation, p=null;
+if(inst&&typeof inst.progress==='number') p=inst.progress/100;
+el.setAttribute('animation',{dur:Math.max(1,Math.round(it.dur/f)),delay:Math.round(it.delay/f)});
+if(p!==null){
+var comp2=el.components&&el.components.animation, inst2=comp2&&comp2.animation;
+if(inst2){ try{ inst2.seek(p*(it.dur/f+it.delay/f)); }catch(e){} }
+}
+}
+function applyKind(kind){
+items.forEach(function(it){
+if(it.kind!==kind) return;
+var f=SPD[kind];
+if(f>0&&it.dur>0) retime(it,f);
+applyState(it.el);
+});
+}
+function applyAllKinds(){ ['car','bike','walk','tram'].forEach(applyKind); }
+function refreshLoc(li){
+items.forEach(function(it){ if(it.li===li) applyState(it.el); });
+}
+
+/* ===== 出発待ち（delay中）の移動体は隠す：端での足踏み・塊を防ぐ ===== */
+var hideSeen=new Set();
+function scheduleVisibility(){
+items.forEach(function(it){
+var el=it.el;
+if(!el.classList||!el.classList.contains('mover')) return;
+if(hideSeen.has(el)) return;
+hideSeen.add(el);
+var d=it.delay/(SPD[it.kind]||1);
+if(d>250){
+el.setAttribute('visible',false);
+setTimeout(function(){ el.setAttribute('visible',true); }, d);
+}
+});
+}
+
+/* ===== 当たり判定：同じレーンで前との間隔が狭いと一時停止 ===== */
+function trafficControl(){
+if(PAUSED) return;
+try{
+var scene=$('loc'+cur); if(!scene) return;
+var lanes={}, els=scene.querySelectorAll('.mover');
+for(var i=0;i<els.length;i++){
+var vis=els[i].getAttribute('visible');
+if(vis===false||vis==='false') continue; // 出発待ちは対象外
+var ln=els[i].getAttribute('data-lane'); if(!ln) continue;
+(lanes[ln]=lanes[ln]||[]).push(els[i]);
+}
+var evaluated=new Set();
+for(var k in lanes){
+var g=lanes[k]; if(g.length<2) continue;
+var span=+(g[0].getAttribute('data-span')||160);
+var arr=[];
+for(var j=0;j<g.length;j++){
+var p=g[j].getAttribute('position');
+arr.push({el:g[j],s:(+(g[j].getAttribute('data-dir')||1))*p.z,gap:+(g[j].getAttribute('data-gap')||3)});
+}
+arr.sort(function(a,b){ return a.s-b.s; });
+// 前から順に処理する。前車が停止中なら詰め過ぎない範囲で近づく（全員停止のデッドロック防止）
+for(var m=arr.length-1;m>=0;m--){
+var ahead=arr[(m+1)%arr.length];
+var d=(ahead.s-arr[m].s+span)%span;
+var aheadStopped=ahead.el.getAttribute('data-stop')==='1';
+var lim=aheadStopped? arr[m].gap*0.45 : arr[m].gap;
+var stop=d>=0.05&&d<lim, el2=arr[m].el;
+evaluated.add(el2);
+if(stop!==(el2.getAttribute('data-stop')==='1')){
+el2.setAttribute('data-stop',stop?'1':'0');
+applyState(el2);
+var sp=el2.querySelectorAll('.spin');
+for(var q=0;q<sp.length;q++) applyState(sp[q]);
+}
+}
+}
+// 単独になったレーン等で評価されなかった移動体は、残っている停止を解除する
+var all=scene.querySelectorAll('.mover');
+for(var t=0;t<all.length;t++){
+if(all[t].getAttribute('data-stop')==='1'&&!evaluated.has(all[t])){
+all[t].setAttribute('data-stop','0');
+applyState(all[t]);
+var sp2=all[t].querySelectorAll('.spin');
+for(var q2=0;q2<sp2.length;q2++) applyState(sp2[q2]);
+}
+}
+}catch(e){}
+}
+setInterval(trafficControl,150);
+
+/* ===== 信号連動（広島のみ）：黄・赤の間、停止線の手前で車両を止める ===== */
+function signalControl(){
+try{
+var scene=$('loc0'); if(!scene) return;
+var want=(cur===0&&typeof phase!=='undefined'&&phase!==0);
+var els=scene.querySelectorAll('.mover[data-lane]');
+for(var i=0;i<els.length;i++){
+var el=els[i], kind=el.getAttribute('data-kind');
+if(kind!=='car'&&kind!=='bus'&&kind!=='bike') continue;
+var on=false;
+if(want){
+var vis=el.getAttribute('visible');
+if(vis!==false&&vis!=='false'){
+var dir=+(el.getAttribute('data-dir')||1);
+var z=el.getAttribute('position').z;
+var front=kind==='bus'?4.9:(kind==='bike'?1.0:2.4);
+var dist=dir>0? (5.3-(z+front)) : ((z-front)-8.7);
+on=dist>0.2&&dist<=4.2;
+}
+}
+var has=el.getAttribute('data-sig')==='1';
+if(on!==has){
+el.setAttribute('data-sig',on?'1':'0');
+applyState(el);
+var sp=el.querySelectorAll('.spin');
+for(var q=0;q<sp.length;q++) applyState(sp[q]);
+}
+}
+}catch(e){}
+}
+setInterval(signalControl,200);
+
+/* ===== 影（広島のみ）：太陽の影をONにし、広島の全メッシュに影を付け外しする ===== */
+var lastShadowCur=-1, shadowTick=0;
+function shadowControl(){
+shadowTick++;
+try{
+var sun=$('sun'); if(!sun) return;
+if(cur===0){
+// rendererはシーン初期化後に現れるため、毎回チェックして直接ONにする（属性だけでは有効化されない）
+var sc=document.querySelector('a-scene');
+if(sc&&sc.renderer&&!sc.renderer.shadowMap.enabled){
+sc.renderer.shadowMap.enabled=true;
+sc.renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+sc.object3D.traverse(function(o){ if(o.isMesh){ var ms=Array.isArray(o.material)?o.material:[o.material]; ms.forEach(function(m){ if(m) m.needsUpdate=true; }); } });
+}
+if(cur!==lastShadowCur){
+sun.setAttribute('light','castShadow',true);
+}
+// GLBは非同期で読み込まれるため、広島表示中は定期的に走査して影フラグを付け直す
+if(shadowTick%8===1){
+var loc=$('loc0');
+if(loc) loc.object3D.traverse(function(o){ if(o.isMesh&&!(o.el&&o.el.closest&&o.el.closest('.cloud'))){ o.castShadow=true; o.receiveShadow=true; } });
+}
+}else if(cur!==lastShadowCur){
+sun.setAttribute('light','castShadow',false);
+}
+lastShadowCur=cur;
+}catch(e){}
+}
+setInterval(shadowControl,400);
+
+/* ===== カメラのすり抜け防止：建物と歩行者にめり込まない ===== */
+var bldgCache={};
+function buildBldgCache(loc){
+var list=[];
+[].slice.call(loc.querySelectorAll('[data-bldg]')).forEach(function(el){
+if(!el.object3D) return;
+var box=new THREE.Box3().setFromObject(el.object3D);
+if(box.isEmpty()||!isFinite(box.min.x)) return;
+list.push({minX:box.min.x,maxX:box.max.x,minZ:box.min.z,maxZ:box.max.z});
+});
+return list;
+}
+var camV=null;
+function cameraGuard(){
+try{
+var rig=$('rig'), cam=$('cam'), loc=$('loc'+cur);
+if(!rig||!cam||!loc||!rig.object3D||!cam.object3D) return;
+if(!camV) camV=new THREE.Vector3();
+cam.object3D.getWorldPosition(camV);
+var px=camV.x, pz=camV.z, dx=0, dz=0, m=0.4;
+var key='loc'+cur, boxes=bldgCache[key];
+if(!boxes||boxes.length<loc.querySelectorAll('[data-bldg]').length){ boxes=buildBldgCache(loc); bldgCache[key]=boxes; }
+for(var i=0;i<boxes.length;i++){
+var b=boxes[i];
+if(px>b.minX-m&&px<b.maxX+m&&pz>b.minZ-m&&pz<b.maxZ+m){
+var pl=px-(b.minX-m), pr=(b.maxX+m)-px, pb=pz-(b.minZ-m), pf=(b.maxZ+m)-pz;
+var mn=Math.min(pl,pr,pb,pf);
+if(mn===pl) dx-=pl; else if(mn===pr) dx+=pr; else if(mn===pb) dz-=pb; else dz+=pf;
+px+=dx; pz+=dz;
+}
+}
+var ws=loc.querySelectorAll('.mover[data-kind="walk"]');
+for(var j=0;j<ws.length;j++){
+var wp=ws[j].getAttribute('position'); if(!wp) continue;
+var wx=(wp.x!==undefined)?wp.x:parseFloat((''+wp).split(' ')[0]);
+var wz=(wp.z!==undefined)?wp.z:parseFloat((''+wp).split(' ')[2]);
+var ddx=px-wx, ddz=pz-wz, d2=ddx*ddx+ddz*ddz, R=0.55;
+if(d2<R*R){
+if(d2>0.0001){ var d=Math.sqrt(d2), push=(R-d)/d; dx+=ddx*push; dz+=ddz*push; px+=ddx*push; pz+=ddz*push; }
+else { dx+=R; px+=R; }
+}
+}
+if(dx||dz){ rig.object3D.position.x+=dx; rig.object3D.position.z+=dz; }
+}catch(e){}
+}
+setInterval(cameraGuard,120);
+
+/* ===== 横断者：往復の復路では体の向きを反転する（後ろ向き歩行の防止） ===== */
+function flipCrossers(){
+try{
+var scene=$('loc'+cur); if(!scene) return;
+var cs=scene.querySelectorAll('.crosser');
+for(var i=0;i<cs.length;i++){
+var el=cs[i], comp=el.components&&el.components.animation, inst=comp&&comp.animation;
+if(!inst) continue;
+var rev=!!inst.reversed;
+if(el._rev!==rev){
+el._rev=rev;
+var inner=el.querySelector('.cinner');
+if(inner){ var base=+(el.getAttribute('data-rot')||0); inner.setAttribute('rotation','0 '+(rev? base+180 : base)+' 0'); }
+}
+}
+}catch(e){}
+}
+setInterval(flipCrossers,200);
+
+/* ===== 交通量：車と歩行者をクローンで増やす ===== */
+function rebuildClones(){
+[].slice.call(document.querySelectorAll('.clone')).forEach(function(c){ c.parentNode.removeChild(c); });
+var L=locEls[cur];
+[].slice.call(L.querySelectorAll('.mover')).forEach(function(mv){
+var kind=mv.getAttribute('data-kind');
+if(kind!=='car'&&kind!=='walk') return;
+var a=parseAnim(mv);
+if(/alternate/.test(a.dir||'')) return;
+var n=CNT[kind]; if(n<=1) return;
+var dur=+a.dur||0, delay=+a.delay||0;
+for(var k=1;k<n;k++){
+var c=mv.cloneNode(true);
+c.classList.add('clone');
+c.removeAttribute('data-stop');
+var a0={delay:Math.round(delay+(k/n+Math.random()*0.08)*dur)};
+if(kind==='walk'){
+var f=(v3str(a.from)||'').split(/\s+/).map(Number), t=(v3str(a.to)||'').split(/\s+/).map(Number), dx=(Math.random()-0.5);
+if(f.length===3&&t.length===3){
+a0.from=(f[0]+dx)+' '+f[1]+' '+f[2];
+a0.to=(t[0]+dx)+' '+t[1]+' '+t[2];
+c.setAttribute('position',a0.from);
+}
+}
+c.setAttribute('animation',a0);
+mv.parentNode.appendChild(c);
+}
+});
+collect(); applyAllKinds(); scheduleVisibility();
+}
+
+/* ===== 地点切替・一時停止 ===== */
+var _show=window.showLoc;
+window.showLoc=function(i){
+var old=cur; _show(i);
+if(cur!==old){
+PAUSED=false; $('pauseBtn').textContent='⏸ 一時停止';
+rebuildClones();
+refreshLoc(old); refreshLoc(cur);
+refresh();
+}
+};
+function togglePause(){
+PAUSED=!PAUSED;
+items.forEach(function(it){ if(it.li===cur) applyState(it.el); });
+$('pauseBtn').textContent=PAUSED?'▶ 再開':'⏸ 一時停止';
+refresh();
+}
+$('pauseBtn').addEventListener('click',togglePause);
+
+/* ===== 設定パネル（PC） ===== */
+[['sCar','vCar','car'],['sBike','vBike','bike'],['sWalk','vWalk','walk'],['sTram','vTram','tram']].forEach(function(x){
+var e=$(x[0]);
+var apply=function(){ SPD[x[2]]=+e.value; $(x[1]).textContent='×'+(+e.value).toFixed(1); applyKind(x[2]); refresh(); };
+e.addEventListener('input',apply);
+e.addEventListener('change',apply);
+});
+[['nCar','vnCar','car'],['nWalk','vnWalk','walk']].forEach(function(x){
+var e=$(x[0]);
+e.addEventListener('input',function(){ $(x[1]).textContent='×'+e.value; });
+e.addEventListener('change',function(){ CNT[x[2]]=+e.value; rebuildClones(); refresh(); });
+});
+[['sG','vG','SIG_G'],['sR','vR','SIG_R']].forEach(function(x){
+var e=$(x[0]);
+e.addEventListener('input',function(){ $(x[1]).textContent=(+e.value).toFixed(1)+'秒'; window[x[2]]=+e.value*1000; });
+});
+
+/* ===== 起動（VRパネルより先に登録し、パネル側の不具合で止まらないようにする） ===== */
+function start(){
+rebuildClones();
+applyAllKinds();
+setTOD(0);
+refresh();
+}
+collect();
+if(sceneEl.hasLoaded) start(); else sceneEl.addEventListener('loaded',start);
+
+/* ===== VR内パネル（左手に表示・右手レーザーで操作） ===== */
+var stat=null, pz=null;
+function refresh(){
+if(!stat) return;
+stat.draw($('status').textContent.replace('表示中: ','')+'\n車×'+SPD.car.toFixed(1)+' 歩×'+SPD.walk.toFixed(1)+' 自×'+SPD.bike.toFixed(1)+' 台数×'+CNT.car,'#1B2631',30);
+if(pz) pz.draw(PAUSED?'再開':'一時停止','#2E7D4F');
+}
+try{
+function mk(tag,attrs,parent){ var e=document.createElement(tag); for(var k in attrs) e.setAttribute(k,attrs[k]); parent.appendChild(e); return e; }
+function cvPlane(parent,w,h,x,y,cls){
+var cv=document.createElement('canvas'); cv.width=Math.round(w*2000); cv.height=Math.round(h*2000);
+cv.id='cv'+Math.random().toString(36).slice(2); cv.style.display='none'; document.body.appendChild(cv);
+var el;
+function draw(txt,bg,fs){
+var c=cv.getContext('2d'); c.fillStyle=bg; c.fillRect(0,0,cv.width,cv.height); c.fillStyle='#fff';
+c.font='bold '+(fs||cv.height*0.45)+'px sans-serif'; c.textAlign='center'; c.textBaseline='middle';
+var ls=String(txt).split('\n');
+ls.forEach(function(l,i){ c.fillText(l,cv.width/2,cv.height*(i+1)/(ls.length+1)); });
+var m=el&&el.getObject3D?el.getObject3D('mesh'):null;
+if(m&&m.material&&m.material.map) m.material.map.needsUpdate=true;
+}
+var at={width:w,height:h,position:x+' '+y+' 0',material:'shader: flat; src: #'+cv.id};
+if(cls) at['class']=cls;
+el=mk('a-plane',at,parent);
+el.addEventListener('materialtextureloaded',function(){ var m=el.getObject3D?el.getObject3D('mesh'):null; if(m&&m.material&&m.material.map) m.material.map.needsUpdate=true; });
+return {el:el,draw:draw};
+}
+var panel=mk('a-entity',{position:'0 0.05 -0.12',rotation:'-60 0 0'},$('lhand'));
+stat=cvPlane(panel,0.3,0.07,0,0.175);
+function vb(txt,x,y,fn){ var b=cvPlane(panel,0.145,0.045,x,y,'clickable'); b.draw(txt,'#2E7D4F'); b.el.addEventListener('click',fn); return b; }
+var L=-0.0775,R=0.0775;
+function bump(k,sl,vl,d){ SPD[k]=clamp(Math.round((SPD[k]+d)*100)/100,0,2.5); $(sl).value=SPD[k]; $(vl).textContent='×'+SPD[k].toFixed(1); applyKind(k); refresh(); }
+vb('← 前の道',L,0.11,function(){ showLoc(cur-1); });
+vb('次の道 →',R,0.11,function(){ showLoc(cur+1); });
+vb('車 −',L,0.055,function(){ bump('car','sCar','vCar',-0.25); });
+vb('車 ＋',R,0.055,function(){ bump('car','sCar','vCar',0.25); });
+vb('歩行者 −',L,0,function(){ bump('walk','sWalk','vWalk',-0.25); });
+vb('歩行者 ＋',R,0,function(){ bump('walk','sWalk','vWalk',0.25); });
+vb('自転車 −',L,-0.055,function(){ bump('bike','sBike','vBike',-0.25); });
+vb('自転車 ＋',R,-0.055,function(){ bump('bike','sBike','vBike',0.25); });
+vb('交通量',L,-0.11,function(){ var n=CNT.car%3+1; CNT.car=CNT.walk=n; $('nCar').value=$('nWalk').value=n; $('vnCar').textContent=$('vnWalk').textContent='×'+n; rebuildClones(); refresh(); });
+vb('時間帯',R,-0.11,function(){ setTOD((+$('todSel').value+1)%3); });
+pz=vb('一時停止',L,-0.165,togglePause);
+vb('最初の位置',R,-0.165,function(){ var r=$('rig'); r.setAttribute('position','17 0 15'); r.object3D.rotation.y=0; });
+refresh();
+}catch(e){}
+})();
+
+/* ===== マイクラ風ピクセルテクスチャ（ボクセル版専用・scene.js末尾に追加される） ===== */
+(function(){
+var seed = 7;
+function rnd(){ seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }
+function cnv(size){ var c = document.createElement('canvas'); c.width = c.height = size; return c; }
+function noise(g, size, palette){
+for(var y=0;y<size;y++) for(var x=0;x<size;x++){
+g.fillStyle = palette[Math.floor(rnd()*palette.length)];
+g.fillRect(x,y,1,1);
+}
+}
+function makeNoise(size, palette){ var c = cnv(size); noise(c.getContext('2d'), size, palette); return c; }
+function makePattern(size, draw){ var c = cnv(size); draw(c.getContext('2d'), size); return c; }
+function wallWithWindows(base){
+return makePattern(128, function(g){
+g.drawImage(base, 0, 0);
+for(var r=0;r<3;r++) for(var col=0;col<2;col++){
+var x = 18 + col*52, y = 14 + r*40, w = 34, h = 26;
+g.fillStyle = '#e8e4da'; g.fillRect(x-3, y-3, w+6, h+6);
+g.fillStyle = '#6f9dbd'; g.fillRect(x, y, w, h);
+g.fillStyle = '#9cc3dc'; g.fillRect(x, y, w, Math.floor(h/2));
+g.fillStyle = 'rgba(255,255,255,0.55)'; g.fillRect(x+4, y+h-7, w-14, 3);
+g.fillStyle = '#e8e4da'; g.fillRect(x+Math.floor(w/2)-1, y, 2, h);
+}
+});
+}
+var TEXC = {};
+TEXC['grass'] = makeNoise(16, ['#67b531','#5ca82c','#71bd3a','#57a02a','#79c741']);
+TEXC['asphalt'] = makeNoise(16, ['#3b3e43','#43464b','#33363b','#494c52','#2f3237']);
+TEXC['leaves'] = makePattern(16, function(g){
+noise(g, 16, ['#3e7d3a','#356e33','#4c8a44','#2f612c','#447f3a']);
+g.fillStyle = '#224d20';
+for(var i=0;i<10;i++) g.fillRect(Math.floor(rnd()*16), Math.floor(rnd()*16), 1, 1);
+});
+TEXC['log'] = makePattern(16, function(g){
+for(var x=0;x<16;x++){
+g.fillStyle = ['#6b4a2f','#5d3f27','#755233','#654628'][x % 4];
+g.fillRect(x,0,1,16);
+}
+});
+TEXC['concrete'] = makePattern(16, function(g){
+noise(g, 16, ['#b9bdc4','#c2c6cc','#aeb2b9','#c9ccd1']);
+g.fillStyle = '#9aa0a4'; g.fillRect(0,0,16,1); g.fillRect(0,0,1,16);
+});
+TEXC['glass'] = makePattern(16, function(g){
+g.fillStyle = '#a8d4e6'; g.fillRect(0,0,16,16);
+g.fillStyle = 'rgba(255,255,255,0.5)';
+g.beginPath(); g.moveTo(2,14); g.lineTo(8,2); g.lineTo(11,2); g.lineTo(5,14); g.fill();
+g.fillStyle = '#5b7a8a'; g.fillRect(0,0,16,1); g.fillRect(0,0,1,16); g.fillRect(0,15,16,1); g.fillRect(15,0,1,16);
+});
+var brickBase = makePattern(128, function(g){
+g.fillStyle = '#b8a898'; g.fillRect(0,0,128,128);
+var cols = ['#9a4a38','#a5523d','#8f4433','#b05a41'];
+for(var row=0; row<8; row++){
+var off = (row % 2) * 16;
+for(var bx=-1; bx<5; bx++){
+g.fillStyle = cols[Math.floor(rnd()*cols.length)];
+g.fillRect(bx*32 + off + 1, row*16 + 1, 30, 14);
+}
+}
+});
+var stoneBase = makePattern(128, function(g){
+g.fillStyle = '#6e747a'; g.fillRect(0,0,128,128);
+var cols = ['#8f959c','#9aa0a6','#84898f','#a5aab0'];
+for(var yy=0; yy<4; yy++) for(var xx=0; xx<4; xx++){
+g.fillStyle = cols[Math.floor(rnd()*cols.length)];
+g.fillRect(xx*32 + 2, yy*32 + 2, 28, 28);
+}
+});
+var planksBase = makePattern(128, function(g){
+var cols = ['#b08d57','#a5834f','#bb975f'];
+for(var b=0; b<8; b++){
+g.fillStyle = cols[b % 3]; g.fillRect(0, b*16, 128, 16);
+g.fillStyle = 'rgba(90,64,32,0.35)';
+for(var s=0;s<5;s++) g.fillRect(Math.floor(rnd()*110), b*16 + 3 + Math.floor(rnd()*10), 12 + Math.floor(rnd()*20), 1);
+g.fillStyle = '#7d6238'; g.fillRect(0, b*16, 128, 1);
+}
+});
+var sandBase = makePattern(128, function(g){
+noise(g, 128, ['#d9c9a0','#e0d0aa','#cfbd92','#e6d6b2']);
+g.strokeStyle = '#b3a077'; g.lineWidth = 4; g.strokeRect(0, 0, 128, 128);
+});
+TEXC['wall-brick'] = wallWithWindows(brickBase);
+TEXC['wall-stone'] = wallWithWindows(stoneBase);
+TEXC['wall-planks'] = wallWithWindows(planksBase);
+TEXC['wall-sand'] = wallWithWindows(sandBase);
+
+var COLOR_TEX = {
+'#4c4f55':'asphalt', '#b9bdc4':'concrete', '#8a8f7d':'grass', '#4d7d43':'grass',
+'#3e7d3a':'leaves', '#4c8a44':'leaves', '#356e33':'leaves', '#5d7d68':'leaves',
+'#6b4a2f':'log', '#bfe3ec':'glass', '#7fa8c9':'glass',
+'#9aa0a4':'concrete', '#8a8f96':'concrete'
+};
+var texCache = {};
+function toTex(canvas, rx, ry){
+var k = canvas.id + '|' + rx + '|' + ry;
+if(texCache[k]) return texCache[k];
+var t = new THREE.CanvasTexture(canvas);
+t.wrapS = t.wrapT = THREE.RepeatWrapping;
+t.repeat.set(rx || 1, ry || 1);
+t.magFilter = THREE.NearestFilter;
+if(THREE.SRGBColorSpace !== undefined) t.colorSpace = THREE.SRGBColorSpace;
+texCache[k] = t;
+return t;
+}
+Object.keys(TEXC).forEach(function(k, i){ TEXC[k].id = 'vx' + i; });
+
+function applyVoxel(){
+var scene = document.querySelector('a-scene');
+if(!scene || !scene.object3D) return;
+scene.object3D.traverse(function(o){
+if(!o.isMesh || !o.material) return;
+var el = o.el;
+if(!el || (el.classList && (el.classList.contains('jsign') || el.classList.contains('cloud')))) return;
+var mats = Array.isArray(o.material) ? o.material : [o.material];
+var geo = o.geometry && o.geometry.parameters ? o.geometry.parameters : null;
+mats.forEach(function(m){
+if(!m || m.map || !m.color) return;
+var key = null, rx = 1, ry = 1;
+var bldg = el.closest ? el.closest('[data-tex]') : null;
+if(bldg && geo && geo.height >= 1){
+key = 'wall-' + bldg.getAttribute('data-tex');
+rx = Math.max(1, Math.round((geo.width || 4) / 3.4));
+ry = Math.max(1, Math.round((geo.height || 6) / 3.4));
+} else {
+key = COLOR_TEX['#' + m.color.getHexString()];
+if(!key) return;
+if(geo && geo.width !== undefined){
+rx = Math.max(1, Math.round(Math.max(geo.width, geo.depth || 0) / 2));
+ry = Math.max(1, Math.round(Math.max(geo.height, geo.depth || 0) / 2));
+}
+}
+var cv = TEXC[key];
+if(!cv) return;
+m.map = toTex(cv, rx, ry);
+m.color.set('#ffffff');
+m.needsUpdate = true;
+});
+});
+}
+var tries = 0;
+var iv = setInterval(function(){
+tries++;
+try{ applyVoxel(); }catch(e){}
+if(tries >= 8) clearInterval(iv);
+}, 1500);
+document.addEventListener('DOMContentLoaded', function(){ try{ applyVoxel(); }catch(e){} });
+})();
+
+</script>
+</body>
+</html>
