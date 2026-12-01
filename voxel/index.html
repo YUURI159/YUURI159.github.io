@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#dcebf5">
 <meta name="description" content="日本各地10地点の道路空間を切り替えて体験できるVRデモ">
-<title>神戸 VR（ブロック版）</title>
+<title>街の通り VR（ブロック版）</title>
 <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
 <style>
 :root {
@@ -95,17 +95,23 @@ max-height: min(48dvh, 430px); padding:12px; border-radius:13px;
 @media (max-height:520px) and (min-width:601px) {
 #ui { max-height:calc(100dvh - 16px); top:8px; left:8px; }
 }
+#uiMin { position:absolute; top:8px; right:8px; width:32px; min-height:28px; padding:2px 0; font-size:15px; line-height:1; }
+#ui { position:fixed; }
+#ui.min { padding:10px 44px 10px 14px; }
+#ui.min > *:not(h1):not(#uiMin) { display:none !important; }
+#ui.min h1 { margin:0; font-size:14px; white-space:nowrap; }
 
 </style>
 </head>
 <body>
 <div id="ui">
-<h1>神戸 VR 〜ブロック版〜</h1>
-<p class="sub">神戸市の道路空間をブロック状に再現</p>
-<select id="locSel"><option value="0" selected>神戸市</option></select>
+<button id="uiMin" type="button" aria-label="パネルを最小化">－</button>
+<h1>街の通り VR 〜ブロック版〜</h1>
+<p class="sub">街の通りをブロック状に再現</p>
+<select id="locSel"><option value="0" selected>街の通り</option></select>
 <div id="nav"><button id="prevBtn" type="button">◀ 前の地点</button><button id="nextBtn" type="button">次の地点 ▶</button></div>
 <div id="feat"></div>
-<div id="status">表示中: 神戸市</div>
+<div id="status">表示中: 街の通り</div>
 <details id="cfg">
 <summary><b>⚙ シミュレーション設定</b><span class="summary-note">速度・交通量・環境</span></summary>
 <div class="setting-group">
@@ -133,7 +139,6 @@ max-height: min(48dvh, 430px); padding:12px; border-radius:13px;
 <div class="setting-group">
 <h2>表示</h2>
 <div class="sl checkbox-row"><label for="vCloud"><input type="checkbox" id="vCloud" checked> 雲</label></div>
-<div class="sl checkbox-row"><label for="vTree"><input type="checkbox" id="vTree" checked> 街路樹</label></div>
 <div class="sl checkbox-row"><label for="vPole"><input type="checkbox" id="vPole" checked> 電柱・電線</label></div>
 <div class="sl checkbox-row"><label for="vRail"><input type="checkbox" id="vRail" checked> ガードレール</label></div>
 <div class="sl checkbox-row"><label for="vTact"><input type="checkbox" id="vTact" checked> 点字ブロック</label></div>
@@ -1833,132 +1838,6 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 <a-box width="2.4" height="0.95" depth="0.22" position="-2.72 13.85 0" color="#c97b2d" >
 </a-box>
 </a-entity>
-<a-entity class="opt-tree">
-<a-box width="0.65" height="2.4" depth="-14.8" position="1.32 -51 #6b4a2f" color="undefined" >
-</a-box>
-<a-box width="3.78" height="1.1" depth="3.78" position="-14.8 3.02 -51" color="#3e7d3a" >
-</a-box>
-<a-box width="1.12" height="0.95" depth="1.12" position="-13.21 2.57 -49.41" color="#4c8a44" >
-</a-box>
-<a-box width="1.12" height="0.95" depth="1.12" position="-16.39 2.57 -49.41" color="#3e7d3a" >
-</a-box>
-<a-box width="1.12" height="0.95" depth="1.12" position="-13.21 2.57 -52.59" color="#3e7d3a" >
-</a-box>
-<a-box width="1.12" height="0.95" depth="1.12" position="-16.39 2.57 -52.59" color="#4c8a44" >
-</a-box>
-<a-box width="2.83" height="1" depth="2.83" position="-14.8 4.02 -51" color="#4c8a44" >
-</a-box>
-<a-box width="1.65" height="0.9" depth="1.65" position="-14.8 4.87 -51" color="#3e7d3a" >
-</a-box>
-</a-entity>
-<a-entity class="opt-tree">
-<a-box width="0.65" height="2.4" depth="-14.8" position="1.32 -34 #6b4a2f" color="undefined" >
-</a-box>
-<a-box width="3.78" height="1.1" depth="3.78" position="-14.8 3.02 -34" color="#3e7d3a" >
-</a-box>
-<a-box width="1.12" height="0.95" depth="1.12" position="-13.21 2.57 -32.41" color="#4c8a44" >
-</a-box>
-<a-box width="1.12" height="0.95" depth="1.12" position="-16.39 2.57 -32.41" color="#3e7d3a" >
-</a-box>
-<a-box width="1.12" height="0.95" depth="1.12" position="-13.21 2.57 -35.59" color="#3e7d3a" >
-</a-box>
-<a-box width="1.12" height="0.95" depth="1.12" position="-16.39 2.57 -35.59" color="#4c8a44" >
-</a-box>
-<a-box width="2.83" height="1" depth="2.83" position="-14.8 4.02 -34" color="#4c8a44" >
-</a-box>
-<a-box width="1.65" height="0.9" depth="1.65" position="-14.8 4.87 -34" color="#3e7d3a" >
-</a-box>
-</a-entity>
-<a-entity class="opt-tree">
-<a-box width="0.65" height="2.4" depth="-14.8" position="1.32 -17 #6b4a2f" color="undefined" >
-</a-box>
-<a-box width="3.78" height="1.1" depth="3.78" position="-14.8 3.02 -17" color="#3e7d3a" >
-</a-box>
-<a-box width="1.12" height="0.95" depth="1.12" position="-13.21 2.57 -15.41" color="#4c8a44" >
-</a-box>
-<a-box width="1.12" height="0.95" depth="1.12" position="-16.39 2.57 -15.41" color="#3e7d3a" >
-</a-box>
-<a-box width="1.12" height="0.95" depth="1.12" position="-13.21 2.57 -18.59" color="#3e7d3a" >
-</a-box>
-<a-box width="1.12" height="0.95" depth="1.12" position="-16.39 2.57 -18.59" color="#4c8a44" >
-</a-box>
-<a-box width="2.83" height="1" depth="2.83" position="-14.8 4.02 -17" color="#4c8a44" >
-</a-box>
-<a-box width="1.65" height="0.9" depth="1.65" position="-14.8 4.87 -17" color="#3e7d3a" >
-</a-box>
-</a-entity>
-<a-entity class="opt-tree">
-<a-box width="0.65" height="2.4" depth="-14.8" position="1.32 0 #6b4a2f" color="undefined" >
-</a-box>
-<a-box width="3.78" height="1.1" depth="3.78" position="-14.8 3.02 0" color="#3e7d3a" >
-</a-box>
-<a-box width="1.12" height="0.95" depth="1.12" position="-13.21 2.57 1.59" color="#4c8a44" >
-</a-box>
-<a-box width="1.12" height="0.95" depth="1.12" position="-16.39 2.57 1.59" color="#3e7d3a" >
-</a-box>
-<a-box width="1.12" height="0.95" depth="1.12" position="-13.21 2.57 -1.59" color="#3e7d3a" >
-</a-box>
-<a-box width="1.12" height="0.95" depth="1.12" position="-16.39 2.57 -1.59" color="#4c8a44" >
-</a-box>
-<a-box width="2.83" height="1" depth="2.83" position="-14.8 4.02 0" color="#4c8a44" >
-</a-box>
-<a-box width="1.65" height="0.9" depth="1.65" position="-14.8 4.87 0" color="#3e7d3a" >
-</a-box>
-</a-entity>
-<a-entity class="opt-tree">
-<a-box width="0.65" height="2.4" depth="-14.8" position="1.32 34 #6b4a2f" color="undefined" >
-</a-box>
-<a-box width="3.78" height="1.1" depth="3.78" position="-14.8 3.02 34" color="#3e7d3a" >
-</a-box>
-<a-box width="1.12" height="0.95" depth="1.12" position="-13.21 2.57 35.59" color="#4c8a44" >
-</a-box>
-<a-box width="1.12" height="0.95" depth="1.12" position="-16.39 2.57 35.59" color="#3e7d3a" >
-</a-box>
-<a-box width="1.12" height="0.95" depth="1.12" position="-13.21 2.57 32.41" color="#3e7d3a" >
-</a-box>
-<a-box width="1.12" height="0.95" depth="1.12" position="-16.39 2.57 32.41" color="#4c8a44" >
-</a-box>
-<a-box width="2.83" height="1" depth="2.83" position="-14.8 4.02 34" color="#4c8a44" >
-</a-box>
-<a-box width="1.65" height="0.9" depth="1.65" position="-14.8 4.87 34" color="#3e7d3a" >
-</a-box>
-</a-entity>
-<a-entity class="opt-tree">
-<a-box width="0.65" height="2.4" depth="-14.8" position="1.32 51 #6b4a2f" color="undefined" >
-</a-box>
-<a-box width="3.78" height="1.1" depth="3.78" position="-14.8 3.02 51" color="#3e7d3a" >
-</a-box>
-<a-box width="1.12" height="0.95" depth="1.12" position="-13.21 2.57 52.59" color="#4c8a44" >
-</a-box>
-<a-box width="1.12" height="0.95" depth="1.12" position="-16.39 2.57 52.59" color="#3e7d3a" >
-</a-box>
-<a-box width="1.12" height="0.95" depth="1.12" position="-13.21 2.57 49.41" color="#3e7d3a" >
-</a-box>
-<a-box width="1.12" height="0.95" depth="1.12" position="-16.39 2.57 49.41" color="#4c8a44" >
-</a-box>
-<a-box width="2.83" height="1" depth="2.83" position="-14.8 4.02 51" color="#4c8a44" >
-</a-box>
-<a-box width="1.65" height="0.9" depth="1.65" position="-14.8 4.87 51" color="#3e7d3a" >
-</a-box>
-</a-entity>
-<a-entity class="opt-tree">
-<a-box width="0.65" height="2.4" depth="-14.8" position="1.32 68 #6b4a2f" color="undefined" >
-</a-box>
-<a-box width="3.78" height="1.1" depth="3.78" position="-14.8 3.02 68" color="#3e7d3a" >
-</a-box>
-<a-box width="1.12" height="0.95" depth="1.12" position="-13.21 2.57 69.59" color="#4c8a44" >
-</a-box>
-<a-box width="1.12" height="0.95" depth="1.12" position="-16.39 2.57 69.59" color="#3e7d3a" >
-</a-box>
-<a-box width="1.12" height="0.95" depth="1.12" position="-13.21 2.57 66.41" color="#3e7d3a" >
-</a-box>
-<a-box width="1.12" height="0.95" depth="1.12" position="-16.39 2.57 66.41" color="#4c8a44" >
-</a-box>
-<a-box width="2.83" height="1" depth="2.83" position="-14.8 4.02 68" color="#4c8a44" >
-</a-box>
-<a-box width="1.65" height="0.9" depth="1.65" position="-14.8 4.87 68" color="#3e7d3a" >
-</a-box>
-</a-entity>
 <a-box width="0.32" height="0.01" depth="150" position="12.95 0.13 0" color="#e8c832" class="opt-tact">
 </a-box>
 <a-entity class="opt-pole">
@@ -2668,7 +2547,7 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-box>
 <a-box width="1.05" height="0.2" depth="0.07" position="0 2.6 4.81" color="#ffd76a" >
 </a-box>
-<a-plane class="jsign" data-t="三宮" data-bg="#22262e" data-fg="#ffd76a" width="1.05" height="0.2" position="0 2.6 4.86" rotation="0 0 0" color="#22262e">
+<a-plane class="jsign" data-t="駅前" data-bg="#22262e" data-fg="#ffd76a" width="1.05" height="0.2" position="0 2.6 4.86" rotation="0 0 0" color="#22262e">
 </a-plane>
 <a-box width="0.07" height="0.26" depth="0.16" position="-1.3 2.05 4.5" color="#22262e" >
 </a-box>
@@ -3225,60 +3104,6 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-box>
 <a-box width="2" height="0.36" depth="16" position="0 0.18 40" color="#9aa0a4" >
 </a-box>
-<a-entity class="opt-tree">
-<a-box width="0.65" height="2.4" depth="0" position="1.5 -20 #6b4a2f" color="undefined" >
-</a-box>
-<a-box width="3.78" height="1.1" depth="3.78" position="0 3.2 -20" color="#3e7d3a" >
-</a-box>
-<a-box width="1.12" height="0.95" depth="1.12" position="1.59 2.75 -18.41" color="#4c8a44" >
-</a-box>
-<a-box width="1.12" height="0.95" depth="1.12" position="-1.59 2.75 -18.41" color="#3e7d3a" >
-</a-box>
-<a-box width="1.12" height="0.95" depth="1.12" position="1.59 2.75 -21.59" color="#3e7d3a" >
-</a-box>
-<a-box width="1.12" height="0.95" depth="1.12" position="-1.59 2.75 -21.59" color="#4c8a44" >
-</a-box>
-<a-box width="2.83" height="1" depth="2.83" position="0 4.2 -20" color="#4c8a44" >
-</a-box>
-<a-box width="1.65" height="0.9" depth="1.65" position="0 5.05 -20" color="#3e7d3a" >
-</a-box>
-</a-entity>
-<a-entity class="opt-tree">
-<a-box width="0.65" height="2.4" depth="0" position="1.5 20 #6b4a2f" color="undefined" >
-</a-box>
-<a-box width="3.78" height="1.1" depth="3.78" position="0 3.2 20" color="#3e7d3a" >
-</a-box>
-<a-box width="1.12" height="0.95" depth="1.12" position="1.59 2.75 21.59" color="#4c8a44" >
-</a-box>
-<a-box width="1.12" height="0.95" depth="1.12" position="-1.59 2.75 21.59" color="#3e7d3a" >
-</a-box>
-<a-box width="1.12" height="0.95" depth="1.12" position="1.59 2.75 18.41" color="#3e7d3a" >
-</a-box>
-<a-box width="1.12" height="0.95" depth="1.12" position="-1.59 2.75 18.41" color="#4c8a44" >
-</a-box>
-<a-box width="2.83" height="1" depth="2.83" position="0 4.2 20" color="#4c8a44" >
-</a-box>
-<a-box width="1.65" height="0.9" depth="1.65" position="0 5.05 20" color="#3e7d3a" >
-</a-box>
-</a-entity>
-<a-entity class="opt-tree">
-<a-box width="0.65" height="2.4" depth="0" position="1.5 58 #6b4a2f" color="undefined" >
-</a-box>
-<a-box width="3.78" height="1.1" depth="3.78" position="0 3.2 58" color="#3e7d3a" >
-</a-box>
-<a-box width="1.12" height="0.95" depth="1.12" position="1.59 2.75 59.59" color="#4c8a44" >
-</a-box>
-<a-box width="1.12" height="0.95" depth="1.12" position="-1.59 2.75 59.59" color="#3e7d3a" >
-</a-box>
-<a-box width="1.12" height="0.95" depth="1.12" position="1.59 2.75 56.41" color="#3e7d3a" >
-</a-box>
-<a-box width="1.12" height="0.95" depth="1.12" position="-1.59 2.75 56.41" color="#4c8a44" >
-</a-box>
-<a-box width="2.83" height="1" depth="2.83" position="0 4.2 58" color="#4c8a44" >
-</a-box>
-<a-box width="1.65" height="0.9" depth="1.65" position="0 5.05 58" color="#3e7d3a" >
-</a-box>
-</a-entity>
 <a-box width="0.15" height="0.02" depth="2.2" position="18.1 0.01 -72" color="#f5f5f0" >
 </a-box>
 <a-box width="0.15" height="0.02" depth="2.2" position="18.1 0.01 -66" color="#f5f5f0" >
@@ -4337,7 +4162,7 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 
 </a-scene>
 <script>
-var LOCS = [{"name":"神戸市","feat":"側道あり。中央分離帯はコンクリート製と緑化の2種類。コミュニティバス運行"}];
+var LOCS = [{"name":"街の通り","feat":"側道あり。中央分離帯はコンクリート製と緑化の2種類。コミュニティバス運行"}];
 var cur = 0; var SIG_G = 5200, SIG_R = 5200;
 function showLoc(i){
 cur = (i + LOCS.length) % LOCS.length;
@@ -4416,7 +4241,6 @@ else { visHidden.add(el); el.object3D.visible = false; }
 function applyVis(){
 try{
 setVis('.cloud', $('vCloud').checked);
-setVis('.opt-tree', $('vTree').checked);
 setVis('.opt-pole', $('vPole').checked);
 setVis('.opt-rail', $('vRail').checked);
 setVis('.opt-tact', $('vTact').checked);
@@ -4427,7 +4251,7 @@ setVis('.mover[data-kind="walk"], .mover[data-kind="bike"]', $('vPeople').checke
 setVis('.mover[data-kind="car"]', $('vCars').checked);
 }catch(e){}
 }
-['vCloud','vTree','vPole','vRail','vTact','vVend','vShop','vWin','vPeople','vCars'].forEach(function(id){
+['vCloud','vPole','vRail','vTact','vVend','vShop','vWin','vPeople','vCars'].forEach(function(id){
 var c=$(id); if(c) c.addEventListener('change', applyVis);
 });
 setInterval(function(){ visHidden.forEach(function(el){ if(!el.isConnected){ visHidden.delete(el); } else if(el.object3D && el.object3D.visible) el.object3D.visible = false; }); }, 2000);
@@ -4467,7 +4291,7 @@ var loc=el.closest?el.closest('.loc'):null;
 var en=!(loc&&loc.id!=='loc'+cur)&&!PAUSED&&SPD[kind]>0;
 if(en&&(el.classList.contains('mover')||el.classList.contains('spin'))){
 var mv=moverOf(el);
-if(mv&&(mv.getAttribute('data-stop')==='1'||mv.getAttribute('data-sig')==='1'||mv.getAttribute('data-busstop')==='1')) en=false;
+if(mv&&(mv.getAttribute('data-stop')==='1'||mv.getAttribute('data-sig')==='1'||mv.getAttribute('data-busstop')==='1'||mv.getAttribute('data-yield')==='1'||mv.getAttribute('data-wait')==='1')) en=false;
 }
 // enabled属性で切り替えるとA-Frameがアニメーションを作り直して進行度が0に戻り、止まった車が先頭へ飛ぶ。
 // インスタンスを直接 pause/play すると進行度が保持される。
@@ -4567,7 +4391,7 @@ var el=mvs[i];
 var dur=+(el.getAttribute('data-dur')||0); if(!dur) continue;
 var kind=el.getAttribute('data-kind')||'car';
 if(el.__clock===undefined) el.__clock=+(el.getAttribute('data-delay')||0);
-var stopped = PAUSED || !(SPD[kind]>0) || el.getAttribute('data-stop')==='1' || el.getAttribute('data-sig')==='1' || el.getAttribute('data-busstop')==='1';
+var stopped = PAUSED || !(SPD[kind]>0) || el.getAttribute('data-stop')==='1' || el.getAttribute('data-sig')==='1' || el.getAttribute('data-busstop')==='1' || el.getAttribute('data-yield')==='1' || el.getAttribute('data-wait')==='1';
 if(!stopped) el.__clock += dt*(SPD[kind]||1);
 var fx=+el.getAttribute('data-fx'), fy=+el.getAttribute('data-fy'), fz=+el.getAttribute('data-fz');
 var tx=+el.getAttribute('data-tx'), ty=+el.getAttribute('data-ty'), tz=+el.getAttribute('data-tz');
@@ -4588,6 +4412,13 @@ if(inner){ var base=+(el.getAttribute('data-rot')||0); inner.setAttribute('rotat
 }catch(e){}
 }
 requestAnimationFrame(moverDriver);
+
+var uiMinBtn=$('uiMin');
+if(uiMinBtn) uiMinBtn.addEventListener('click',function(){
+var ui=$('ui'); var min=ui.classList.toggle('min');
+uiMinBtn.textContent = min? '＋' : '－';
+uiMinBtn.setAttribute('aria-label', min? 'パネルを広げる' : 'パネルを最小化');
+});
 
 /* ===== 当たり判定：同じレーンで前との間隔が狭いと一時停止 ===== */
 function trafficControl(){
@@ -4672,6 +4503,54 @@ for(var q=0;q<sp.length;q++) applyState(sp[q]);
 }catch(e){}
 }
 setInterval(signalControl,200);
+
+/* ===== 譲り合い：横断者が車道にいたら車が止まり、車が近ければ横断者は歩道で待つ ===== */
+function yieldControl(){
+try{
+var loc = $('loc'+cur); if(!loc) return;
+var crossers = [].slice.call(loc.querySelectorAll('.crosser'));
+var onRoad = false;
+crossers.forEach(function(c){
+var p = c.getAttribute('position'); if(!p) return;
+var edge = Math.abs(+(c.getAttribute('data-fx')||0)) - 2.2;
+if(Math.abs(p.x) < edge) onRoad = true;
+});
+var veh = [];
+[].slice.call(loc.querySelectorAll('.mover')).forEach(function(el){
+var lane = el.getAttribute('data-lane')||'';
+if(lane.indexOf('cE')===0 || lane.indexOf('cW')===0) veh.push(el);
+});
+veh.forEach(function(el){
+var dir = +(el.getAttribute('data-dir')||0); if(!dir) return;
+var p = el.getAttribute('position'); if(!p) return;
+var front = (el.getAttribute('data-gap')==='13')? 4.9 : (el.getAttribute('data-kind')==='bike'? 1.0 : 2.4);
+var dist = ((7 - dir*2.2) - (p.z + dir*front)) * dir;
+var should = onRoad && dist > 0.1 && dist < 5.5;
+var has = el.getAttribute('data-yield')==='1';
+if(should && !has) el.setAttribute('data-yield','1');
+else if(!should && has) el.removeAttribute('data-yield');
+});
+var danger = false;
+veh.forEach(function(el){
+var dir = +(el.getAttribute('data-dir')||0); if(!dir) return;
+var p = el.getAttribute('position'); if(!p) return;
+var front = (el.getAttribute('data-gap')==='13')? 4.9 : 2.4;
+var dFront = (7 - (p.z + dir*front)) * dir;
+var dRear = ((p.z - dir*front) - 7) * dir;
+if(dFront > -2 && dFront < 9) danger = true;
+if(dRear > 0 && dRear < 3) danger = true;
+});
+crossers.forEach(function(c){
+var p = c.getAttribute('position'); if(!p) return;
+var edge = Math.abs(+(c.getAttribute('data-fx')||0)) - 2.2;
+var onSidewalk = Math.abs(p.x) >= edge;
+var has = c.getAttribute('data-wait')==='1';
+if(onSidewalk && danger && !has) c.setAttribute('data-wait','1');
+else if(has && (!danger || !onSidewalk)) c.removeAttribute('data-wait');
+});
+}catch(e){}
+}
+setInterval(yieldControl, 150);
 
 /* ===== バス停：バス（data-gap=13）が標識の前で約4秒停車する ===== */
 var busState = new Map(); // el -> {until, served, prev}
