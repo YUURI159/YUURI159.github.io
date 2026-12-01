@@ -130,6 +130,19 @@ max-height: min(48dvh, 430px); padding:12px; border-radius:13px;
 <div class="sl"><label for="todSel">時間帯</label><select id="todSel"><option value="0">昼</option><option value="1">夕方</option><option value="2">曇り</option></select></div>
 <div class="sl checkbox-row"><label for="fogChk"><input type="checkbox" id="fogChk" checked> 遠景に霧を表示</label></div>
 </div>
+<div class="setting-group">
+<h2>表示</h2>
+<div class="sl checkbox-row"><label for="vCloud"><input type="checkbox" id="vCloud" checked> 雲</label></div>
+<div class="sl checkbox-row"><label for="vTree"><input type="checkbox" id="vTree" checked> 街路樹</label></div>
+<div class="sl checkbox-row"><label for="vPole"><input type="checkbox" id="vPole" checked> 電柱・電線</label></div>
+<div class="sl checkbox-row"><label for="vRail"><input type="checkbox" id="vRail" checked> ガードレール</label></div>
+<div class="sl checkbox-row"><label for="vTact"><input type="checkbox" id="vTact" checked> 点字ブロック</label></div>
+<div class="sl checkbox-row"><label for="vVend"><input type="checkbox" id="vVend" checked> 自販機</label></div>
+<div class="sl checkbox-row"><label for="vShop"><input type="checkbox" id="vShop" checked> 店の看板</label></div>
+<div class="sl checkbox-row"><label for="vWin"><input type="checkbox" id="vWin" checked> 窓ガラス</label></div>
+<div class="sl checkbox-row"><label for="vPeople"><input type="checkbox" id="vPeople" checked> 人・自転車</label></div>
+<div class="sl checkbox-row"><label for="vCars"><input type="checkbox" id="vCars" checked> 車・バス</label></div>
+</div>
 </details>
 <button id="pauseBtn" type="button" aria-label="シミュレーションを一時停止">⏸ 一時停止</button>
 <p id="help">PC：ドラッグで視点変更・WASDで移動<br>VR：左スティックで移動、右スティックで向きを変更。左手パネルを右手レーザーで操作</p>
@@ -594,7 +607,7 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 <a-box width="1.15" height="1.35" depth="0.07" position="2.85 14.9 -4.71" color="#7fa8c9" >
 </a-box>
 </a-entity>
-<a-plane class="jsign" data-t="パン屋" data-bg="#e0a83c" data-fg="#fff" width="5.5" height="0.95" position="-12.15 3.05 -43.01" rotation="0 90 0" color="#e0a83c">
+<a-plane class="jsign opt-shop" data-t="パン屋" data-bg="#e0a83c" data-fg="#fff" width="5.5" height="0.95" position="-12.15 3.05 -43.01" rotation="0 90 0" color="#e0a83c">
 </a-plane>
 <a-entity data-bldg="1" data-tex="sand" position="-16.48 0 -30.71">
 <a-box width="8.03" height="9.95" depth="7.95" position="0 4.97 0" color="#ffffff">
@@ -782,7 +795,7 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 <a-box width="1.15" height="1.35" depth="0.07" position="1.9 14.9 -4.27" color="#7fa8c9" >
 </a-box>
 </a-entity>
-<a-plane class="jsign" data-t="パン屋" data-bg="#e0a83c" data-fg="#fff" width="5.5" height="0.95" position="-12.46 3.05 -18.72" rotation="0 90 0" color="#e0a83c">
+<a-plane class="jsign opt-shop" data-t="パン屋" data-bg="#e0a83c" data-fg="#fff" width="5.5" height="0.95" position="-12.46 3.05 -18.72" rotation="0 90 0" color="#e0a83c">
 </a-plane>
 <a-entity data-bldg="1" data-tex="brick" position="-16.55 0 19.02">
 <a-box width="9.54" height="12.07" depth="8.09" position="0 6.04 0" color="#ffffff">
@@ -878,7 +891,7 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 <a-box width="1.15" height="1.35" depth="0.07" position="2.85 9.7 -4.09" color="#7fa8c9" >
 </a-box>
 </a-entity>
-<a-plane class="jsign" data-t="書店" data-bg="#5b2a6e" data-fg="#fff" width="5.5" height="0.95" position="-11.6 3.05 19.02" rotation="0 90 0" color="#5b2a6e">
+<a-plane class="jsign opt-shop" data-t="書店" data-bg="#5b2a6e" data-fg="#fff" width="5.5" height="0.95" position="-11.6 3.05 19.02" rotation="0 90 0" color="#5b2a6e">
 </a-plane>
 <a-entity data-bldg="1" data-tex="stone" position="-17.34 0 32.6">
 <a-box width="8" height="6.36" depth="9.69" position="0 3.18 0" color="#ffffff">
@@ -1016,7 +1029,7 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 <a-box width="1.15" height="1.35" depth="0.07" position="3.8 9.7 -3.84" color="#7fa8c9" >
 </a-box>
 </a-entity>
-<a-plane class="jsign" data-t="美容室" data-bg="#d4698b" data-fg="#fff" width="5.5" height="0.95" position="-10.81 3.05 43.23" rotation="0 90 0" color="#d4698b">
+<a-plane class="jsign opt-shop" data-t="美容室" data-bg="#d4698b" data-fg="#fff" width="5.5" height="0.95" position="-10.81 3.05 43.23" rotation="0 90 0" color="#d4698b">
 </a-plane>
 <a-entity data-bldg="1" data-tex="stone" position="-17.39 0 55.68">
 <a-box width="9.59" height="12.35" depth="9.78" position="0 6.17 0" color="#ffffff">
@@ -1120,6 +1133,7 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 <a-box width="1.15" height="1.35" depth="0.07" position="2.85 9.7 -4.93" color="#7fa8c9" >
 </a-box>
 </a-entity>
+<a-entity class="opt-tree">
 <a-box width="0.34" height="1.6" depth="-10.3" position="0.92 -56 #6b4a2f" color="undefined" >
 </a-box>
 <a-box width="2" height="1.6" depth="2" position="-10.3 2.42 -56" color="#3e7d3a" >
@@ -1130,6 +1144,8 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-box>
 <a-box width="1.2" height="1.1" depth="1.2" position="-11.2 2.22 -56.4" color="#4c8a44" >
 </a-box>
+</a-entity>
+<a-entity class="opt-tree">
 <a-box width="0.34" height="1.6" depth="-10.3" position="0.92 -39 #6b4a2f" color="undefined" >
 </a-box>
 <a-box width="2" height="1.6" depth="2" position="-10.3 2.42 -39" color="#3e7d3a" >
@@ -1140,6 +1156,8 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-box>
 <a-box width="1.2" height="1.1" depth="1.2" position="-11.2 2.22 -39.4" color="#4c8a44" >
 </a-box>
+</a-entity>
+<a-entity class="opt-tree">
 <a-box width="0.34" height="1.6" depth="-10.3" position="0.92 -22 #6b4a2f" color="undefined" >
 </a-box>
 <a-box width="2" height="1.6" depth="2" position="-10.3 2.42 -22" color="#3e7d3a" >
@@ -1150,6 +1168,8 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-box>
 <a-box width="1.2" height="1.1" depth="1.2" position="-11.2 2.22 -22.4" color="#4c8a44" >
 </a-box>
+</a-entity>
+<a-entity class="opt-tree">
 <a-box width="0.34" height="1.6" depth="-10.3" position="0.92 -5 #6b4a2f" color="undefined" >
 </a-box>
 <a-box width="2" height="1.6" depth="2" position="-10.3 2.42 -5" color="#3e7d3a" >
@@ -1160,6 +1180,8 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-box>
 <a-box width="1.2" height="1.1" depth="1.2" position="-11.2 2.22 -5.4" color="#4c8a44" >
 </a-box>
+</a-entity>
+<a-entity class="opt-tree">
 <a-box width="0.34" height="1.6" depth="-10.3" position="0.92 29 #6b4a2f" color="undefined" >
 </a-box>
 <a-box width="2" height="1.6" depth="2" position="-10.3 2.42 29" color="#3e7d3a" >
@@ -1170,6 +1192,8 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-box>
 <a-box width="1.2" height="1.1" depth="1.2" position="-11.2 2.22 28.6" color="#4c8a44" >
 </a-box>
+</a-entity>
+<a-entity class="opt-tree">
 <a-box width="0.34" height="1.6" depth="-10.3" position="0.92 46 #6b4a2f" color="undefined" >
 </a-box>
 <a-box width="2" height="1.6" depth="2" position="-10.3 2.42 46" color="#3e7d3a" >
@@ -1180,6 +1204,8 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-box>
 <a-box width="1.2" height="1.1" depth="1.2" position="-11.2 2.22 45.6" color="#4c8a44" >
 </a-box>
+</a-entity>
+<a-entity class="opt-tree">
 <a-box width="0.34" height="1.6" depth="-10.3" position="0.92 63 #6b4a2f" color="undefined" >
 </a-box>
 <a-box width="2" height="1.6" depth="2" position="-10.3 2.42 63" color="#3e7d3a" >
@@ -1190,8 +1216,10 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-box>
 <a-box width="1.2" height="1.1" depth="1.2" position="-11.2 2.22 62.6" color="#4c8a44" >
 </a-box>
-<a-box width="0.32" height="0.01" depth="150" position="8.95 0.13 0" color="#e8c832" >
+</a-entity>
+<a-box width="0.32" height="0.01" depth="150" position="8.95 0.13 0" color="#e8c832" class="opt-tact">
 </a-box>
+<a-entity class="opt-pole">
 <a-cylinder radius="0.13" height="7.2" position="10.55 3.72 -65" color="#6e6257" >
 </a-cylinder>
 <a-box width="1.7" height="0.12" depth="0.12" position="10.55 6.52 -65" color="#6e6257" >
@@ -1236,6 +1264,8 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-cylinder>
 <a-box width="1.7" height="0.12" depth="0.12" position="10.55 6.52 65" color="#6e6257" >
 </a-box>
+</a-entity>
+<a-entity class="opt-rail">
 <a-box width="0.07" height="0.07" depth="8" position="8.28 0.67 -16" color="#dfe3e8" >
 </a-box>
 <a-cylinder radius="0.04" height="0.6" position="8.28 0.42 -19.5" color="#c9ccd4" >
@@ -1284,8 +1314,10 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-cylinder>
 <a-cylinder radius="0.04" height="0.6" position="8.28 0.42 29.5" color="#c9ccd4" >
 </a-cylinder>
-<a-box width="0.32" height="0.01" depth="150" position="-8.95 0.13 0" color="#e8c832" >
+</a-entity>
+<a-box width="0.32" height="0.01" depth="150" position="-8.95 0.13 0" color="#e8c832" class="opt-tact">
 </a-box>
+<a-entity class="opt-pole">
 <a-cylinder radius="0.13" height="7.2" position="-10.55 3.72 -65" color="#6e6257" >
 </a-cylinder>
 <a-box width="1.7" height="0.12" depth="0.12" position="-10.55 6.52 -65" color="#6e6257" >
@@ -1330,6 +1362,8 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-cylinder>
 <a-box width="1.7" height="0.12" depth="0.12" position="-10.55 6.52 65" color="#6e6257" >
 </a-box>
+</a-entity>
+<a-entity class="opt-rail">
 <a-box width="0.07" height="0.07" depth="8" position="-8.28 0.67 -16" color="#dfe3e8" >
 </a-box>
 <a-cylinder radius="0.04" height="0.6" position="-8.28 0.42 -19.5" color="#c9ccd4" >
@@ -1378,6 +1412,7 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-cylinder>
 <a-cylinder radius="0.04" height="0.6" position="-8.28 0.42 29.5" color="#c9ccd4" >
 </a-cylinder>
+</a-entity>
 <a-entity position="4.5 0.01 -34" rotation="0 180 0">
 <a-box width="0.45" height="0.02" depth="2" position="0 0 -0.2" color="#f5f5f0" >
 </a-box>
@@ -1713,59 +1748,29 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 <a-entity class="mover" data-kind="walk" data-lane="wEp" data-gap="1.7" data-dir="1" data-span="80" position="9.43 0.12 -40" rotation="0 0 0" animation="property: position; from: 9.43 0.12 -40; to: 9.43 0.12 40; dur: 56000; delay: 0; loop: true; easing: linear">
 <a-entity scale="1.04 1.04 1.04">
 <a-entity class="bob" animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
-<a-entity class="limb" position="-0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
-</a-box>
-<a-entity class="limb" position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 140; dir: alternate; loop: true">
-<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
-</a-box>
-<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+<a-entity class="limb" position="-0.12 0.86 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.16" height="0.86" depth="0.18" position="0 -0.43 0" color="#3a3f4a">
 </a-box>
 </a-entity>
-</a-entity>
-<a-entity class="limb" position="0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
-<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
-</a-box>
-<a-entity class="limb" position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 390; dir: alternate; loop: true">
-<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
-</a-box>
-<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+<a-entity class="limb" position="0.12 0.86 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.16" height="0.86" depth="0.18" position="0 -0.43 0" color="#3a3f4a">
 </a-box>
 </a-entity>
-</a-entity>
-<a-box width="0.4" height="0.2" depth="0.23" position="0 0.99 0" color="#3a3f4a">
+<a-box width="0.48" height="0.66" depth="0.27" position="0 1.17 0" color="#7a5fb0">
 </a-box>
-<a-box width="0.44" height="0.52" depth="0.25" position="0 1.3 0" color="#7a5fb0">
-</a-box>
-<a-entity class="limb" position="-0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
-<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#7a5fb0">
-</a-box>
-<a-entity position="0 -0.4 0" rotation="-16 0 0">
-<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#d9a066">
+<a-entity class="limb" position="-0.32 1.46 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.13" height="0.72" depth="0.15" position="0 -0.36 0" color="#7a5fb0">
 </a-box>
 </a-entity>
-</a-entity>
-<a-entity class="limb" position="0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#7a5fb0">
-</a-box>
-<a-entity position="0 -0.4 0" rotation="-16 0 0">
-<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#d9a066">
+<a-entity class="limb" position="0.32 1.46 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.13" height="0.72" depth="0.15" position="0 -0.36 0" color="#7a5fb0">
 </a-box>
 </a-entity>
-</a-entity>
-<a-box width="0.11" height="0.1" depth="0.11" position="0 1.58 0" color="#d9a066" >
+<a-box width="0.32" height="0.34" depth="0.32" position="0 1.72 0" color="#d9a066" >
 </a-box>
-<a-box width="0.31" height="0.33" depth="0.31" position="0 1.74 0" color="#d9a066" >
+<a-box width="0.34" height="0.12" depth="0.34" position="0 1.93 0" color="#4a3423" >
 </a-box>
-<a-box width="0.33" height="0.11" depth="0.33" position="0 1.93 0" color="#4a3423" >
-</a-box>
-<a-box width="0.33" height="0.2" depth="0.05" position="0 1.8 -0.15" color="#4a3423" >
-</a-box>
-<a-box width="0.05" height="0.06" depth="0.01" position="-0.07 1.76 0.16" color="#26221f" >
-</a-box>
-<a-box width="0.05" height="0.06" depth="0.01" position="0.07 1.76 0.16" color="#26221f" >
-</a-box>
-<a-box width="0.36" height="0.46" depth="0.17" position="0 1.32 -0.21" color="#8a2f35">
+<a-box width="0.36" height="0.46" depth="0.17" position="0 1.2 -0.22" color="#8a2f35">
 </a-box>
 </a-entity>
 </a-entity>
@@ -1773,57 +1778,27 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 <a-entity class="mover" data-kind="walk" data-lane="wEm" data-gap="1.7" data-dir="-1" data-span="80" position="9.21 0.12 40" rotation="0 180 0" animation="property: position; from: 9.21 0.12 40; to: 9.21 0.12 -40; dur: 56000; delay: 3900; loop: true; easing: linear">
 <a-entity scale="1.01 1.01 1.01">
 <a-entity class="bob" animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
-<a-entity class="limb" position="-0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
-</a-box>
-<a-entity class="limb" position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 140; dir: alternate; loop: true">
-<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
-</a-box>
-<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+<a-entity class="limb" position="-0.12 0.86 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.16" height="0.86" depth="0.18" position="0 -0.43 0" color="#3a3f4a">
 </a-box>
 </a-entity>
-</a-entity>
-<a-entity class="limb" position="0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
-<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
-</a-box>
-<a-entity class="limb" position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 390; dir: alternate; loop: true">
-<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
-</a-box>
-<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+<a-entity class="limb" position="0.12 0.86 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.16" height="0.86" depth="0.18" position="0 -0.43 0" color="#3a3f4a">
 </a-box>
 </a-entity>
-</a-entity>
-<a-box width="0.4" height="0.2" depth="0.23" position="0 0.99 0" color="#3a3f4a">
+<a-box width="0.48" height="0.66" depth="0.27" position="0 1.17 0" color="#d4698b">
 </a-box>
-<a-box width="0.44" height="0.52" depth="0.25" position="0 1.3 0" color="#d4698b">
-</a-box>
-<a-entity class="limb" position="-0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
-<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#d4698b">
-</a-box>
-<a-entity position="0 -0.4 0" rotation="-16 0 0">
-<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#a06844">
+<a-entity class="limb" position="-0.32 1.46 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.13" height="0.72" depth="0.15" position="0 -0.36 0" color="#d4698b">
 </a-box>
 </a-entity>
-</a-entity>
-<a-entity class="limb" position="0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#d4698b">
-</a-box>
-<a-entity position="0 -0.4 0" rotation="-16 0 0">
-<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#a06844">
+<a-entity class="limb" position="0.32 1.46 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.13" height="0.72" depth="0.15" position="0 -0.36 0" color="#d4698b">
 </a-box>
 </a-entity>
-</a-entity>
-<a-box width="0.11" height="0.1" depth="0.11" position="0 1.58 0" color="#a06844" >
+<a-box width="0.32" height="0.34" depth="0.32" position="0 1.72 0" color="#a06844" >
 </a-box>
-<a-box width="0.31" height="0.33" depth="0.31" position="0 1.74 0" color="#a06844" >
-</a-box>
-<a-box width="0.33" height="0.11" depth="0.33" position="0 1.93 0" color="#26221f" >
-</a-box>
-<a-box width="0.33" height="0.2" depth="0.05" position="0 1.8 -0.15" color="#26221f" >
-</a-box>
-<a-box width="0.05" height="0.06" depth="0.01" position="-0.07 1.76 0.16" color="#26221f" >
-</a-box>
-<a-box width="0.05" height="0.06" depth="0.01" position="0.07 1.76 0.16" color="#26221f" >
+<a-box width="0.34" height="0.12" depth="0.34" position="0 1.93 0" color="#26221f" >
 </a-box>
 </a-entity>
 </a-entity>
@@ -1831,57 +1806,27 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 <a-entity class="mover" data-kind="walk" data-lane="wWm" data-gap="1.7" data-dir="-1" data-span="80" position="-9.43 0.12 40" rotation="0 180 0" animation="property: position; from: -9.43 0.12 40; to: -9.43 0.12 -40; dur: 56000; delay: 1300; loop: true; easing: linear">
 <a-entity scale="0.99 0.99 0.99">
 <a-entity class="bob" animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
-<a-entity class="limb" position="-0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
-</a-box>
-<a-entity class="limb" position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 140; dir: alternate; loop: true">
-<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
-</a-box>
-<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+<a-entity class="limb" position="-0.12 0.86 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.16" height="0.86" depth="0.18" position="0 -0.43 0" color="#3a3f4a">
 </a-box>
 </a-entity>
-</a-entity>
-<a-entity class="limb" position="0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
-<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
-</a-box>
-<a-entity class="limb" position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 390; dir: alternate; loop: true">
-<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
-</a-box>
-<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+<a-entity class="limb" position="0.12 0.86 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.16" height="0.86" depth="0.18" position="0 -0.43 0" color="#3a3f4a">
 </a-box>
 </a-entity>
-</a-entity>
-<a-box width="0.4" height="0.2" depth="0.23" position="0 0.99 0" color="#3a3f4a">
+<a-box width="0.48" height="0.66" depth="0.27" position="0 1.17 0" color="#e0a83c">
 </a-box>
-<a-box width="0.44" height="0.52" depth="0.25" position="0 1.3 0" color="#e0a83c">
-</a-box>
-<a-entity class="limb" position="-0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
-<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#e0a83c">
-</a-box>
-<a-entity position="0 -0.4 0" rotation="-16 0 0">
-<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#c68850">
+<a-entity class="limb" position="-0.32 1.46 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.13" height="0.72" depth="0.15" position="0 -0.36 0" color="#e0a83c">
 </a-box>
 </a-entity>
-</a-entity>
-<a-entity class="limb" position="0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#e0a83c">
-</a-box>
-<a-entity position="0 -0.4 0" rotation="-16 0 0">
-<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#c68850">
+<a-entity class="limb" position="0.32 1.46 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.13" height="0.72" depth="0.15" position="0 -0.36 0" color="#e0a83c">
 </a-box>
 </a-entity>
-</a-entity>
-<a-box width="0.11" height="0.1" depth="0.11" position="0 1.58 0" color="#c68850" >
+<a-box width="0.32" height="0.34" depth="0.32" position="0 1.72 0" color="#c68850" >
 </a-box>
-<a-box width="0.31" height="0.33" depth="0.31" position="0 1.74 0" color="#c68850" >
-</a-box>
-<a-box width="0.33" height="0.11" depth="0.33" position="0 1.93 0" color="#6e6e6e" >
-</a-box>
-<a-box width="0.33" height="0.2" depth="0.05" position="0 1.8 -0.15" color="#6e6e6e" >
-</a-box>
-<a-box width="0.05" height="0.06" depth="0.01" position="-0.07 1.76 0.16" color="#26221f" >
-</a-box>
-<a-box width="0.05" height="0.06" depth="0.01" position="0.07 1.76 0.16" color="#26221f" >
+<a-box width="0.34" height="0.12" depth="0.34" position="0 1.93 0" color="#6e6e6e" >
 </a-box>
 </a-entity>
 </a-entity>
@@ -1889,57 +1834,27 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 <a-entity class="mover" data-kind="walk" data-lane="wWp" data-gap="1.7" data-dir="1" data-span="80" position="-9.18 0.12 -40" rotation="0 0 0" animation="property: position; from: -9.18 0.12 -40; to: -9.18 0.12 40; dur: 56000; delay: 5200; loop: true; easing: linear">
 <a-entity scale="0.95 0.95 0.95">
 <a-entity class="bob" animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
-<a-entity class="limb" position="-0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
-</a-box>
-<a-entity class="limb" position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 140; dir: alternate; loop: true">
-<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
-</a-box>
-<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+<a-entity class="limb" position="-0.12 0.86 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.16" height="0.86" depth="0.18" position="0 -0.43 0" color="#3a3f4a">
 </a-box>
 </a-entity>
-</a-entity>
-<a-entity class="limb" position="0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
-<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
-</a-box>
-<a-entity class="limb" position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 390; dir: alternate; loop: true">
-<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
-</a-box>
-<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+<a-entity class="limb" position="0.12 0.86 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.16" height="0.86" depth="0.18" position="0 -0.43 0" color="#3a3f4a">
 </a-box>
 </a-entity>
-</a-entity>
-<a-box width="0.4" height="0.2" depth="0.23" position="0 0.99 0" color="#3a3f4a">
+<a-box width="0.48" height="0.66" depth="0.27" position="0 1.17 0" color="#4d9e57">
 </a-box>
-<a-box width="0.44" height="0.52" depth="0.25" position="0 1.3 0" color="#4d9e57">
-</a-box>
-<a-entity class="limb" position="-0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
-<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#4d9e57">
-</a-box>
-<a-entity position="0 -0.4 0" rotation="-16 0 0">
-<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#c68850">
+<a-entity class="limb" position="-0.32 1.46 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.13" height="0.72" depth="0.15" position="0 -0.36 0" color="#4d9e57">
 </a-box>
 </a-entity>
-</a-entity>
-<a-entity class="limb" position="0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#4d9e57">
-</a-box>
-<a-entity position="0 -0.4 0" rotation="-16 0 0">
-<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#c68850">
+<a-entity class="limb" position="0.32 1.46 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.13" height="0.72" depth="0.15" position="0 -0.36 0" color="#4d9e57">
 </a-box>
 </a-entity>
-</a-entity>
-<a-box width="0.11" height="0.1" depth="0.11" position="0 1.58 0" color="#c68850" >
+<a-box width="0.32" height="0.34" depth="0.32" position="0 1.72 0" color="#c68850" >
 </a-box>
-<a-box width="0.31" height="0.33" depth="0.31" position="0 1.74 0" color="#c68850" >
-</a-box>
-<a-box width="0.33" height="0.11" depth="0.33" position="0 1.93 0" color="#26221f" >
-</a-box>
-<a-box width="0.33" height="0.2" depth="0.05" position="0 1.8 -0.15" color="#26221f" >
-</a-box>
-<a-box width="0.05" height="0.06" depth="0.01" position="-0.07 1.76 0.16" color="#26221f" >
-</a-box>
-<a-box width="0.05" height="0.06" depth="0.01" position="0.07 1.76 0.16" color="#26221f" >
+<a-box width="0.34" height="0.12" depth="0.34" position="0 1.93 0" color="#26221f" >
 </a-box>
 </a-entity>
 </a-entity>
@@ -1947,57 +1862,27 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 <a-entity class="mover" data-kind="walk" data-lane="wEp" data-gap="1.7" data-dir="1" data-span="80" position="9.71 0.12 -40" rotation="0 0 0" animation="property: position; from: 9.71 0.12 -40; to: 9.71 0.12 40; dur: 56000; delay: 2600; loop: true; easing: linear">
 <a-entity scale="0.97 0.97 0.97">
 <a-entity class="bob" animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
-<a-entity class="limb" position="-0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
-</a-box>
-<a-entity class="limb" position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 140; dir: alternate; loop: true">
-<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
-</a-box>
-<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+<a-entity class="limb" position="-0.12 0.86 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.16" height="0.86" depth="0.18" position="0 -0.43 0" color="#3a3f4a">
 </a-box>
 </a-entity>
-</a-entity>
-<a-entity class="limb" position="0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
-<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
-</a-box>
-<a-entity class="limb" position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 390; dir: alternate; loop: true">
-<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
-</a-box>
-<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+<a-entity class="limb" position="0.12 0.86 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.16" height="0.86" depth="0.18" position="0 -0.43 0" color="#3a3f4a">
 </a-box>
 </a-entity>
-</a-entity>
-<a-box width="0.4" height="0.2" depth="0.23" position="0 0.99 0" color="#3a3f4a">
+<a-box width="0.48" height="0.66" depth="0.27" position="0 1.17 0" color="#c0504d">
 </a-box>
-<a-box width="0.44" height="0.52" depth="0.25" position="0 1.3 0" color="#c0504d">
-</a-box>
-<a-entity class="limb" position="-0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
-<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#c0504d">
-</a-box>
-<a-entity position="0 -0.4 0" rotation="-16 0 0">
-<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#a06844">
+<a-entity class="limb" position="-0.32 1.46 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.13" height="0.72" depth="0.15" position="0 -0.36 0" color="#c0504d">
 </a-box>
 </a-entity>
-</a-entity>
-<a-entity class="limb" position="0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#c0504d">
-</a-box>
-<a-entity position="0 -0.4 0" rotation="-16 0 0">
-<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#a06844">
+<a-entity class="limb" position="0.32 1.46 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.13" height="0.72" depth="0.15" position="0 -0.36 0" color="#c0504d">
 </a-box>
 </a-entity>
-</a-entity>
-<a-box width="0.11" height="0.1" depth="0.11" position="0 1.58 0" color="#a06844" >
+<a-box width="0.32" height="0.34" depth="0.32" position="0 1.72 0" color="#a06844" >
 </a-box>
-<a-box width="0.31" height="0.33" depth="0.31" position="0 1.74 0" color="#a06844" >
-</a-box>
-<a-box width="0.33" height="0.11" depth="0.33" position="0 1.93 0" color="#26221f" >
-</a-box>
-<a-box width="0.33" height="0.2" depth="0.05" position="0 1.8 -0.15" color="#26221f" >
-</a-box>
-<a-box width="0.05" height="0.06" depth="0.01" position="-0.07 1.76 0.16" color="#26221f" >
-</a-box>
-<a-box width="0.05" height="0.06" depth="0.01" position="0.07 1.76 0.16" color="#26221f" >
+<a-box width="0.34" height="0.12" depth="0.34" position="0 1.93 0" color="#26221f" >
 </a-box>
 </a-entity>
 </a-entity>
@@ -2005,57 +1890,27 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 <a-entity class="mover" data-kind="walk" data-lane="wEm" data-gap="1.7" data-dir="-1" data-span="80" position="9.9 0.12 40" rotation="0 180 0" animation="property: position; from: 9.9 0.12 40; to: 9.9 0.12 -40; dur: 56000; delay: 6500; loop: true; easing: linear">
 <a-entity scale="1.03 1.03 1.03">
 <a-entity class="bob" animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
-<a-entity class="limb" position="-0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
-</a-box>
-<a-entity class="limb" position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 140; dir: alternate; loop: true">
-<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
-</a-box>
-<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+<a-entity class="limb" position="-0.12 0.86 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.16" height="0.86" depth="0.18" position="0 -0.43 0" color="#3a3f4a">
 </a-box>
 </a-entity>
-</a-entity>
-<a-entity class="limb" position="0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
-<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
-</a-box>
-<a-entity class="limb" position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 390; dir: alternate; loop: true">
-<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
-</a-box>
-<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+<a-entity class="limb" position="0.12 0.86 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.16" height="0.86" depth="0.18" position="0 -0.43 0" color="#3a3f4a">
 </a-box>
 </a-entity>
-</a-entity>
-<a-box width="0.4" height="0.2" depth="0.23" position="0 0.99 0" color="#3a3f4a">
+<a-box width="0.48" height="0.66" depth="0.27" position="0 1.17 0" color="#3f6fb5">
 </a-box>
-<a-box width="0.44" height="0.52" depth="0.25" position="0 1.3 0" color="#3f6fb5">
-</a-box>
-<a-entity class="limb" position="-0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
-<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#3f6fb5">
-</a-box>
-<a-entity position="0 -0.4 0" rotation="-16 0 0">
-<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#d9a066">
+<a-entity class="limb" position="-0.32 1.46 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.13" height="0.72" depth="0.15" position="0 -0.36 0" color="#3f6fb5">
 </a-box>
 </a-entity>
-</a-entity>
-<a-entity class="limb" position="0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#3f6fb5">
-</a-box>
-<a-entity position="0 -0.4 0" rotation="-16 0 0">
-<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#d9a066">
+<a-entity class="limb" position="0.32 1.46 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.13" height="0.72" depth="0.15" position="0 -0.36 0" color="#3f6fb5">
 </a-box>
 </a-entity>
-</a-entity>
-<a-box width="0.11" height="0.1" depth="0.11" position="0 1.58 0" color="#d9a066" >
+<a-box width="0.32" height="0.34" depth="0.32" position="0 1.72 0" color="#d9a066" >
 </a-box>
-<a-box width="0.31" height="0.33" depth="0.31" position="0 1.74 0" color="#d9a066" >
-</a-box>
-<a-box width="0.33" height="0.11" depth="0.33" position="0 1.93 0" color="#26221f" >
-</a-box>
-<a-box width="0.33" height="0.2" depth="0.05" position="0 1.8 -0.15" color="#26221f" >
-</a-box>
-<a-box width="0.05" height="0.06" depth="0.01" position="-0.07 1.76 0.16" color="#26221f" >
-</a-box>
-<a-box width="0.05" height="0.06" depth="0.01" position="0.07 1.76 0.16" color="#26221f" >
+<a-box width="0.34" height="0.12" depth="0.34" position="0 1.93 0" color="#26221f" >
 </a-box>
 </a-entity>
 </a-entity>
@@ -2063,57 +1918,27 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 <a-entity class="mover" data-kind="walk" data-lane="wWm" data-gap="1.7" data-dir="-1" data-span="80" position="-9.62 0.12 40" rotation="0 180 0" animation="property: position; from: -9.62 0.12 40; to: -9.62 0.12 -40; dur: 56000; delay: 3900; loop: true; easing: linear">
 <a-entity scale="0.99 0.99 0.99">
 <a-entity class="bob" animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
-<a-entity class="limb" position="-0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
-</a-box>
-<a-entity class="limb" position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 140; dir: alternate; loop: true">
-<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
-</a-box>
-<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+<a-entity class="limb" position="-0.12 0.86 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.16" height="0.86" depth="0.18" position="0 -0.43 0" color="#3a3f4a">
 </a-box>
 </a-entity>
-</a-entity>
-<a-entity class="limb" position="0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
-<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
-</a-box>
-<a-entity class="limb" position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 390; dir: alternate; loop: true">
-<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
-</a-box>
-<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+<a-entity class="limb" position="0.12 0.86 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.16" height="0.86" depth="0.18" position="0 -0.43 0" color="#3a3f4a">
 </a-box>
 </a-entity>
-</a-entity>
-<a-box width="0.4" height="0.2" depth="0.23" position="0 0.99 0" color="#3a3f4a">
+<a-box width="0.48" height="0.66" depth="0.27" position="0 1.17 0" color="#5b7fa6">
 </a-box>
-<a-box width="0.44" height="0.52" depth="0.25" position="0 1.3 0" color="#5b7fa6">
-</a-box>
-<a-entity class="limb" position="-0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
-<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#5b7fa6">
-</a-box>
-<a-entity position="0 -0.4 0" rotation="-16 0 0">
-<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#c68850">
+<a-entity class="limb" position="-0.32 1.46 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.13" height="0.72" depth="0.15" position="0 -0.36 0" color="#5b7fa6">
 </a-box>
 </a-entity>
-</a-entity>
-<a-entity class="limb" position="0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#5b7fa6">
-</a-box>
-<a-entity position="0 -0.4 0" rotation="-16 0 0">
-<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#c68850">
+<a-entity class="limb" position="0.32 1.46 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.13" height="0.72" depth="0.15" position="0 -0.36 0" color="#5b7fa6">
 </a-box>
 </a-entity>
-</a-entity>
-<a-box width="0.11" height="0.1" depth="0.11" position="0 1.58 0" color="#c68850" >
+<a-box width="0.32" height="0.34" depth="0.32" position="0 1.72 0" color="#c68850" >
 </a-box>
-<a-box width="0.31" height="0.33" depth="0.31" position="0 1.74 0" color="#c68850" >
-</a-box>
-<a-box width="0.33" height="0.11" depth="0.33" position="0 1.93 0" color="#26221f" >
-</a-box>
-<a-box width="0.33" height="0.2" depth="0.05" position="0 1.8 -0.15" color="#26221f" >
-</a-box>
-<a-box width="0.05" height="0.06" depth="0.01" position="-0.07 1.76 0.16" color="#26221f" >
-</a-box>
-<a-box width="0.05" height="0.06" depth="0.01" position="0.07 1.76 0.16" color="#26221f" >
+<a-box width="0.34" height="0.12" depth="0.34" position="0 1.93 0" color="#26221f" >
 </a-box>
 </a-entity>
 </a-entity>
@@ -2121,59 +1946,29 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 <a-entity class="mover" data-kind="walk" data-lane="wWp" data-gap="1.7" data-dir="1" data-span="80" position="-8.97 0.12 -40" rotation="0 0 0" animation="property: position; from: -8.97 0.12 -40; to: -8.97 0.12 40; dur: 56000; delay: 7800; loop: true; easing: linear">
 <a-entity scale="1.00 1.00 1.00">
 <a-entity class="bob" animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
-<a-entity class="limb" position="-0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
-</a-box>
-<a-entity class="limb" position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 140; dir: alternate; loop: true">
-<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
-</a-box>
-<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+<a-entity class="limb" position="-0.12 0.86 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.16" height="0.86" depth="0.18" position="0 -0.43 0" color="#3a3f4a">
 </a-box>
 </a-entity>
-</a-entity>
-<a-entity class="limb" position="0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
-<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
-</a-box>
-<a-entity class="limb" position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 390; dir: alternate; loop: true">
-<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
-</a-box>
-<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+<a-entity class="limb" position="0.12 0.86 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.16" height="0.86" depth="0.18" position="0 -0.43 0" color="#3a3f4a">
 </a-box>
 </a-entity>
-</a-entity>
-<a-box width="0.4" height="0.2" depth="0.23" position="0 0.99 0" color="#3a3f4a">
+<a-box width="0.48" height="0.66" depth="0.27" position="0 1.17 0" color="#e0a83c">
 </a-box>
-<a-box width="0.44" height="0.52" depth="0.25" position="0 1.3 0" color="#e0a83c">
-</a-box>
-<a-entity class="limb" position="-0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
-<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#e0a83c">
-</a-box>
-<a-entity position="0 -0.4 0" rotation="-16 0 0">
-<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#e8b98d">
+<a-entity class="limb" position="-0.32 1.46 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.13" height="0.72" depth="0.15" position="0 -0.36 0" color="#e0a83c">
 </a-box>
 </a-entity>
-</a-entity>
-<a-entity class="limb" position="0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#e0a83c">
-</a-box>
-<a-entity position="0 -0.4 0" rotation="-16 0 0">
-<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#e8b98d">
+<a-entity class="limb" position="0.32 1.46 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.13" height="0.72" depth="0.15" position="0 -0.36 0" color="#e0a83c">
 </a-box>
 </a-entity>
-</a-entity>
-<a-box width="0.11" height="0.1" depth="0.11" position="0 1.58 0" color="#e8b98d" >
+<a-box width="0.32" height="0.34" depth="0.32" position="0 1.72 0" color="#e8b98d" >
 </a-box>
-<a-box width="0.31" height="0.33" depth="0.31" position="0 1.74 0" color="#e8b98d" >
+<a-box width="0.34" height="0.12" depth="0.34" position="0 1.93 0" color="#4a3423" >
 </a-box>
-<a-box width="0.33" height="0.11" depth="0.33" position="0 1.93 0" color="#4a3423" >
-</a-box>
-<a-box width="0.33" height="0.2" depth="0.05" position="0 1.8 -0.15" color="#4a3423" >
-</a-box>
-<a-box width="0.05" height="0.06" depth="0.01" position="-0.07 1.76 0.16" color="#26221f" >
-</a-box>
-<a-box width="0.05" height="0.06" depth="0.01" position="0.07 1.76 0.16" color="#26221f" >
-</a-box>
-<a-box width="0.36" height="0.46" depth="0.17" position="0 1.32 -0.21" color="#31517d">
+<a-box width="0.36" height="0.46" depth="0.17" position="0 1.2 -0.22" color="#31517d">
 </a-box>
 </a-entity>
 </a-entity>
@@ -2181,57 +1976,27 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 <a-entity class="mover" data-kind="walk" data-lane="wEp" data-gap="1.7" data-dir="1" data-span="80" position="8.88 0.12 -40" rotation="0 0 0" animation="property: position; from: 8.88 0.12 -40; to: 8.88 0.12 40; dur: 56000; delay: 5200; loop: true; easing: linear">
 <a-entity scale="1.01 1.01 1.01">
 <a-entity class="bob" animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
-<a-entity class="limb" position="-0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
-</a-box>
-<a-entity class="limb" position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 140; dir: alternate; loop: true">
-<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
-</a-box>
-<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+<a-entity class="limb" position="-0.12 0.86 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.16" height="0.86" depth="0.18" position="0 -0.43 0" color="#3a3f4a">
 </a-box>
 </a-entity>
-</a-entity>
-<a-entity class="limb" position="0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
-<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
-</a-box>
-<a-entity class="limb" position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 390; dir: alternate; loop: true">
-<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
-</a-box>
-<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+<a-entity class="limb" position="0.12 0.86 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.16" height="0.86" depth="0.18" position="0 -0.43 0" color="#3a3f4a">
 </a-box>
 </a-entity>
-</a-entity>
-<a-box width="0.4" height="0.2" depth="0.23" position="0 0.99 0" color="#3a3f4a">
+<a-box width="0.48" height="0.66" depth="0.27" position="0 1.17 0" color="#4d9e57">
 </a-box>
-<a-box width="0.44" height="0.52" depth="0.25" position="0 1.3 0" color="#4d9e57">
-</a-box>
-<a-entity class="limb" position="-0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
-<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#4d9e57">
-</a-box>
-<a-entity position="0 -0.4 0" rotation="-16 0 0">
-<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#a06844">
+<a-entity class="limb" position="-0.32 1.46 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.13" height="0.72" depth="0.15" position="0 -0.36 0" color="#4d9e57">
 </a-box>
 </a-entity>
-</a-entity>
-<a-entity class="limb" position="0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#4d9e57">
-</a-box>
-<a-entity position="0 -0.4 0" rotation="-16 0 0">
-<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#a06844">
+<a-entity class="limb" position="0.32 1.46 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.13" height="0.72" depth="0.15" position="0 -0.36 0" color="#4d9e57">
 </a-box>
 </a-entity>
-</a-entity>
-<a-box width="0.11" height="0.1" depth="0.11" position="0 1.58 0" color="#a06844" >
+<a-box width="0.32" height="0.34" depth="0.32" position="0 1.72 0" color="#a06844" >
 </a-box>
-<a-box width="0.31" height="0.33" depth="0.31" position="0 1.74 0" color="#a06844" >
-</a-box>
-<a-box width="0.33" height="0.11" depth="0.33" position="0 1.93 0" color="#6e6e6e" >
-</a-box>
-<a-box width="0.33" height="0.2" depth="0.05" position="0 1.8 -0.15" color="#6e6e6e" >
-</a-box>
-<a-box width="0.05" height="0.06" depth="0.01" position="-0.07 1.76 0.16" color="#26221f" >
-</a-box>
-<a-box width="0.05" height="0.06" depth="0.01" position="0.07 1.76 0.16" color="#26221f" >
+<a-box width="0.34" height="0.12" depth="0.34" position="0 1.93 0" color="#6e6e6e" >
 </a-box>
 </a-entity>
 </a-entity>
@@ -2239,57 +2004,27 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 <a-entity class="mover" data-kind="walk" data-lane="wEm" data-gap="1.7" data-dir="-1" data-span="80" position="9.2 0.12 40" rotation="0 180 0" animation="property: position; from: 9.2 0.12 40; to: 9.2 0.12 -40; dur: 56000; delay: 9100; loop: true; easing: linear">
 <a-entity scale="0.95 0.95 0.95">
 <a-entity class="bob" animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
-<a-entity class="limb" position="-0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
-</a-box>
-<a-entity class="limb" position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 140; dir: alternate; loop: true">
-<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
-</a-box>
-<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+<a-entity class="limb" position="-0.12 0.86 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.16" height="0.86" depth="0.18" position="0 -0.43 0" color="#3a3f4a">
 </a-box>
 </a-entity>
-</a-entity>
-<a-entity class="limb" position="0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
-<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
-</a-box>
-<a-entity class="limb" position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 390; dir: alternate; loop: true">
-<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
-</a-box>
-<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+<a-entity class="limb" position="0.12 0.86 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.16" height="0.86" depth="0.18" position="0 -0.43 0" color="#3a3f4a">
 </a-box>
 </a-entity>
-</a-entity>
-<a-box width="0.4" height="0.2" depth="0.23" position="0 0.99 0" color="#3a3f4a">
+<a-box width="0.48" height="0.66" depth="0.27" position="0 1.17 0" color="#d4698b">
 </a-box>
-<a-box width="0.44" height="0.52" depth="0.25" position="0 1.3 0" color="#d4698b">
-</a-box>
-<a-entity class="limb" position="-0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
-<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#d4698b">
-</a-box>
-<a-entity position="0 -0.4 0" rotation="-16 0 0">
-<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#c68850">
+<a-entity class="limb" position="-0.32 1.46 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.13" height="0.72" depth="0.15" position="0 -0.36 0" color="#d4698b">
 </a-box>
 </a-entity>
-</a-entity>
-<a-entity class="limb" position="0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#d4698b">
-</a-box>
-<a-entity position="0 -0.4 0" rotation="-16 0 0">
-<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#c68850">
+<a-entity class="limb" position="0.32 1.46 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.13" height="0.72" depth="0.15" position="0 -0.36 0" color="#d4698b">
 </a-box>
 </a-entity>
-</a-entity>
-<a-box width="0.11" height="0.1" depth="0.11" position="0 1.58 0" color="#c68850" >
+<a-box width="0.32" height="0.34" depth="0.32" position="0 1.72 0" color="#c68850" >
 </a-box>
-<a-box width="0.31" height="0.33" depth="0.31" position="0 1.74 0" color="#c68850" >
-</a-box>
-<a-box width="0.33" height="0.11" depth="0.33" position="0 1.93 0" color="#26221f" >
-</a-box>
-<a-box width="0.33" height="0.2" depth="0.05" position="0 1.8 -0.15" color="#26221f" >
-</a-box>
-<a-box width="0.05" height="0.06" depth="0.01" position="-0.07 1.76 0.16" color="#26221f" >
-</a-box>
-<a-box width="0.05" height="0.06" depth="0.01" position="0.07 1.76 0.16" color="#26221f" >
+<a-box width="0.34" height="0.12" depth="0.34" position="0 1.93 0" color="#26221f" >
 </a-box>
 </a-entity>
 </a-entity>
@@ -2297,59 +2032,29 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 <a-entity class="mover" data-kind="walk" data-lane="wWm" data-gap="1.7" data-dir="-1" data-span="80" position="-9.52 0.12 40" rotation="0 180 0" animation="property: position; from: -9.52 0.12 40; to: -9.52 0.12 -40; dur: 56000; delay: 6500; loop: true; easing: linear">
 <a-entity scale="0.95 0.95 0.95">
 <a-entity class="bob" animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
-<a-entity class="limb" position="-0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
-</a-box>
-<a-entity class="limb" position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 140; dir: alternate; loop: true">
-<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
-</a-box>
-<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+<a-entity class="limb" position="-0.12 0.86 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.16" height="0.86" depth="0.18" position="0 -0.43 0" color="#3a3f4a">
 </a-box>
 </a-entity>
-</a-entity>
-<a-entity class="limb" position="0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
-<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
-</a-box>
-<a-entity class="limb" position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 390; dir: alternate; loop: true">
-<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
-</a-box>
-<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+<a-entity class="limb" position="0.12 0.86 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.16" height="0.86" depth="0.18" position="0 -0.43 0" color="#3a3f4a">
 </a-box>
 </a-entity>
-</a-entity>
-<a-box width="0.4" height="0.2" depth="0.23" position="0 0.99 0" color="#3a3f4a">
+<a-box width="0.48" height="0.66" depth="0.27" position="0 1.17 0" color="#d4698b">
 </a-box>
-<a-box width="0.44" height="0.52" depth="0.25" position="0 1.3 0" color="#d4698b">
-</a-box>
-<a-entity class="limb" position="-0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
-<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#d4698b">
-</a-box>
-<a-entity position="0 -0.4 0" rotation="-16 0 0">
-<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#a06844">
+<a-entity class="limb" position="-0.32 1.46 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.13" height="0.72" depth="0.15" position="0 -0.36 0" color="#d4698b">
 </a-box>
 </a-entity>
-</a-entity>
-<a-entity class="limb" position="0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#d4698b">
-</a-box>
-<a-entity position="0 -0.4 0" rotation="-16 0 0">
-<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#a06844">
+<a-entity class="limb" position="0.32 1.46 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.13" height="0.72" depth="0.15" position="0 -0.36 0" color="#d4698b">
 </a-box>
 </a-entity>
-</a-entity>
-<a-box width="0.11" height="0.1" depth="0.11" position="0 1.58 0" color="#a06844" >
+<a-box width="0.32" height="0.34" depth="0.32" position="0 1.72 0" color="#a06844" >
 </a-box>
-<a-box width="0.31" height="0.33" depth="0.31" position="0 1.74 0" color="#a06844" >
+<a-box width="0.34" height="0.12" depth="0.34" position="0 1.93 0" color="#6e6e6e" >
 </a-box>
-<a-box width="0.33" height="0.11" depth="0.33" position="0 1.93 0" color="#6e6e6e" >
-</a-box>
-<a-box width="0.33" height="0.2" depth="0.05" position="0 1.8 -0.15" color="#6e6e6e" >
-</a-box>
-<a-box width="0.05" height="0.06" depth="0.01" position="-0.07 1.76 0.16" color="#26221f" >
-</a-box>
-<a-box width="0.05" height="0.06" depth="0.01" position="0.07 1.76 0.16" color="#26221f" >
-</a-box>
-<a-box width="0.36" height="0.46" depth="0.17" position="0 1.32 -0.21" color="#31517d">
+<a-box width="0.36" height="0.46" depth="0.17" position="0 1.2 -0.22" color="#31517d">
 </a-box>
 </a-entity>
 </a-entity>
@@ -2357,59 +2062,29 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 <a-entity class="mover" data-kind="walk" data-lane="wWp" data-gap="1.7" data-dir="1" data-span="80" position="-8.85 0.12 -40" rotation="0 0 0" animation="property: position; from: -8.85 0.12 -40; to: -8.85 0.12 40; dur: 56000; delay: 10400; loop: true; easing: linear">
 <a-entity scale="0.97 0.97 0.97">
 <a-entity class="bob" animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
-<a-entity class="limb" position="-0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
-</a-box>
-<a-entity class="limb" position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 140; dir: alternate; loop: true">
-<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
-</a-box>
-<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+<a-entity class="limb" position="-0.12 0.86 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.16" height="0.86" depth="0.18" position="0 -0.43 0" color="#3a3f4a">
 </a-box>
 </a-entity>
-</a-entity>
-<a-entity class="limb" position="0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
-<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
-</a-box>
-<a-entity class="limb" position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 390; dir: alternate; loop: true">
-<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
-</a-box>
-<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+<a-entity class="limb" position="0.12 0.86 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.16" height="0.86" depth="0.18" position="0 -0.43 0" color="#3a3f4a">
 </a-box>
 </a-entity>
-</a-entity>
-<a-box width="0.4" height="0.2" depth="0.23" position="0 0.99 0" color="#3a3f4a">
+<a-box width="0.48" height="0.66" depth="0.27" position="0 1.17 0" color="#4d9e57">
 </a-box>
-<a-box width="0.44" height="0.52" depth="0.25" position="0 1.3 0" color="#4d9e57">
-</a-box>
-<a-entity class="limb" position="-0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
-<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#4d9e57">
-</a-box>
-<a-entity position="0 -0.4 0" rotation="-16 0 0">
-<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#d9a066">
+<a-entity class="limb" position="-0.32 1.46 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.13" height="0.72" depth="0.15" position="0 -0.36 0" color="#4d9e57">
 </a-box>
 </a-entity>
-</a-entity>
-<a-entity class="limb" position="0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#4d9e57">
-</a-box>
-<a-entity position="0 -0.4 0" rotation="-16 0 0">
-<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#d9a066">
+<a-entity class="limb" position="0.32 1.46 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.13" height="0.72" depth="0.15" position="0 -0.36 0" color="#4d9e57">
 </a-box>
 </a-entity>
-</a-entity>
-<a-box width="0.11" height="0.1" depth="0.11" position="0 1.58 0" color="#d9a066" >
+<a-box width="0.32" height="0.34" depth="0.32" position="0 1.72 0" color="#d9a066" >
 </a-box>
-<a-box width="0.31" height="0.33" depth="0.31" position="0 1.74 0" color="#d9a066" >
+<a-box width="0.34" height="0.12" depth="0.34" position="0 1.93 0" color="#4a3423" >
 </a-box>
-<a-box width="0.33" height="0.11" depth="0.33" position="0 1.93 0" color="#4a3423" >
-</a-box>
-<a-box width="0.33" height="0.2" depth="0.05" position="0 1.8 -0.15" color="#4a3423" >
-</a-box>
-<a-box width="0.05" height="0.06" depth="0.01" position="-0.07 1.76 0.16" color="#26221f" >
-</a-box>
-<a-box width="0.05" height="0.06" depth="0.01" position="0.07 1.76 0.16" color="#26221f" >
-</a-box>
-<a-box width="0.36" height="0.46" depth="0.17" position="0 1.32 -0.21" color="#31517d">
+<a-box width="0.36" height="0.46" depth="0.17" position="0 1.2 -0.22" color="#31517d">
 </a-box>
 </a-entity>
 </a-entity>
@@ -2449,71 +2124,37 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-box>
 <a-box width="0.1" height="0.55" depth="0.12" position="0.27 1.35 0.22" color="#4d9e57" rotation="55 0 0">
 </a-box>
-<a-box width="0.31" height="0.33" depth="0.31" position="0 1.83 0.05" color="#d9a066" >
+<a-box width="0.32" height="0.34" depth="0.32" position="0 1.84 0.05" color="#d9a066" >
 </a-box>
-<a-box width="0.33" height="0.11" depth="0.33" position="0 1.98 0.05" color="#26221f" >
-</a-box>
-<a-box width="0.05" height="0.06" depth="0.01" position="-0.07 1.85 0.21" color="#26221f" >
-</a-box>
-<a-box width="0.05" height="0.06" depth="0.01" position="0.07 1.85 0.21" color="#26221f" >
+<a-box width="0.34" height="0.12" depth="0.34" position="0 2.04 0.05" color="#26221f" >
 </a-box>
 </a-entity>
 <a-entity class="mover crosser" data-kind="walk" data-rot="90" position="-8.5 0 7" animation="property: position; from: -8.5 0 7; to: 8.5 0 7; dur: 19000; delay: 0; dir: alternate; loop: true; easing: linear">
 <a-entity class="cinner" rotation="0 90 0">
 <a-entity class="bob" animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
-<a-entity class="limb" position="-0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
-</a-box>
-<a-entity class="limb" position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 140; dir: alternate; loop: true">
-<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
-</a-box>
-<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+<a-entity class="limb" position="-0.12 0.86 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.16" height="0.86" depth="0.18" position="0 -0.43 0" color="#3a3f4a">
 </a-box>
 </a-entity>
-</a-entity>
-<a-entity class="limb" position="0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
-<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
-</a-box>
-<a-entity class="limb" position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 390; dir: alternate; loop: true">
-<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
-</a-box>
-<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+<a-entity class="limb" position="0.12 0.86 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.16" height="0.86" depth="0.18" position="0 -0.43 0" color="#3a3f4a">
 </a-box>
 </a-entity>
-</a-entity>
-<a-box width="0.4" height="0.2" depth="0.23" position="0 0.99 0" color="#3a3f4a">
+<a-box width="0.48" height="0.66" depth="0.27" position="0 1.17 0" color="#4d9e57">
 </a-box>
-<a-box width="0.44" height="0.52" depth="0.25" position="0 1.3 0" color="#4d9e57">
-</a-box>
-<a-entity class="limb" position="-0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
-<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#4d9e57">
-</a-box>
-<a-entity position="0 -0.4 0" rotation="-16 0 0">
-<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#c68850">
+<a-entity class="limb" position="-0.32 1.46 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.13" height="0.72" depth="0.15" position="0 -0.36 0" color="#4d9e57">
 </a-box>
 </a-entity>
-</a-entity>
-<a-entity class="limb" position="0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#4d9e57">
-</a-box>
-<a-entity position="0 -0.4 0" rotation="-16 0 0">
-<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#c68850">
+<a-entity class="limb" position="0.32 1.46 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.13" height="0.72" depth="0.15" position="0 -0.36 0" color="#4d9e57">
 </a-box>
 </a-entity>
-</a-entity>
-<a-box width="0.11" height="0.1" depth="0.11" position="0 1.58 0" color="#c68850" >
+<a-box width="0.32" height="0.34" depth="0.32" position="0 1.72 0" color="#c68850" >
 </a-box>
-<a-box width="0.31" height="0.33" depth="0.31" position="0 1.74 0" color="#c68850" >
+<a-box width="0.34" height="0.12" depth="0.34" position="0 1.93 0" color="#4a3423" >
 </a-box>
-<a-box width="0.33" height="0.11" depth="0.33" position="0 1.93 0" color="#4a3423" >
-</a-box>
-<a-box width="0.33" height="0.2" depth="0.05" position="0 1.8 -0.15" color="#4a3423" >
-</a-box>
-<a-box width="0.05" height="0.06" depth="0.01" position="-0.07 1.76 0.16" color="#26221f" >
-</a-box>
-<a-box width="0.05" height="0.06" depth="0.01" position="0.07 1.76 0.16" color="#26221f" >
-</a-box>
-<a-box width="0.36" height="0.46" depth="0.17" position="0 1.32 -0.21" color="#5d5648">
+<a-box width="0.36" height="0.46" depth="0.17" position="0 1.2 -0.22" color="#5d5648">
 </a-box>
 </a-entity>
 </a-entity>
@@ -2521,57 +2162,27 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 <a-entity class="mover crosser" data-kind="walk" data-rot="-90" position="8.5 0 7" animation="property: position; from: 8.5 0 7; to: -8.5 0 7; dur: 21000; delay: 4000; dir: alternate; loop: true; easing: linear">
 <a-entity class="cinner" rotation="0 -90 0">
 <a-entity class="bob" animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
-<a-entity class="limb" position="-0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
-</a-box>
-<a-entity class="limb" position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 140; dir: alternate; loop: true">
-<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
-</a-box>
-<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+<a-entity class="limb" position="-0.12 0.86 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.16" height="0.86" depth="0.18" position="0 -0.43 0" color="#3a3f4a">
 </a-box>
 </a-entity>
-</a-entity>
-<a-entity class="limb" position="0.11 0.9 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
-<a-box width="0.15" height="0.46" depth="0.17" position="0 -0.23 0" color="#3a3f4a">
-</a-box>
-<a-entity class="limb" position="0 -0.44 0" animation="property: rotation; from: 2 0 0; to: 32 0 0; dur: 500; delay: 390; dir: alternate; loop: true">
-<a-box width="0.13" height="0.42" depth="0.15" position="0 -0.21 0" color="#3a3f4a">
-</a-box>
-<a-box width="0.14" height="0.09" depth="0.27" position="0 -0.44 0.05" color="#2b2b30">
+<a-entity class="limb" position="0.12 0.86 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.16" height="0.86" depth="0.18" position="0 -0.43 0" color="#3a3f4a">
 </a-box>
 </a-entity>
-</a-entity>
-<a-box width="0.4" height="0.2" depth="0.23" position="0 0.99 0" color="#3a3f4a">
+<a-box width="0.48" height="0.66" depth="0.27" position="0 1.17 0" color="#4fb3bf">
 </a-box>
-<a-box width="0.44" height="0.52" depth="0.25" position="0 1.3 0" color="#4fb3bf">
-</a-box>
-<a-entity class="limb" position="-0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
-<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#4fb3bf">
-</a-box>
-<a-entity position="0 -0.4 0" rotation="-16 0 0">
-<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#e8b98d">
+<a-entity class="limb" position="-0.32 1.46 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; delay: 250; dir: alternate; loop: true">
+<a-box width="0.13" height="0.72" depth="0.15" position="0 -0.36 0" color="#4fb3bf">
 </a-box>
 </a-entity>
-</a-entity>
-<a-entity class="limb" position="0.3 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.11" height="0.42" depth="0.13" position="0 -0.21 0" color="#4fb3bf">
-</a-box>
-<a-entity position="0 -0.4 0" rotation="-16 0 0">
-<a-box width="0.1" height="0.38" depth="0.11" position="0 -0.19 0" color="#e8b98d">
+<a-entity class="limb" position="0.32 1.46 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
+<a-box width="0.13" height="0.72" depth="0.15" position="0 -0.36 0" color="#4fb3bf">
 </a-box>
 </a-entity>
-</a-entity>
-<a-box width="0.11" height="0.1" depth="0.11" position="0 1.58 0" color="#e8b98d" >
+<a-box width="0.32" height="0.34" depth="0.32" position="0 1.72 0" color="#e8b98d" >
 </a-box>
-<a-box width="0.31" height="0.33" depth="0.31" position="0 1.74 0" color="#e8b98d" >
-</a-box>
-<a-box width="0.33" height="0.11" depth="0.33" position="0 1.93 0" color="#4a3423" >
-</a-box>
-<a-box width="0.33" height="0.2" depth="0.05" position="0 1.8 -0.15" color="#4a3423" >
-</a-box>
-<a-box width="0.05" height="0.06" depth="0.01" position="-0.07 1.76 0.16" color="#26221f" >
-</a-box>
-<a-box width="0.05" height="0.06" depth="0.01" position="0.07 1.76 0.16" color="#26221f" >
+<a-box width="0.34" height="0.12" depth="0.34" position="0 1.93 0" color="#4a3423" >
 </a-box>
 </a-entity>
 </a-entity>
@@ -2632,6 +2243,7 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-box>
 <a-box width="2" height="0.36" depth="16" position="0 0.18 40" color="#9aa0a4" >
 </a-box>
+<a-entity class="opt-tree">
 <a-box width="0.34" height="1.6" depth="0" position="1.1 -20 #6b4a2f" color="undefined" >
 </a-box>
 <a-box width="2" height="1.6" depth="2" position="0 2.6 -20" color="#3e7d3a" >
@@ -2642,6 +2254,8 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-box>
 <a-box width="1.2" height="1.1" depth="1.2" position="-0.9 2.4 -20.4" color="#4c8a44" >
 </a-box>
+</a-entity>
+<a-entity class="opt-tree">
 <a-box width="0.34" height="1.6" depth="0" position="1.1 20 #6b4a2f" color="undefined" >
 </a-box>
 <a-box width="2" height="1.6" depth="2" position="0 2.6 20" color="#3e7d3a" >
@@ -2652,6 +2266,8 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-box>
 <a-box width="1.2" height="1.1" depth="1.2" position="-0.9 2.4 19.6" color="#4c8a44" >
 </a-box>
+</a-entity>
+<a-entity class="opt-tree">
 <a-box width="0.34" height="1.6" depth="0" position="1.1 58 #6b4a2f" color="undefined" >
 </a-box>
 <a-box width="2" height="1.6" depth="2" position="0 2.6 58" color="#3e7d3a" >
@@ -2662,6 +2278,7 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 </a-box>
 <a-box width="1.2" height="1.1" depth="1.2" position="-0.9 2.4 57.6" color="#4c8a44" >
 </a-box>
+</a-entity>
 <a-box width="0.15" height="0.02" depth="2.2" position="13.6 0.01 -72" color="#f5f5f0" >
 </a-box>
 <a-box width="0.15" height="0.02" depth="2.2" position="13.6 0.01 -66" color="#f5f5f0" >
@@ -3096,7 +2713,7 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 <a-box width="1.15" height="1.35" depth="0.07" position="2.85 9.7 -3.98" color="#7fa8c9" >
 </a-box>
 </a-entity>
-<a-plane class="jsign" data-t="カフェ" data-bg="#7a4a2f" data-fg="#fff" width="5.5" height="0.95" position="15.33 3.05 -24.17" rotation="0 -90 0" color="#7a4a2f">
+<a-plane class="jsign opt-shop" data-t="カフェ" data-bg="#7a4a2f" data-fg="#fff" width="5.5" height="0.95" position="15.33 3.05 -24.17" rotation="0 -90 0" color="#7a4a2f">
 </a-plane>
 <a-entity data-bldg="1" data-tex="planks" position="20.3 0 -12.11">
 <a-box width="10.91" height="7.17" depth="9.41" position="0 3.59 0" color="#ffffff">
@@ -3537,6 +3154,34 @@ drawSky(TOD[0].top,TOD[0].hor);
 $('todSel').addEventListener('change',function(){ setTOD(+this.value); });
 $('fogChk').addEventListener('change',function(){ sceneEl.setAttribute('fog','far',this.checked?170:3000); });
 
+/* ===== 表示の切り替え（設定パネル「表示」グループ） ===== */
+var visHidden = new Set();
+function setVis(sel, on){
+document.querySelectorAll(sel).forEach(function(el){
+if(!el.object3D) return;
+if(on){ if(visHidden.has(el)){ visHidden.delete(el); el.object3D.visible = true; } }
+else { visHidden.add(el); el.object3D.visible = false; }
+});
+}
+function applyVis(){
+try{
+setVis('.cloud', $('vCloud').checked);
+setVis('.opt-tree', $('vTree').checked);
+setVis('.opt-pole', $('vPole').checked);
+setVis('.opt-rail', $('vRail').checked);
+setVis('.opt-tact', $('vTact').checked);
+setVis('.opt-vend', $('vVend').checked);
+setVis('.opt-shop', $('vShop').checked);
+setVis('[data-bldg] a-box[color="#7fa8c9"]', $('vWin').checked);
+setVis('.mover[data-kind="walk"], .mover[data-kind="bike"]', $('vPeople').checked);
+setVis('.mover[data-kind="car"]', $('vCars').checked);
+}catch(e){}
+}
+['vCloud','vTree','vPole','vRail','vTact','vVend','vShop','vWin','vPeople','vCars'].forEach(function(id){
+var c=$(id); if(c) c.addEventListener('change', applyVis);
+});
+setInterval(function(){ visHidden.forEach(function(el){ if(!el.isConnected){ visHidden.delete(el); } else if(el.object3D && el.object3D.visible) el.object3D.visible = false; }); }, 2000);
+
 /* ===== 日本語看板をCanvasで描画（a-textの標準フォントは日本語非対応） ===== */
 try{
 var signs=document.querySelectorAll('.jsign');
@@ -3974,7 +3619,7 @@ e.addEventListener('change',apply);
 [['nCar','vnCar','car'],['nWalk','vnWalk','walk']].forEach(function(x){
 var e=$(x[0]);
 e.addEventListener('input',function(){ $(x[1]).textContent='×'+e.value; });
-e.addEventListener('change',function(){ CNT[x[2]]=+e.value; rebuildClones(); refresh(); });
+e.addEventListener('change',function(){ CNT[x[2]]=+e.value; rebuildClones(); refresh(); applyVis(); });
 });
 [['sG','vG','SIG_G'],['sR','vR','SIG_R']].forEach(function(x){
 var e=$(x[0]);
