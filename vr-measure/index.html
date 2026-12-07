@@ -8033,5 +8033,60 @@ document.addEventListener('DOMContentLoaded', function(){ try{ applyVoxel(); }ca
   };
 })();
 </script>
+<script>
+// 計測版スタート画面（2026-12-07 清水の指示）
+// ページを開いたら最初に「参加者コード」の入力画面を出し、
+// 入力を完了してボタンを押したら、そのままVRに入って計測を開始する。
+// 計測そのものは measurement-logger-v2.js（VR入室で自動開始）が担当する。
+(function () {
+  function build() {
+    if (document.getElementById('measure-start')) return;
+    var ov = document.createElement('div');
+    ov.id = 'measure-start';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#10203a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font-family:sans-serif;padding:24px;box-sizing:border-box;';
+    ov.innerHTML =
+      '<div style="font-size:26px;font-weight:700">VR計測</div>' +
+      '<div style="font-size:15px;opacity:.85">参加者コードを入力してください</div>' +
+      '<input id="ms-code" type="text" value="" placeholder="例：001" autocomplete="off" ' +
+      'style="font-size:28px;text-align:center;width:min(320px,80vw);padding:14px;border-radius:10px;border:2px solid #4a7dbb;background:#fff;color:#111">' +
+      '<button id="ms-go" type="button" style="font-size:20px;font-weight:700;padding:16px 34px;border:0;border-radius:10px;background:#2e9e5b;color:#fff;cursor:pointer">入力完了 → VRに入って計測開始</button>' +
+      '<button id="ms-skip" type="button" style="font-size:13px;padding:8px 14px;border:1px solid #6b7f9e;border-radius:8px;background:transparent;color:#cfe0f2;cursor:pointer">VRなしで開く（PC確認用）</button>' +
+      '<div id="ms-msg" style="font-size:13px;color:#ffd27d;min-height:18px"></div>';
+    document.body.appendChild(ov);
+    var input = document.getElementById('ms-code');
+    var msg = document.getElementById('ms-msg');
+    input.focus();
+
+    function applyCode() {
+      var code = input.value.trim().replace(/[^a-zA-Z0-9_-]/g, '_');
+      if (!code) { msg.textContent = 'コードを入力してください'; return null; }
+      var lp = document.querySelector('#quest-vr-logger-panel input');
+      if (lp) { lp.value = code; lp.dispatchEvent(new Event('input', {bubbles: true})); lp.dispatchEvent(new Event('change', {bubbles: true})); }
+      return code;
+    }
+    document.getElementById('ms-go').addEventListener('click', function () {
+      if (!applyCode()) return;
+      ov.style.display = 'none';
+      var scene = document.querySelector('a-scene');
+      try {
+        var p = scene && scene.enterVR && scene.enterVR();
+        if (p && p.catch) p.catch(function () { msg.textContent = ''; ov.style.display = 'flex'; msg.textContent = 'VRに入れませんでした。ブラウザのVRボタンから入ってください（計測は自動で始まります）'; });
+      } catch (e) {
+        ov.style.display = 'flex';
+        msg.textContent = 'VRに入れませんでした。ブラウザのVRボタンから入ってください（計測は自動で始まります）';
+      }
+    });
+    document.getElementById('ms-skip').addEventListener('click', function () {
+      if (!applyCode()) return;
+      ov.style.display = 'none';
+    });
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') document.getElementById('ms-go').click();
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build, {once: true});
+  else build();
+})();
+</script>
 </body>
 </html>
