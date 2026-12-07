@@ -7801,20 +7801,25 @@ document.addEventListener('DOMContentLoaded', function(){ try{ applyVoxel(); }ca
   const COMPONENT = 'quest-vr-csv-logger';
   const HEADER = [
     'participant_id','session_id','session_start_utc','elapsed_ms',
-    'entity_type','tracking_valid','reference_epoch','estimated_position',
+    'entity_type','sig_state','tracking_valid','reference_epoch','estimated_position',
     'tracking_x_m','tracking_y_m','tracking_z_m',
     'world_x_m','world_y_m','world_z_m',
     'pitch_deg','yaw_deg','roll_deg','world_qx','world_qy','world_qz','world_qw',
     'forward_x','forward_y','forward_z',
     'left_x_m','left_y_m','left_z_m','right_x_m','right_y_m','right_z_m',
-    'mob_id','mob_kind','mob_x_m','mob_y_m','mob_z_m',
+    'mob_id','mob_kind','mob_x_m','mob_y_m','mob_z_m','mob_scale',
     'mob_speed_set_mps','mob_speed_now_mps','mob_dist_head_m','mob_stopped','mob_stop_reason'
   ];
   const rows = [HEADER.slice()];
   const csvCell = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
   const num = v => Number.isFinite(v) ? Number(v.toFixed(5)) : '';
   const EMPTY25 = Array(25).fill('');
-  const EMPTY10 = Array(10).fill('');
+  const EMPTY11 = Array(11).fill('');
+  // 信号の状態（locations.js のグローバル phase: 0=青, 1=黄, 2=赤）
+  function sigState() {
+    const p = window.phase;
+    return p === 0 ? 'green' : p === 1 ? 'yellow' : p === 2 ? 'red' : '';
+  }
 
   /* ===== モビリティ記録 ===== */
   const mobInfo = new Map();
@@ -7859,8 +7864,8 @@ document.addEventListener('DOMContentLoaded', function(){ try{ applyVoxel(); }ca
       if (el.getAttribute('data-busstop') === '1') reasons.push('busstop');
       if (el.getAttribute('data-stop') === '1') reasons.push('follow');
       if (el.getAttribute('data-wait') === '1') reasons.push('wait');
-      out.push([...base, 'mobility', ...EMPTY25,
-        info.id, info.kind, num(p.x), num(p.y), num(p.z),
+      out.push([...base, 'mobility', sigState(), ...EMPTY25,
+        info.id, info.kind, num(p.x), num(p.y), num(p.z), num(el.object3D.scale ? el.object3D.scale.x : 1),
         num(setV), num(nowV), num(dist), reasons.length ? 1 : 0, reasons.join('+')]);
     });
     return out;
@@ -7950,7 +7955,7 @@ document.addEventListener('DOMContentLoaded', function(){ try{ applyVoxel(); }ca
         const pose = frame && ref ? frame.getViewerPose(ref) : null;
         const base = [this.pid, this.sid, this.utc, num(now-this.start)];
         if (!pose) {
-          rows.push([...base, 'head', 0, this.epoch, ...Array(23).fill(''), ...EMPTY10]);
+          rows.push([...base, 'head', sigState(), 0, this.epoch, ...Array(23).fill(''), ...EMPTY11]);
           rows.push(...mobRows(base, null, now));
           return;
         }
@@ -7979,12 +7984,12 @@ document.addEventListener('DOMContentLoaded', function(){ try{ applyVoxel(); }ca
           }
         }
         const d = 180/Math.PI;
-        rows.push([...base, 'head', 1, this.epoch, pose.emulatedPosition?1:0, ...[
+        rows.push([...base, 'head', sigState(), 1, this.epoch, pose.emulatedPosition?1:0, ...[
           p.x,p.y,p.z, this.wp.x,this.wp.y,this.wp.z,
           this.euler.x*d, this.euler.y*d, this.euler.z*d,
           this.wq.x, this.wq.y, this.wq.z, this.wq.w,
           this.forward.x, this.forward.y, this.forward.z
-        ].map(num), ...left, ...right, ...EMPTY10]);
+        ].map(num), ...left, ...right, ...EMPTY11]);
         rows.push(...mobRows(base, this.wp, now));
       },
       remove() { this.finish(); this.el.removeEventListener('exit-vr',this.onEnd); }
@@ -8025,12 +8030,12 @@ document.addEventListener('DOMContentLoaded', function(){ try{ applyVoxel(); }ca
       const fw = new THREE.Vector3(0,0,-1).applyQuaternion(wq);
       const d = 180/Math.PI;
       const before = rows.length;
-      rows.push([...base, 'head', 0, 0, 0, '', '', '',
+      rows.push([...base, 'head', sigState(), 0, 0, 0, '', '', '',
         num(wp.x), num(wp.y), num(wp.z),
         num(eu.x*d), num(eu.y*d), num(eu.z*d),
         num(wq.x), num(wq.y), num(wq.z), num(wq.w),
         num(fw.x), num(fw.y), num(fw.z),
-        '', '', '', '', '', '', ...EMPTY10]);
+        '', '', '', '', '', '', ...EMPTY11]);
       rows.push(...mobRows(base, wp, now));
       return rows.length - before;
     }
