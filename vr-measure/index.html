@@ -7916,6 +7916,7 @@ document.addEventListener('DOMContentLoaded', function(){ try{ applyVoxel(); }ca
         input.disabled = false;
         button.disabled = rows.length < 2;
         status.textContent = '記録終了：累計 ' + (rows.length-1) + ' 行。CSV保存を押してください。';
+        window.dispatchEvent(new CustomEvent('vrlog:finished', {detail: {count: rows.length - 1}}));
       },
       tick() {
         const xr = this.el.renderer?.xr;
@@ -8007,6 +8008,9 @@ document.addEventListener('DOMContentLoaded', function(){ try{ applyVoxel(); }ca
   const bootAt = performance.now();
   window.__vrLogger = {
     rows,
+    toCSV() {
+      return '\uFEFF' + rows.map(r => r.map(csvCell).join(',')).join('\r\n');
+    },
     sampleNow() {
       const cam = document.getElementById('cam');
       if (!cam || !cam.object3D) return 0;
@@ -8086,6 +8090,36 @@ document.addEventListener('DOMContentLoaded', function(){ try{ applyVoxel(); }ca
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build, {once: true});
   else build();
+})();
+</script>
+<script>
+// 計測版終了画面（2026-12-07 清水の指示）
+// 計測が完了（VR退出）したら全画面の終了画面を出し、大きなボタンから
+// CSVをダウンロードできるようにする。ロガーが出す 'vrlog:finished' イベントで表示。
+// ダウンロードはプログラムからの自動クリックではなく、実在する <a download> を
+// 本人がタップする形にして、Questブラウザでも保存しやすくしている。
+(function () {
+  var blobUrl = null;
+  function show(count) {
+    var old = document.getElementById('measure-end');
+    if (old) old.remove();
+    if (blobUrl) { URL.revokeObjectURL(blobUrl); blobUrl = null; }
+    var csv = window.__vrLogger && window.__vrLogger.toCSV ? window.__vrLogger.toCSV() : '';
+    blobUrl = URL.createObjectURL(new Blob([csv], {type: 'text/csv;charset=utf-8'}));
+    var fname = 'vr_log_' + new Date().toISOString().replace(/[:.]/g, '-') + '.csv';
+    var ov = document.createElement('div');
+    ov.id = 'measure-end';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#10203a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font-family:sans-serif;padding:24px;box-sizing:border-box;';
+    ov.innerHTML =
+      '<div style="font-size:26px;font-weight:700">計測終了</div>' +
+      '<div style="font-size:16px;opacity:.9">累計 ' + count + ' 行を記録しました</div>' +
+      '<a id="me-dl" href="' + blobUrl + '" download="' + fname + '" style="font-size:20px;font-weight:700;padding:16px 34px;border-radius:10px;background:#2e9e5b;color:#fff;text-decoration:none">CSVをダウンロード</a>' +
+      '<a id="me-open" href="' + blobUrl + '" target="_blank" rel="noopener" style="font-size:14px;padding:10px 18px;border:1px solid #6b7f9e;border-radius:8px;color:#cfe0f2;text-decoration:none">ダウンロードできないとき：CSVを新しいタブで開く</a>' +
+      '<button id="me-close" type="button" style="font-size:13px;padding:8px 14px;border:1px solid #6b7f9e;border-radius:8px;background:transparent;color:#cfe0f2;cursor:pointer">閉じる（左上のパネルからも保存できます）</button>';
+    document.body.appendChild(ov);
+    document.getElementById('me-close').addEventListener('click', function () { ov.remove(); });
+  }
+  window.addEventListener('vrlog:finished', function (e) { show(e.detail ? e.detail.count : 0); });
 })();
 </script>
 </body>
