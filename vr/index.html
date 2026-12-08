@@ -167,6 +167,208 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 });
 
 </script>
+<script>
+/* ===== モビリティのモデル（人・車・バス・自転車） =====
+   箱・円柱・輪を組み合わせたブロック調のモデルを、部品ごとに1つのメッシュへまとめて描く。
+   同じ見た目の個体はジオメトリを共有し、マテリアルは全体で1つだけ使う（Quest 3で軽く保つため）。
+   使い方: <a-entity vmodel="type: car; seed: 3; c1: #1f3a6e"></a-entity>
+   type: person-body / leg / arm / car / bus / bike-frame / bike-rider / bike-wheel */
+(function(){
+var T = THREE, D = Math.PI / 180, MAT = null, CACHE = {};
+function mat(){ return MAT || (MAT = new T.MeshLambertMaterial({vertexColors: true})); }
+function pick(arr, seed, salt){ var h = Math.abs(Math.sin((seed + 1) * 12.9898 + (salt || 0) * 78.233) * 43758.5453); return arr[Math.floor((h - Math.floor(h)) * arr.length)]; }
+function shade(hex, f){ var c = new T.Color(hex); c.multiplyScalar(f); return '#' + c.getHexString(); }
+function build(parts){
+  var pos = [], nor = [], col = [], m = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), v = new T.Vector3(), one = new T.Vector3(1, 1, 1), c = new T.Color();
+  parts.forEach(function(p){
+    var g;
+    if (p.s === 'cyl') g = new T.CylinderGeometry(p.r, p.r2 == null ? p.r : p.r2, p.h, p.seg || 10);
+    else if (p.s === 'torus') g = new T.TorusGeometry(p.r, p.t, 5, p.seg || 14);
+    else g = new T.BoxGeometry(p.w, p.h, p.d);
+    if (g.index) g = g.toNonIndexed();
+    e.set((p.rx || 0) * D, (p.ry || 0) * D, (p.rz || 0) * D);
+    m.compose(v.set(p.x || 0, p.y || 0, p.z || 0), q.setFromEuler(e), one);
+    g.applyMatrix4(m);
+    c.set(p.c);
+    var P = g.attributes.position.array, N = g.attributes.normal.array;
+    for (var i = 0; i < P.length; i++) { pos.push(P[i]); nor.push(N[i]); }
+    for (var k = 0; k < P.length / 3; k++) col.push(c.r, c.g, c.b);
+    g.dispose();
+  });
+  var out = new T.BufferGeometry();
+  out.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+  out.setAttribute('normal', new T.Float32BufferAttribute(nor, 3));
+  out.setAttribute('color', new T.Float32BufferAttribute(col, 3));
+  out.computeBoundingSphere();
+  return out;
+}
+function B(w, h, d, x, y, z, c, r){ var o = {w: w, h: h, d: d, x: x, y: y, z: z, c: c}; if (r) { o.rx = r[0]; o.ry = r[1]; o.rz = r[2]; } return o; }
+function cyl(r, h, x, y, z, c, rot, seg, r2){ return {s: 'cyl', r: r, r2: r2, h: h, x: x, y: y, z: z, c: c, rx: rot[0], ry: rot[1], rz: rot[2], seg: seg}; }
+
+var SKIN = ['#f1c7a0', '#e8b88e', '#d9a066', '#c08457', '#9c6a45'];
+var HAIR = ['#2b2420', '#1c1c1c', '#4a3426', '#6b4a2f', '#8a8a8a', '#c9c2b5'];
+var SHOE = ['#2a2a2e', '#f0f0f0', '#6b4a2f', '#3f6fb5', '#2a2a2e'];
+var BAG = ['#6b4a2f', '#2a2a2e', '#b23a3a', '#3f6fb5', '#e0a83c'];
+
+/* ---- 人 ---- 正面は +z。脚・腕は付け根を原点にした部品（アニメで振る） */
+function head(p, y0){
+  var s = p.seed, skin = pick(SKIN, s, 1), hair = pick(HAIR, s, 2), style = pick([0, 1, 2, 3], s, 3), o = [];
+  o.push(B(0.12, 0.08, 0.12, 0, y0 - 0.2, 0, skin));                 // 首
+  o.push(B(0.3, 0.32, 0.29, 0, y0, 0, skin));                        // 頭
+  o.push(B(0.055, 0.05, 0.01, -0.07, y0 + 0.02, 0.15, '#26221f'));   // 目
+  o.push(B(0.055, 0.05, 0.01, 0.07, y0 + 0.02, 0.15, '#26221f'));
+  o.push(B(0.06, 0.06, 0.03, 0, y0 - 0.04, 0.155, shade(skin, 0.88))); // 鼻
+  o.push(B(0.32, 0.09, 0.31, 0, y0 + 0.19, -0.005, hair));            // 髪（上）
+  o.push(B(0.32, 0.2, 0.06, 0, y0 + 0.07, -0.135, hair));             // 髪（後ろ）
+  o.push(B(0.03, 0.14, 0.24, -0.16, y0 + 0.1, -0.02, hair));          // もみあげ
+  o.push(B(0.03, 0.14, 0.24, 0.16, y0 + 0.1, -0.02, hair));
+  if (style === 1) o.push(B(0.32, 0.26, 0.06, 0, y0 - 0.12, -0.14, hair));               // 長い髪
+  if (style === 2) { o.push(B(0.34, 0.07, 0.34, 0, y0 + 0.24, 0, p.c3)); o.push(B(0.3, 0.03, 0.16, 0, y0 + 0.215, 0.22, p.c3)); } // 帽子
+  if (style === 3) o.push(B(0.3, 0.05, 0.08, 0, y0 + 0.14, 0.13, hair));                  // 前髪
+  return o;
+}
+var MODELS = {
+  'person-body': function(p){
+    var shirt = p.c1, pants = p.c2, o = [];
+    o.push(B(0.44, 0.56, 0.24, 0, 1.18, 0, shirt));                  // 胴
+    o.push(B(0.46, 0.08, 0.26, 0, 1.43, 0, shade(shirt, 0.9)));       // 肩
+    o.push(B(0.2, 0.06, 0.01, 0, 1.4, 0.125, shade(shirt, 0.8)));     // 襟
+    o.push(B(0.45, 0.14, 0.25, 0, 0.88, 0, pants));                   // 腰
+    o.push(B(0.46, 0.04, 0.26, 0, 0.96, 0, '#2a2a2e'));               // ベルト
+    var bag = pick([0, 0, 1, 2], p.seed, 5);
+    if (p.pack) { o.push(B(0.36, 0.46, 0.17, 0, 1.2, -0.22, p.pack)); o.push(B(0.3, 0.14, 0.05, 0, 1.08, -0.32, shade(p.pack, 0.85))); }
+    else if (bag === 1) { o.push(B(0.3, 0.38, 0.14, 0, 1.2, -0.2, pick(BAG, p.seed, 6))); }
+    else if (bag === 2) { o.push(B(0.06, 0.62, 0.02, 0.1, 1.2, 0.13, '#3a2a20', [0, 0, -38])); o.push(B(0.08, 0.26, 0.22, -0.27, 0.92, 0, pick(BAG, p.seed, 6))); }
+    return o.concat(head(p, 1.67));
+  },
+  'leg': function(p){
+    return [B(0.16, 0.46, 0.18, 0, -0.23, 0, p.c2), B(0.15, 0.32, 0.16, 0, -0.62, 0, shade(p.c2, 0.92)),
+            B(0.16, 0.09, 0.27, 0, -0.815, 0.045, pick(SHOE, p.seed, 7))];
+  },
+  'arm': function(p){
+    var skin = pick(SKIN, p.seed, 1), longSleeve = pick([0, 1], p.seed, 8);
+    return [B(0.13, 0.32, 0.15, 0, -0.16, 0, p.c1), B(0.11, 0.3, 0.13, 0, -0.46, 0, longSleeve ? shade(p.c1, 0.95) : skin),
+            B(0.1, 0.1, 0.12, 0, -0.66, 0.01, skin)];
+  },
+  /* ---- 乗用車 ---- 全長4.3m・全幅1.8m（当たり判定と同じ寸法） */
+  'car': function(p){
+    var c = p.c1, dk = shade(c, 0.75), glass = '#5f7f96', trim = '#24272d', style = p.style, o = [];
+    var cabZ0 = -1.25, cabZ1 = 0.75, roofH = 1.48;
+    if (style === 'hatch') { cabZ0 = -1.95; cabZ1 = 0.7; }
+    if (style === 'van') { cabZ0 = -2.0; cabZ1 = 1.0; roofH = 1.78; }
+    o.push(B(1.8, 0.5, 4.3, 0, 0.6, 0, c));                                   // 車体下部
+    o.push(B(1.82, 0.06, 4.32, 0, 0.36, 0, trim));                             // サイドシル
+    o.push(B(1.78, 0.12, 1.2, 0, 0.88, 1.5, c, [-4, 0, 0]));                  // ボンネット
+    if (style !== 'hatch' && style !== 'van') o.push(B(1.78, 0.12, 0.9, 0, 0.88, -1.8, c)); // トランク
+    var cabL = cabZ1 - cabZ0, cabC = (cabZ0 + cabZ1) / 2, cabH = roofH - 0.86;
+    o.push(B(1.62, cabH, cabL, 0, 0.86 + cabH / 2, cabC, glass));             // 窓ガラス
+    o.push(B(1.66, 0.07, cabL - 0.25, 0, roofH, cabC - 0.08, c));             // 屋根
+    o.push(B(1.64, cabH, 0.09, 0, 0.86 + cabH / 2, cabC + 0.05, c));          // 中央の柱
+    o.push(B(1.64, cabH * 0.9, 0.08, 0, 0.86 + cabH / 2, cabZ1 - 0.05, c, [-28, 0, 0])); // 前の柱
+    o.push(B(1.64, cabH, 0.08, 0, 0.86 + cabH / 2, cabZ0 + 0.04, c));         // 後ろの柱
+    o.push(B(0.13, 0.08, 0.1, -0.95, 1.0, cabZ1 - 0.1, dk)); o.push(B(0.13, 0.08, 0.1, 0.95, 1.0, cabZ1 - 0.1, dk)); // ミラー
+    o.push(B(1.84, 0.18, 0.14, 0, 0.42, 2.15, trim)); o.push(B(1.84, 0.18, 0.14, 0, 0.42, -2.15, trim)); // バンパー
+    o.push(B(0.7, 0.13, 0.03, 0, 0.66, 2.16, '#3a3f47'));                     // グリル
+    o.push(B(0.38, 0.12, 0.04, -0.6, 0.72, 2.15, '#fff6c9')); o.push(B(0.38, 0.12, 0.04, 0.6, 0.72, 2.15, '#fff6c9')); // 前照灯
+    o.push(B(0.36, 0.12, 0.04, -0.62, 0.74, -2.15, '#d8362c')); o.push(B(0.36, 0.12, 0.04, 0.62, 0.74, -2.15, '#d8362c')); // 尾灯
+    o.push(B(0.34, 0.11, 0.02, 0, 0.42, 2.23, '#f5f5f0')); o.push(B(0.34, 0.11, 0.02, 0, 0.42, -2.23, '#f5f5f0')); // ナンバー
+    o.push(B(0.12, 0.03, 0.02, -0.5, 0.7, 0.9, trim)); o.push(B(0.12, 0.03, 0.02, 0.5, 0.7, 0.9, trim)); // ドアノブ（目安）
+    if (style === 'taxi') { o.push(B(0.42, 0.16, 0.2, 0, roofH + 0.11, cabC, '#f2c230')); o.push(B(1.82, 0.08, 4.0, 0, 0.62, 0, '#2a2a2e')); }
+    [[-0.8, 1.35], [0.8, 1.35], [-0.8, -1.35], [0.8, -1.35]].forEach(function(w){
+      o.push(cyl(0.31, 0.24, w[0], 0.31, w[1], '#1b1b1f', [0, 0, 90], 12));
+      o.push(cyl(0.17, 0.25, w[0], 0.31, w[1], '#a8adb4', [0, 0, 90], 8));
+      o.push(B(0.2, 0.06, 0.8, w[0] * 1.13, 0.63, w[1], trim));              // タイヤハウス
+    });
+    return o;
+  },
+  /* ---- コミュニティバス ---- 全長9.5m。乗降ドアは左側（+x） */
+  'bus': function(p){
+    var c = p.c1, white = '#f1f1ec', glass = '#3d5566', trim = '#2a2e35', o = [];
+    o.push(B(2.4, 1.0, 9.5, 0, 1.0, 0, white));                                // 車体下部
+    o.push(B(2.44, 0.28, 9.54, 0, 0.44, 0, trim));                             // すそ
+    o.push(B(2.43, 0.16, 9.52, 0, 1.42, 0, c));                                // 帯
+    o.push(B(2.42, 0.95, 8.3, 0, 2.0, -0.45, glass));                          // 窓（帯状）
+    for (var z = -4.3; z <= 3.6; z += 1.15) o.push(B(2.44, 0.95, 0.09, 0, 2.0, z, white)); // 窓の柱
+    o.push(B(2.4, 0.3, 9.5, 0, 2.62, 0, white));                               // 窓上
+    o.push(B(2.3, 0.12, 9.3, 0, 2.83, 0, c));                                  // 屋根
+    o.push(B(1.6, 0.26, 2.4, 0, 3.0, 0.6, '#d6d8da'));                         // エアコン
+    o.push(B(2.24, 1.4, 0.05, 0, 1.95, 4.75, glass));                          // 前面ガラス
+    o.push(B(2.3, 0.08, 0.06, 0, 1.25, 4.76, c));
+    o.push(B(1.5, 0.24, 0.04, 0, 2.62, 4.77, '#141414'));                      // 行先表示
+    o.push(B(1.1, 0.09, 0.02, 0, 2.62, 4.79, '#ff9a2e'));
+    o.push(B(0.42, 0.14, 0.04, -0.85, 0.82, 4.76, '#fff6c9')); o.push(B(0.42, 0.14, 0.04, 0.85, 0.82, 4.76, '#fff6c9'));
+    o.push(B(2.44, 0.22, 0.12, 0, 0.5, 4.77, trim)); o.push(B(2.44, 0.22, 0.12, 0, 0.5, -4.77, trim));
+    o.push(B(0.3, 0.3, 0.04, -0.95, 1.0, -4.76, '#d8362c')); o.push(B(0.3, 0.3, 0.04, 0.95, 1.0, -4.76, '#d8362c'));
+    o.push(B(2.2, 0.8, 0.05, 0, 2.05, -4.75, glass));                          // 後面ガラス
+    o.push(B(0.05, 2.0, 1.0, 1.215, 1.5, 3.55, glass)); o.push(B(0.06, 2.06, 0.06, 1.22, 1.5, 3.05, trim)); o.push(B(0.06, 2.06, 0.06, 1.22, 1.5, 4.05, trim)); // 前ドア
+    o.push(B(0.05, 2.0, 1.2, 1.215, 1.5, -0.6, glass)); o.push(B(0.06, 2.06, 0.06, 1.22, 1.5, -1.2, trim)); o.push(B(0.06, 2.06, 0.06, 1.22, 1.5, 0.0, trim)); // 中ドア
+    o.push(B(0.06, 0.06, 0.5, -1.3, 2.3, 4.6, trim)); o.push(B(0.06, 0.06, 0.5, 1.3, 2.3, 4.6, trim)); // ミラーの腕
+    o.push(B(0.06, 0.36, 0.14, -1.33, 2.05, 4.85, trim)); o.push(B(0.06, 0.36, 0.14, 1.33, 2.05, 4.85, trim));
+    [[-1.04, 3.1], [1.04, 3.1], [-1.04, -2.9], [1.04, -2.9]].forEach(function(w){
+      o.push(cyl(0.5, 0.3, w[0], 0.5, w[1], '#1b1b1f', [0, 0, 90], 14));
+      o.push(cyl(0.28, 0.31, w[0], 0.5, w[1], '#a8adb4', [0, 0, 90], 8));
+      o.push(B(0.06, 0.18, 1.3, w[0] * 1.165, 1.05, w[1], trim));
+    });
+    return o;
+  },
+  /* ---- 自転車 ---- 正面は +z。車輪は別部品（回転アニメ） */
+  'bike-frame': function(p){
+    var f = p.c1, mt = '#a8adb4', o = [];
+    o.push(B(0.05, 0.05, 0.66, 0, 0.82, 0.02, f, [6, 0, 0]));          // トップチューブ
+    o.push(B(0.05, 0.05, 0.78, 0, 0.6, 0.18, f, [-36, 0, 0]));         // ダウンチューブ
+    o.push(B(0.05, 0.62, 0.05, 0, 0.64, -0.24, f, [-16, 0, 0]));       // シートチューブ
+    o.push(B(0.04, 0.04, 0.52, 0.05, 0.38, -0.5, f)); o.push(B(0.04, 0.04, 0.52, -0.05, 0.38, -0.5, f)); // チェーンステー
+    o.push(B(0.035, 0.035, 0.62, 0.05, 0.6, -0.5, f, [38, 0, 0])); o.push(B(0.035, 0.035, 0.62, -0.05, 0.6, -0.5, f, [38, 0, 0])); // シートステー
+    o.push(B(0.06, 0.2, 0.06, 0, 0.84, 0.36, f, [-16, 0, 0]));         // ヘッドチューブ
+    o.push(B(0.035, 0.5, 0.035, 0.05, 0.6, 0.44, mt, [-16, 0, 0])); o.push(B(0.035, 0.5, 0.035, -0.05, 0.6, 0.44, mt, [-16, 0, 0])); // フォーク
+    o.push(B(0.04, 0.18, 0.04, 0, 1.0, 0.33, mt)); o.push(B(0.56, 0.04, 0.04, 0, 1.08, 0.3, mt)); // ハンドル
+    o.push(B(0.06, 0.06, 0.12, -0.28, 1.08, 0.28, '#1b1b1f')); o.push(B(0.06, 0.06, 0.12, 0.28, 1.08, 0.28, '#1b1b1f')); // グリップ
+    o.push(B(0.03, 0.22, 0.03, 0, 1.0, -0.3, mt)); o.push(B(0.14, 0.05, 0.26, 0, 1.12, -0.3, '#1b1b1f')); // サドル
+    o.push(cyl(0.09, 0.03, 0.06, 0.38, 0, '#4a4f57', [0, 0, 90], 10));  // チェーンリング
+    o.push(B(0.12, 0.06, 0.18, 0, 0.92, 0.5, '#f5f5f0'));              // ライト
+    o.push(B(0.36, 0.2, 0.26, 0, 0.98, 0.58, '#3a3f47'));              // 前かご
+    o.push(B(0.06, 0.05, 0.03, 0, 0.62, -0.84, '#d8362c'));            // 反射板
+    return o;
+  },
+  'bike-rider': function(p){
+    var shirt = p.c1, pants = p.c2, o = [];
+    o.push(B(0.42, 0.56, 0.23, 0, 1.4, -0.12, shirt, [14, 0, 0]));                                  // 胴（前傾）
+    o.push(B(0.44, 0.14, 0.26, 0, 1.12, -0.2, pants));                                                // 腰
+    o.push(B(0.11, 0.6, 0.13, -0.26, 1.38, 0.12, shirt, [-40, 0, 0])); o.push(B(0.11, 0.6, 0.13, 0.26, 1.38, 0.12, shirt, [-40, 0, 0])); // 腕（ハンドルへ）
+    var skin = pick(SKIN, p.seed, 1);
+    o.push(B(0.1, 0.1, 0.12, -0.27, 1.12, 0.28, skin)); o.push(B(0.1, 0.1, 0.12, 0.27, 1.12, 0.28, skin)); // 手
+    var h = head(p, 1.92); h.forEach(function(x){ x.z = (x.z || 0) - 0.02; });
+    o = o.concat(h);
+    if (pick([0, 1], p.seed, 9)) { o.push(B(0.36, 0.14, 0.38, 0, 2.13, -0.02, '#e8e8e8')); } // ヘルメット
+    return o;
+  },
+  'bike-leg': function(p){
+    return [B(0.15, 0.36, 0.17, 0, -0.18, 0.08, p.c2, [-30, 0, 0]), B(0.14, 0.34, 0.15, 0, -0.48, 0.12, shade(p.c2, 0.92)),
+            B(0.15, 0.08, 0.25, 0, -0.66, 0.16, pick(SHOE, p.seed, 7))];
+  },
+  'bike-wheel': function(p){
+    var o = [{s: 'torus', r: 0.31, t: 0.035, x: 0, y: 0, z: 0, c: '#1b1b1f', ry: 90, seg: 16},
+             {s: 'torus', r: 0.27, t: 0.012, x: 0, y: 0, z: 0, c: '#b8bcc2', ry: 90, seg: 16}];
+    for (var a = 0; a < 180; a += 30) o.push(B(0.012, 0.54, 0.012, 0, 0, 0, '#c8ccd2', [a, 0, 0]));
+    o.push(cyl(0.04, 0.1, 0, 0, 0, '#8a8f96', [0, 0, 90], 8));
+    return o;
+  }
+};
+AFRAME.registerComponent('vmodel', {
+  schema: {type: {default: 'car'}, seed: {default: 0}, style: {default: ''},
+           c1: {default: '#888888'}, c2: {default: '#3a3f4a'}, c3: {default: '#3f6fb5'}, pack: {default: ''}},
+  init: function(){
+    var d = this.data, key = JSON.stringify(d);
+    var p = {seed: d.seed, style: d.style, c1: d.c1, c2: d.c2, c3: d.c3, pack: d.pack};
+    var geo = CACHE[key] || (CACHE[key] = build(MODELS[d.type](p)));
+    var mesh = new T.Mesh(geo, mat());
+    mesh.castShadow = true;
+    this.el.setObject3D('mesh', mesh);
+  },
+  remove: function(){ this.el.removeObject3D('mesh'); }
+});
+})();
+</script>
 <a-scene background="color: #dcebf5" fog="type: linear; color: #d3e4f0; near: 50; far: 340" renderer="antialias: true; shadowMapEnabled: true">
 <a-sky id="sky" material="shader: flat; src: #skycv; fog: false"></a-sky>
 <a-entity id="amb" light="type: ambient; intensity: 0.55"></a-entity>
@@ -4505,1248 +4707,231 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
 <a-box width="0.08" height="2.3" depth="0.08" position="-13 1.27 17.6" color="#3a3f44" >
 </a-box>
 <a-entity class="mover" data-kind="car" data-lane="cE0" data-gap="7.5" data-dir="-1" data-span="306" position="2.75 0 153" rotation="0 180 0" data-delay="0" data-dur="29423.08" data-fx="2.75" data-fy="0" data-fz="153" data-tx="2.75" data-ty="0" data-tz="-153">
-<a-box width="1.8" height="0.6" depth="4.3" position="0 0.6 0" color="#c0c4cc" >
-</a-box>
-<a-box width="1.66" height="0.6" depth="0.92" position="0 1.18 0" color="#bfe3ec" >
-</a-box>
-<a-box width="1.66" height="0.6" depth="0.92" position="0 1.18 -1.1" color="#bfe3ec" >
-</a-box>
-<a-box width="1.74" height="0.13" depth="2.2" position="0 1.54 -0.55" color="#c0c4cc" >
-</a-box>
-<a-box width="0.1" height="0.09" depth="0.16" position="-1 1.12 1.35" color="#22262e" >
-</a-box>
-<a-box width="0.1" height="0.09" depth="0.16" position="1 1.12 1.35" color="#22262e" >
-</a-box>
-<a-box width="0.52" height="0.14" depth="0.04" position="0 0.52 2.18" color="#f5f5f0" >
-</a-box>
-<a-box width="0.52" height="0.14" depth="0.04" position="0 0.52 -2.18" color="#f5f5f0" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 2.16" color="#fff6c9" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 2.16" color="#fff6c9" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 -2.16" color="#e0483e" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 -2.16" color="#e0483e" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 -1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 -1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 1.45" color="#1c1c22" >
-</a-box>
+<a-entity vmodel="type: car; seed: 0; style: sedan; c1: #c0c4cc"></a-entity>
 </a-entity>
 <a-entity class="mover" data-kind="car" data-lane="cE0" data-gap="7.5" data-dir="-1" data-span="306" position="2.75 0 153" rotation="0 180 0" data-delay="5200" data-dur="37269.23" data-fx="2.75" data-fy="0" data-fz="153" data-tx="2.75" data-ty="0" data-tz="-153">
-<a-box width="1.7" height="0.62" depth="3.6" position="0 0.58 0" color="#c0c4cc" >
-</a-box>
-<a-box width="1.74" height="0.95" depth="3.3" position="0 1.35 -0.1" color="#c0c4cc" >
-</a-box>
-<a-box width="1.6" height="0.62" depth="0.08" position="0 1.42 1.58" color="#bfe3ec" >
-</a-box>
-<a-box width="0.06" height="0.55" depth="1" position="-0.88 1.4 0.5" color="#bfe3ec" >
-</a-box>
-<a-box width="0.06" height="0.55" depth="1" position="0.88 1.4 0.5" color="#bfe3ec" >
-</a-box>
-<a-box width="0.06" height="0.55" depth="1" position="-0.88 1.4 -0.75" color="#bfe3ec" >
-</a-box>
-<a-box width="0.06" height="0.55" depth="1" position="0.88 1.4 -0.75" color="#bfe3ec" >
-</a-box>
-<a-box width="0.1" height="0.09" depth="0.16" position="-1 1.12 1.45" color="#22262e" >
-</a-box>
-<a-box width="0.1" height="0.09" depth="0.16" position="1 1.12 1.45" color="#22262e" >
-</a-box>
-<a-box width="0.52" height="0.14" depth="0.04" position="0 0.52 1.85" color="#f5f5f0" >
-</a-box>
-<a-box width="0.52" height="0.14" depth="0.04" position="0 0.52 -1.85" color="#f5f5f0" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 1.83" color="#fff6c9" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 1.83" color="#fff6c9" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 -1.83" color="#e0483e" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 -1.83" color="#e0483e" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 -1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 -1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 1.45" color="#1c1c22" >
-</a-box>
+<a-entity vmodel="type: car; seed: 1; style: hatch; c1: #c0c4cc"></a-entity>
 </a-entity>
 <a-entity class="mover" data-kind="car" data-lane="cE0" data-gap="7.5" data-dir="-1" data-span="306" position="2.75 0 153" rotation="0 180 0" data-delay="10400" data-dur="45115.38" data-fx="2.75" data-fy="0" data-fz="153" data-tx="2.75" data-ty="0" data-tz="-153">
-<a-box width="1.8" height="0.6" depth="4.3" position="0 0.6 0" color="#2e5e4e" >
-</a-box>
-<a-box width="1.66" height="0.6" depth="0.92" position="0 1.18 0.3" color="#bfe3ec" >
-</a-box>
-<a-box width="1.66" height="0.6" depth="0.92" position="0 1.18 -0.8" color="#bfe3ec" >
-</a-box>
-<a-box width="1.74" height="0.13" depth="2.2" position="0 1.54 -0.25" color="#2e5e4e" >
-</a-box>
-<a-box width="0.1" height="0.09" depth="0.16" position="-1 1.12 1.35" color="#22262e" >
-</a-box>
-<a-box width="0.1" height="0.09" depth="0.16" position="1 1.12 1.35" color="#22262e" >
-</a-box>
-<a-box width="0.52" height="0.14" depth="0.04" position="0 0.52 2.18" color="#f5f5f0" >
-</a-box>
-<a-box width="0.52" height="0.14" depth="0.04" position="0 0.52 -2.18" color="#f5f5f0" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 2.16" color="#fff6c9" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 2.16" color="#fff6c9" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 -2.16" color="#e0483e" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 -2.16" color="#e0483e" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 -1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 -1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 1.45" color="#1c1c22" >
-</a-box>
+<a-entity vmodel="type: car; seed: 2; style: van; c1: #2e5e4e"></a-entity>
 </a-entity>
 <a-entity class="mover" data-kind="car" data-lane="cE1" data-gap="7.5" data-dir="-1" data-span="306" position="6.25 0 153" rotation="0 180 0" data-delay="2600" data-dur="34326.92" data-fx="6.25" data-fy="0" data-fz="153" data-tx="6.25" data-ty="0" data-tz="-153">
-<a-box width="1.8" height="0.6" depth="4.3" position="0 0.6 0" color="#5b2a6e" >
-</a-box>
-<a-box width="1.66" height="0.6" depth="0.92" position="0 1.18 0.3" color="#bfe3ec" >
-</a-box>
-<a-box width="1.66" height="0.6" depth="0.92" position="0 1.18 -0.8" color="#bfe3ec" >
-</a-box>
-<a-box width="1.74" height="0.13" depth="2.2" position="0 1.54 -0.25" color="#5b2a6e" >
-</a-box>
-<a-box width="0.1" height="0.09" depth="0.16" position="-1 1.12 1.35" color="#22262e" >
-</a-box>
-<a-box width="0.1" height="0.09" depth="0.16" position="1 1.12 1.35" color="#22262e" >
-</a-box>
-<a-box width="0.52" height="0.14" depth="0.04" position="0 0.52 2.18" color="#f5f5f0" >
-</a-box>
-<a-box width="0.52" height="0.14" depth="0.04" position="0 0.52 -2.18" color="#f5f5f0" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 2.16" color="#fff6c9" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 2.16" color="#fff6c9" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 -2.16" color="#e0483e" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 -2.16" color="#e0483e" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 -1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 -1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 1.45" color="#1c1c22" >
-</a-box>
+<a-entity vmodel="type: car; seed: 3; style: sedan; c1: #5b2a6e"></a-entity>
 </a-entity>
 <a-entity class="mover" data-kind="car" data-lane="cE1" data-gap="7.5" data-dir="-1" data-span="306" position="6.25 0 153" rotation="0 180 0" data-delay="7800" data-dur="42173.08" data-fx="6.25" data-fy="0" data-fz="153" data-tx="6.25" data-ty="0" data-tz="-153">
-<a-box width="1.8" height="0.6" depth="4.3" position="0 0.6 0" color="#3a3f4a" >
-</a-box>
-<a-box width="1.66" height="0.6" depth="0.92" position="0 1.18 0.3" color="#bfe3ec" >
-</a-box>
-<a-box width="1.66" height="0.6" depth="0.92" position="0 1.18 -0.8" color="#bfe3ec" >
-</a-box>
-<a-box width="1.74" height="0.13" depth="2.2" position="0 1.54 -0.25" color="#3a3f4a" >
-</a-box>
-<a-box width="0.1" height="0.09" depth="0.16" position="-1 1.12 1.35" color="#22262e" >
-</a-box>
-<a-box width="0.1" height="0.09" depth="0.16" position="1 1.12 1.35" color="#22262e" >
-</a-box>
-<a-box width="0.52" height="0.14" depth="0.04" position="0 0.52 2.18" color="#f5f5f0" >
-</a-box>
-<a-box width="0.52" height="0.14" depth="0.04" position="0 0.52 -2.18" color="#f5f5f0" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 2.16" color="#fff6c9" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 2.16" color="#fff6c9" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 -2.16" color="#e0483e" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 -2.16" color="#e0483e" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 -1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 -1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 1.45" color="#1c1c22" >
-</a-box>
+<a-entity vmodel="type: car; seed: 4; style: taxi; c1: #3a3f4a"></a-entity>
 </a-entity>
 <a-entity class="mover" data-kind="car" data-lane="cE1" data-gap="7.5" data-dir="-1" data-span="306" position="6.25 0 153" rotation="0 180 0" data-delay="13000" data-dur="50019.23" data-fx="6.25" data-fy="0" data-fz="153" data-tx="6.25" data-ty="0" data-tz="-153">
-<a-box width="1.8" height="0.6" depth="4.3" position="0 0.6 0" color="#1f3a6e" >
-</a-box>
-<a-box width="1.66" height="0.6" depth="0.92" position="0 1.18 0.3" color="#bfe3ec" >
-</a-box>
-<a-box width="1.66" height="0.6" depth="0.92" position="0 1.18 -0.8" color="#bfe3ec" >
-</a-box>
-<a-box width="1.74" height="0.13" depth="2.2" position="0 1.54 -0.25" color="#1f3a6e" >
-</a-box>
-<a-box width="0.1" height="0.09" depth="0.16" position="-1 1.12 1.35" color="#22262e" >
-</a-box>
-<a-box width="0.1" height="0.09" depth="0.16" position="1 1.12 1.35" color="#22262e" >
-</a-box>
-<a-box width="0.52" height="0.14" depth="0.04" position="0 0.52 2.18" color="#f5f5f0" >
-</a-box>
-<a-box width="0.52" height="0.14" depth="0.04" position="0 0.52 -2.18" color="#f5f5f0" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 2.16" color="#fff6c9" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 2.16" color="#fff6c9" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 -2.16" color="#e0483e" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 -2.16" color="#e0483e" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 -1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 -1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 1.45" color="#1c1c22" >
-</a-box>
+<a-entity vmodel="type: car; seed: 5; style: hatch; c1: #1f3a6e"></a-entity>
 </a-entity>
 <a-entity class="mover" data-kind="car" data-lane="cE2" data-gap="7.5" data-dir="-1" data-span="306" position="9.75 0 153" rotation="0 180 0" data-delay="5200" data-dur="39230.77" data-fx="9.75" data-fy="0" data-fz="153" data-tx="9.75" data-ty="0" data-tz="-153">
-<a-box width="1.8" height="0.6" depth="4.3" position="0 0.6 0" color="#3a3f4a" >
-</a-box>
-<a-box width="1.66" height="0.6" depth="0.92" position="0 1.18 0" color="#bfe3ec" >
-</a-box>
-<a-box width="1.66" height="0.6" depth="0.92" position="0 1.18 -1.1" color="#bfe3ec" >
-</a-box>
-<a-box width="1.74" height="0.13" depth="2.2" position="0 1.54 -0.55" color="#3a3f4a" >
-</a-box>
-<a-box width="0.1" height="0.09" depth="0.16" position="-1 1.12 1.35" color="#22262e" >
-</a-box>
-<a-box width="0.1" height="0.09" depth="0.16" position="1 1.12 1.35" color="#22262e" >
-</a-box>
-<a-box width="0.52" height="0.14" depth="0.04" position="0 0.52 2.18" color="#f5f5f0" >
-</a-box>
-<a-box width="0.52" height="0.14" depth="0.04" position="0 0.52 -2.18" color="#f5f5f0" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 2.16" color="#fff6c9" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 2.16" color="#fff6c9" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 -2.16" color="#e0483e" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 -2.16" color="#e0483e" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 -1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 -1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 1.45" color="#1c1c22" >
-</a-box>
+<a-entity vmodel="type: car; seed: 6; style: sedan; c1: #3a3f4a"></a-entity>
 </a-entity>
 <a-entity class="mover" data-kind="car" data-lane="cE2" data-gap="7.5" data-dir="-1" data-span="306" position="9.75 0 153" rotation="0 180 0" data-delay="10400" data-dur="47076.92" data-fx="9.75" data-fy="0" data-fz="153" data-tx="9.75" data-ty="0" data-tz="-153">
-<a-box width="1.8" height="0.6" depth="4.3" position="0 0.6 0" color="#7a1f1f" >
-</a-box>
-<a-box width="1.66" height="0.6" depth="0.92" position="0 1.18 0.3" color="#bfe3ec" >
-</a-box>
-<a-box width="1.66" height="0.6" depth="0.92" position="0 1.18 -0.8" color="#bfe3ec" >
-</a-box>
-<a-box width="1.74" height="0.13" depth="2.2" position="0 1.54 -0.25" color="#7a1f1f" >
-</a-box>
-<a-box width="0.1" height="0.09" depth="0.16" position="-1 1.12 1.35" color="#22262e" >
-</a-box>
-<a-box width="0.1" height="0.09" depth="0.16" position="1 1.12 1.35" color="#22262e" >
-</a-box>
-<a-box width="0.52" height="0.14" depth="0.04" position="0 0.52 2.18" color="#f5f5f0" >
-</a-box>
-<a-box width="0.52" height="0.14" depth="0.04" position="0 0.52 -2.18" color="#f5f5f0" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 2.16" color="#fff6c9" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 2.16" color="#fff6c9" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 -2.16" color="#e0483e" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 -2.16" color="#e0483e" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 -1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 -1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 1.45" color="#1c1c22" >
-</a-box>
+<a-entity vmodel="type: car; seed: 7; style: van; c1: #7a1f1f"></a-entity>
 </a-entity>
 <a-entity class="mover" data-kind="car" data-lane="cE2" data-gap="7.5" data-dir="-1" data-span="306" position="9.75 0 153" rotation="0 180 0" data-delay="15600" data-dur="54923.08" data-fx="9.75" data-fy="0" data-fz="153" data-tx="9.75" data-ty="0" data-tz="-153">
-<a-box width="1.8" height="0.6" depth="4.3" position="0 0.6 0" color="#7a1f1f" >
-</a-box>
-<a-box width="1.66" height="0.6" depth="0.92" position="0 1.18 0.3" color="#bfe3ec" >
-</a-box>
-<a-box width="1.66" height="0.6" depth="0.92" position="0 1.18 -0.8" color="#bfe3ec" >
-</a-box>
-<a-box width="1.74" height="0.13" depth="2.2" position="0 1.54 -0.25" color="#7a1f1f" >
-</a-box>
-<a-box width="0.1" height="0.09" depth="0.16" position="-1 1.12 1.35" color="#22262e" >
-</a-box>
-<a-box width="0.1" height="0.09" depth="0.16" position="1 1.12 1.35" color="#22262e" >
-</a-box>
-<a-box width="0.52" height="0.14" depth="0.04" position="0 0.52 2.18" color="#f5f5f0" >
-</a-box>
-<a-box width="0.52" height="0.14" depth="0.04" position="0 0.52 -2.18" color="#f5f5f0" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 2.16" color="#fff6c9" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 2.16" color="#fff6c9" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 -2.16" color="#e0483e" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 -2.16" color="#e0483e" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 -1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 -1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 1.45" color="#1c1c22" >
-</a-box>
+<a-entity vmodel="type: car; seed: 8; style: sedan; c1: #7a1f1f"></a-entity>
 </a-entity>
 <a-entity class="mover" data-kind="car" data-lane="cW0" data-gap="7.5" data-dir="1" data-span="306" position="-2.75 0 -153" rotation="0 0 0" data-delay="900" data-dur="29423.08" data-fx="-2.75" data-fy="0" data-fz="-153" data-tx="-2.75" data-ty="0" data-tz="153">
-<a-box width="1.8" height="0.6" depth="4.3" position="0 0.6 0" color="#c0c4cc" >
-</a-box>
-<a-box width="1.66" height="0.6" depth="0.92" position="0 1.18 0.3" color="#bfe3ec" >
-</a-box>
-<a-box width="1.66" height="0.6" depth="0.92" position="0 1.18 -0.8" color="#bfe3ec" >
-</a-box>
-<a-box width="1.74" height="0.13" depth="2.2" position="0 1.54 -0.25" color="#c0c4cc" >
-</a-box>
-<a-box width="0.1" height="0.09" depth="0.16" position="-1 1.12 1.35" color="#22262e" >
-</a-box>
-<a-box width="0.1" height="0.09" depth="0.16" position="1 1.12 1.35" color="#22262e" >
-</a-box>
-<a-box width="0.52" height="0.14" depth="0.04" position="0 0.52 2.18" color="#f5f5f0" >
-</a-box>
-<a-box width="0.52" height="0.14" depth="0.04" position="0 0.52 -2.18" color="#f5f5f0" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 2.16" color="#fff6c9" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 2.16" color="#fff6c9" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 -2.16" color="#e0483e" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 -2.16" color="#e0483e" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 -1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 -1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 1.45" color="#1c1c22" >
-</a-box>
+<a-entity vmodel="type: car; seed: 9; style: hatch; c1: #c0c4cc"></a-entity>
 </a-entity>
 <a-entity class="mover" data-kind="car" data-lane="cW0" data-gap="7.5" data-dir="1" data-span="306" position="-2.75 0 -153" rotation="0 0 0" data-delay="6100" data-dur="37269.23" data-fx="-2.75" data-fy="0" data-fz="-153" data-tx="-2.75" data-ty="0" data-tz="153">
-<a-box width="1.8" height="0.6" depth="4.3" position="0 0.6 0" color="#5b2a6e" >
-</a-box>
-<a-box width="1.66" height="0.6" depth="0.92" position="0 1.18 0.3" color="#bfe3ec" >
-</a-box>
-<a-box width="1.66" height="0.6" depth="0.92" position="0 1.18 -0.8" color="#bfe3ec" >
-</a-box>
-<a-box width="1.74" height="0.13" depth="2.2" position="0 1.54 -0.25" color="#5b2a6e" >
-</a-box>
-<a-box width="0.1" height="0.09" depth="0.16" position="-1 1.12 1.35" color="#22262e" >
-</a-box>
-<a-box width="0.1" height="0.09" depth="0.16" position="1 1.12 1.35" color="#22262e" >
-</a-box>
-<a-box width="0.52" height="0.14" depth="0.04" position="0 0.52 2.18" color="#f5f5f0" >
-</a-box>
-<a-box width="0.52" height="0.14" depth="0.04" position="0 0.52 -2.18" color="#f5f5f0" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 2.16" color="#fff6c9" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 2.16" color="#fff6c9" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 -2.16" color="#e0483e" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 -2.16" color="#e0483e" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 -1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 -1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 1.45" color="#1c1c22" >
-</a-box>
+<a-entity vmodel="type: car; seed: 10; style: van; c1: #5b2a6e"></a-entity>
 </a-entity>
 <a-entity class="mover" data-kind="car" data-lane="cW0" data-gap="7.5" data-dir="1" data-span="306" position="-2.75 0 -153" rotation="0 0 0" data-delay="11300" data-dur="45115.38" data-fx="-2.75" data-fy="0" data-fz="-153" data-tx="-2.75" data-ty="0" data-tz="153">
-<a-box width="1.7" height="0.62" depth="3.6" position="0 0.58 0" color="#3a3f4a" >
-</a-box>
-<a-box width="1.74" height="0.95" depth="3.3" position="0 1.35 -0.1" color="#3a3f4a" >
-</a-box>
-<a-box width="1.6" height="0.62" depth="0.08" position="0 1.42 1.58" color="#bfe3ec" >
-</a-box>
-<a-box width="0.06" height="0.55" depth="1" position="-0.88 1.4 0.5" color="#bfe3ec" >
-</a-box>
-<a-box width="0.06" height="0.55" depth="1" position="0.88 1.4 0.5" color="#bfe3ec" >
-</a-box>
-<a-box width="0.06" height="0.55" depth="1" position="-0.88 1.4 -0.75" color="#bfe3ec" >
-</a-box>
-<a-box width="0.06" height="0.55" depth="1" position="0.88 1.4 -0.75" color="#bfe3ec" >
-</a-box>
-<a-box width="0.1" height="0.09" depth="0.16" position="-1 1.12 1.45" color="#22262e" >
-</a-box>
-<a-box width="0.1" height="0.09" depth="0.16" position="1 1.12 1.45" color="#22262e" >
-</a-box>
-<a-box width="0.52" height="0.14" depth="0.04" position="0 0.52 1.85" color="#f5f5f0" >
-</a-box>
-<a-box width="0.52" height="0.14" depth="0.04" position="0 0.52 -1.85" color="#f5f5f0" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 1.83" color="#fff6c9" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 1.83" color="#fff6c9" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 -1.83" color="#e0483e" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 -1.83" color="#e0483e" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 -1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 -1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 1.45" color="#1c1c22" >
-</a-box>
+<a-entity vmodel="type: car; seed: 11; style: sedan; c1: #3a3f4a"></a-entity>
 </a-entity>
 <a-entity class="mover" data-kind="car" data-lane="cW1" data-gap="7.5" data-dir="1" data-span="306" position="-6.25 0 -153" rotation="0 0 0" data-delay="3500" data-dur="34326.92" data-fx="-6.25" data-fy="0" data-fz="-153" data-tx="-6.25" data-ty="0" data-tz="153">
-<a-box width="1.8" height="0.6" depth="4.3" position="0 0.6 0" color="#3a3f4a" >
-</a-box>
-<a-box width="1.66" height="0.6" depth="0.92" position="0 1.18 0.3" color="#bfe3ec" >
-</a-box>
-<a-box width="1.66" height="0.6" depth="0.92" position="0 1.18 -0.8" color="#bfe3ec" >
-</a-box>
-<a-box width="1.74" height="0.13" depth="2.2" position="0 1.54 -0.25" color="#3a3f4a" >
-</a-box>
-<a-box width="0.1" height="0.09" depth="0.16" position="-1 1.12 1.35" color="#22262e" >
-</a-box>
-<a-box width="0.1" height="0.09" depth="0.16" position="1 1.12 1.35" color="#22262e" >
-</a-box>
-<a-box width="0.52" height="0.14" depth="0.04" position="0 0.52 2.18" color="#f5f5f0" >
-</a-box>
-<a-box width="0.52" height="0.14" depth="0.04" position="0 0.52 -2.18" color="#f5f5f0" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 2.16" color="#fff6c9" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 2.16" color="#fff6c9" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 -2.16" color="#e0483e" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 -2.16" color="#e0483e" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 -1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 -1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 1.45" color="#1c1c22" >
-</a-box>
+<a-entity vmodel="type: car; seed: 12; style: taxi; c1: #3a3f4a"></a-entity>
 </a-entity>
 <a-entity class="mover" data-kind="car" data-lane="cW1" data-gap="7.5" data-dir="1" data-span="306" position="-6.25 0 -153" rotation="0 0 0" data-delay="8700" data-dur="42173.08" data-fx="-6.25" data-fy="0" data-fz="-153" data-tx="-6.25" data-ty="0" data-tz="153">
-<a-box width="1.8" height="0.6" depth="4.3" position="0 0.6 0" color="#2e5e4e" >
-</a-box>
-<a-box width="1.66" height="0.6" depth="0.92" position="0 1.18 0" color="#bfe3ec" >
-</a-box>
-<a-box width="1.66" height="0.6" depth="0.92" position="0 1.18 -1.1" color="#bfe3ec" >
-</a-box>
-<a-box width="1.74" height="0.13" depth="2.2" position="0 1.54 -0.55" color="#2e5e4e" >
-</a-box>
-<a-box width="0.1" height="0.09" depth="0.16" position="-1 1.12 1.35" color="#22262e" >
-</a-box>
-<a-box width="0.1" height="0.09" depth="0.16" position="1 1.12 1.35" color="#22262e" >
-</a-box>
-<a-box width="0.52" height="0.14" depth="0.04" position="0 0.52 2.18" color="#f5f5f0" >
-</a-box>
-<a-box width="0.52" height="0.14" depth="0.04" position="0 0.52 -2.18" color="#f5f5f0" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 2.16" color="#fff6c9" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 2.16" color="#fff6c9" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 -2.16" color="#e0483e" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 -2.16" color="#e0483e" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 -1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 -1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 1.45" color="#1c1c22" >
-</a-box>
+<a-entity vmodel="type: car; seed: 13; style: hatch; c1: #2e5e4e"></a-entity>
 </a-entity>
 <a-entity class="mover" data-kind="car" data-lane="cW1" data-gap="7.5" data-dir="1" data-span="306" position="-6.25 0 -153" rotation="0 0 0" data-delay="13900" data-dur="50019.23" data-fx="-6.25" data-fy="0" data-fz="-153" data-tx="-6.25" data-ty="0" data-tz="153">
-<a-box width="1.8" height="0.6" depth="4.3" position="0 0.6 0" color="#c0c4cc" >
-</a-box>
-<a-box width="1.66" height="0.6" depth="0.92" position="0 1.18 0.3" color="#bfe3ec" >
-</a-box>
-<a-box width="1.66" height="0.6" depth="0.92" position="0 1.18 -0.8" color="#bfe3ec" >
-</a-box>
-<a-box width="1.74" height="0.13" depth="2.2" position="0 1.54 -0.25" color="#c0c4cc" >
-</a-box>
-<a-box width="0.1" height="0.09" depth="0.16" position="-1 1.12 1.35" color="#22262e" >
-</a-box>
-<a-box width="0.1" height="0.09" depth="0.16" position="1 1.12 1.35" color="#22262e" >
-</a-box>
-<a-box width="0.52" height="0.14" depth="0.04" position="0 0.52 2.18" color="#f5f5f0" >
-</a-box>
-<a-box width="0.52" height="0.14" depth="0.04" position="0 0.52 -2.18" color="#f5f5f0" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 2.16" color="#fff6c9" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 2.16" color="#fff6c9" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 -2.16" color="#e0483e" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 -2.16" color="#e0483e" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 -1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 -1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 1.45" color="#1c1c22" >
-</a-box>
+<a-entity vmodel="type: car; seed: 14; style: sedan; c1: #c0c4cc"></a-entity>
 </a-entity>
 <a-entity class="mover" data-kind="car" data-lane="cW2" data-gap="7.5" data-dir="1" data-span="306" position="-9.75 0 -153" rotation="0 0 0" data-delay="6100" data-dur="39230.77" data-fx="-9.75" data-fy="0" data-fz="-153" data-tx="-9.75" data-ty="0" data-tz="153">
-<a-box width="1.8" height="0.6" depth="4.3" position="0 0.6 0" color="#2e5e4e" >
-</a-box>
-<a-box width="1.66" height="0.6" depth="0.92" position="0 1.18 0.3" color="#bfe3ec" >
-</a-box>
-<a-box width="1.66" height="0.6" depth="0.92" position="0 1.18 -0.8" color="#bfe3ec" >
-</a-box>
-<a-box width="1.74" height="0.13" depth="2.2" position="0 1.54 -0.25" color="#2e5e4e" >
-</a-box>
-<a-box width="0.1" height="0.09" depth="0.16" position="-1 1.12 1.35" color="#22262e" >
-</a-box>
-<a-box width="0.1" height="0.09" depth="0.16" position="1 1.12 1.35" color="#22262e" >
-</a-box>
-<a-box width="0.52" height="0.14" depth="0.04" position="0 0.52 2.18" color="#f5f5f0" >
-</a-box>
-<a-box width="0.52" height="0.14" depth="0.04" position="0 0.52 -2.18" color="#f5f5f0" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 2.16" color="#fff6c9" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 2.16" color="#fff6c9" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 -2.16" color="#e0483e" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 -2.16" color="#e0483e" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 -1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 -1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 1.45" color="#1c1c22" >
-</a-box>
+<a-entity vmodel="type: car; seed: 15; style: van; c1: #2e5e4e"></a-entity>
 </a-entity>
 <a-entity class="mover" data-kind="car" data-lane="cW2" data-gap="7.5" data-dir="1" data-span="306" position="-9.75 0 -153" rotation="0 0 0" data-delay="11300" data-dur="47076.92" data-fx="-9.75" data-fy="0" data-fz="-153" data-tx="-9.75" data-ty="0" data-tz="153">
-<a-box width="1.8" height="0.6" depth="4.3" position="0 0.6 0" color="#e8e8e8" >
-</a-box>
-<a-box width="1.66" height="0.6" depth="0.92" position="0 1.18 0.3" color="#bfe3ec" >
-</a-box>
-<a-box width="1.66" height="0.6" depth="0.92" position="0 1.18 -0.8" color="#bfe3ec" >
-</a-box>
-<a-box width="1.74" height="0.13" depth="2.2" position="0 1.54 -0.25" color="#e8e8e8" >
-</a-box>
-<a-box width="0.1" height="0.09" depth="0.16" position="-1 1.12 1.35" color="#22262e" >
-</a-box>
-<a-box width="0.1" height="0.09" depth="0.16" position="1 1.12 1.35" color="#22262e" >
-</a-box>
-<a-box width="0.52" height="0.14" depth="0.04" position="0 0.52 2.18" color="#f5f5f0" >
-</a-box>
-<a-box width="0.52" height="0.14" depth="0.04" position="0 0.52 -2.18" color="#f5f5f0" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 2.16" color="#fff6c9" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 2.16" color="#fff6c9" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 -2.16" color="#e0483e" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 -2.16" color="#e0483e" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 -1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 -1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 1.45" color="#1c1c22" >
-</a-box>
+<a-entity vmodel="type: car; seed: 16; style: sedan; c1: #e8e8e8"></a-entity>
 </a-entity>
 <a-entity class="mover" data-kind="car" data-lane="cW2" data-gap="7.5" data-dir="1" data-span="306" position="-9.75 0 -153" rotation="0 0 0" data-delay="16500" data-dur="54923.08" data-fx="-9.75" data-fy="0" data-fz="-153" data-tx="-9.75" data-ty="0" data-tz="153">
-<a-box width="1.8" height="0.6" depth="4.3" position="0 0.6 0" color="#2e5e4e" >
-</a-box>
-<a-box width="1.66" height="0.6" depth="0.92" position="0 1.18 0" color="#bfe3ec" >
-</a-box>
-<a-box width="1.66" height="0.6" depth="0.92" position="0 1.18 -1.1" color="#bfe3ec" >
-</a-box>
-<a-box width="1.74" height="0.13" depth="2.2" position="0 1.54 -0.55" color="#2e5e4e" >
-</a-box>
-<a-box width="0.1" height="0.09" depth="0.16" position="-1 1.12 1.35" color="#22262e" >
-</a-box>
-<a-box width="0.1" height="0.09" depth="0.16" position="1 1.12 1.35" color="#22262e" >
-</a-box>
-<a-box width="0.52" height="0.14" depth="0.04" position="0 0.52 2.18" color="#f5f5f0" >
-</a-box>
-<a-box width="0.52" height="0.14" depth="0.04" position="0 0.52 -2.18" color="#f5f5f0" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 2.16" color="#fff6c9" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 2.16" color="#fff6c9" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 -2.16" color="#e0483e" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 -2.16" color="#e0483e" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 -1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 -1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 1.45" color="#1c1c22" >
-</a-box>
+<a-entity vmodel="type: car; seed: 17; style: hatch; c1: #2e5e4e"></a-entity>
 </a-entity>
 <a-entity class="mover" data-kind="car" data-lane="cW0" data-gap="13" data-dir="1" data-span="306" position="-2.75 0 -153" rotation="0 0 0" data-delay="9500" data-dur="41192.31" data-fx="-2.75" data-fy="0" data-fz="-153" data-tx="-2.75" data-ty="0" data-tz="153">
-<a-box width="2.4" height="1.5" depth="9.5" position="0 1.35 0" color="#2e8f86" >
-</a-box>
-<a-box width="2.44" height="0.35" depth="9.54" position="0 0.5 0" color="#333a44" >
-</a-box>
-<a-box width="2.3" height="0.35" depth="9" position="0 2.68 0" color="#2e8f86" >
-</a-box>
-<a-box width="0.05" height="0.78" depth="1.02" position="-1.21 2.05 -3.5" color="#d8d2c0" >
-</a-box>
-<a-box width="0.06" height="0.66" depth="0.9" position="-1.21 2.05 -3.5" color="#7fa8c9" >
-</a-box>
-<a-box width="0.05" height="0.78" depth="1.02" position="-1.21 2.05 -2.35" color="#d8d2c0" >
-</a-box>
-<a-box width="0.06" height="0.66" depth="0.9" position="-1.21 2.05 -2.35" color="#7fa8c9" >
-</a-box>
-<a-box width="0.05" height="0.78" depth="1.02" position="-1.21 2.05 -1.2" color="#d8d2c0" >
-</a-box>
-<a-box width="0.06" height="0.66" depth="0.9" position="-1.21 2.05 -1.2" color="#7fa8c9" >
-</a-box>
-<a-box width="0.05" height="0.78" depth="1.02" position="-1.21 2.05 1.6" color="#d8d2c0" >
-</a-box>
-<a-box width="0.06" height="0.66" depth="0.9" position="-1.21 2.05 1.6" color="#7fa8c9" >
-</a-box>
-<a-box width="0.05" height="0.78" depth="1.02" position="-1.21 2.05 2.75" color="#d8d2c0" >
-</a-box>
-<a-box width="0.06" height="0.66" depth="0.9" position="-1.21 2.05 2.75" color="#7fa8c9" >
-</a-box>
-<a-box width="0.05" height="0.78" depth="1.02" position="-1.21 2.05 3.9" color="#d8d2c0" >
-</a-box>
-<a-box width="0.06" height="0.66" depth="0.9" position="-1.21 2.05 3.9" color="#7fa8c9" >
-</a-box>
-<a-box width="0.05" height="0.78" depth="1.02" position="1.21 2.05 -3.5" color="#d8d2c0" >
-</a-box>
-<a-box width="0.06" height="0.66" depth="0.9" position="1.21 2.05 -3.5" color="#7fa8c9" >
-</a-box>
-<a-box width="0.05" height="0.78" depth="1.02" position="1.21 2.05 -2.35" color="#d8d2c0" >
-</a-box>
-<a-box width="0.06" height="0.66" depth="0.9" position="1.21 2.05 -2.35" color="#7fa8c9" >
-</a-box>
-<a-box width="0.05" height="0.78" depth="1.02" position="1.21 2.05 -1.2" color="#d8d2c0" >
-</a-box>
-<a-box width="0.06" height="0.66" depth="0.9" position="1.21 2.05 -1.2" color="#7fa8c9" >
-</a-box>
-<a-box width="0.05" height="0.78" depth="1.02" position="1.21 2.05 1.6" color="#d8d2c0" >
-</a-box>
-<a-box width="0.06" height="0.66" depth="0.9" position="1.21 2.05 1.6" color="#7fa8c9" >
-</a-box>
-<a-box width="0.05" height="0.78" depth="1.02" position="1.21 2.05 2.75" color="#d8d2c0" >
-</a-box>
-<a-box width="0.06" height="0.66" depth="0.9" position="1.21 2.05 2.75" color="#7fa8c9" >
-</a-box>
-<a-box width="0.05" height="0.78" depth="1.02" position="1.21 2.05 3.9" color="#d8d2c0" >
-</a-box>
-<a-box width="0.06" height="0.66" depth="0.9" position="1.21 2.05 3.9" color="#7fa8c9" >
-</a-box>
-<a-box width="0.05" height="1.8" depth="1.1" position="-1.21 1.45 4.15" color="#2b2f36" >
-</a-box>
-<a-box width="1.9" height="0.85" depth="0.07" position="0 2 4.78" color="#7fa8c9" >
-</a-box>
-<a-sphere radius="0.13" position="-0.85 0.95 4.78" color="#fff6c9" >
-</a-sphere>
-<a-sphere radius="0.13" position="0.85 0.95 4.78" color="#fff6c9" >
-</a-sphere>
-<a-box width="1.7" height="0.16" depth="3.4" position="0 2.93 -0.4" color="#cfd4d8" >
-</a-box>
-<a-box width="1.25" height="0.36" depth="0.06" position="0 2.6 4.8" color="#22262e" >
-</a-box>
-<a-box width="1.05" height="0.2" depth="0.07" position="0 2.6 4.81" color="#ffd76a" >
-</a-box>
-<a-plane class="jsign" data-t="駅前" data-bg="#22262e" data-fg="#ffd76a" width="1.05" height="0.2" position="0 2.6 4.86" rotation="0 0 0" color="#22262e">
-</a-plane>
-<a-box width="0.07" height="0.26" depth="0.16" position="-1.3 2.05 4.5" color="#22262e" >
-</a-box>
-<a-box width="0.07" height="0.26" depth="0.16" position="1.3 2.05 4.5" color="#22262e" >
-</a-box>
-<a-box width="2.44" height="0.16" depth="9.54" position="0 1.02 0" color="#f5f5f0" >
-</a-box>
-<a-sphere radius="0.09" position="-0.85 0.95 -4.78" color="#e0483e" >
-</a-sphere>
-<a-sphere radius="0.09" position="0.85 0.95 -4.78" color="#e0483e" >
-</a-sphere>
-<a-entity class="spin" data-r="0.48" position="-1.2 0.48 -3.4" animation="property: rotation; from: 0 0 0; to: 360 0 0; dur: 420; loop: true; easing: linear">
-<a-cylinder radius="0.48" height="0.14" radial-segments="8" rotation="0 0 90" color="#1c1c22">
-</a-cylinder>
-<a-cylinder radius="0.24" height="0.15" radial-segments="8" rotation="0 0 90" color="#c9ccd4">
-</a-cylinder>
-</a-entity>
-<a-entity class="spin" data-r="0.48" position="1.2 0.48 -3.4" animation="property: rotation; from: 0 0 0; to: 360 0 0; dur: 420; loop: true; easing: linear">
-<a-cylinder radius="0.48" height="0.14" radial-segments="8" rotation="0 0 90" color="#1c1c22">
-</a-cylinder>
-<a-cylinder radius="0.24" height="0.15" radial-segments="8" rotation="0 0 90" color="#c9ccd4">
-</a-cylinder>
-</a-entity>
-<a-entity class="spin" data-r="0.48" position="-1.2 0.48 3.4" animation="property: rotation; from: 0 0 0; to: 360 0 0; dur: 420; loop: true; easing: linear">
-<a-cylinder radius="0.48" height="0.14" radial-segments="8" rotation="0 0 90" color="#1c1c22">
-</a-cylinder>
-<a-cylinder radius="0.24" height="0.15" radial-segments="8" rotation="0 0 90" color="#c9ccd4">
-</a-cylinder>
-</a-entity>
-<a-entity class="spin" data-r="0.48" position="1.2 0.48 3.4" animation="property: rotation; from: 0 0 0; to: 360 0 0; dur: 420; loop: true; easing: linear">
-<a-cylinder radius="0.48" height="0.14" radial-segments="8" rotation="0 0 90" color="#1c1c22">
-</a-cylinder>
-<a-cylinder radius="0.24" height="0.15" radial-segments="8" rotation="0 0 90" color="#c9ccd4">
-</a-cylinder>
-</a-entity>
+<a-entity vmodel="type: bus; c1: #2e8f86"></a-entity>
 </a-entity>
 <a-entity class="mover" data-kind="walk" data-lane="wEp" data-gap="1.7" data-dir="1" data-span="200" position="13.13 0.12 -100" rotation="0 0 0" data-delay="0" data-dur="140000" data-fx="13.13" data-fy="0.12" data-fz="-100" data-tx="13.13" data-ty="0.12" data-tz="100">
 <a-entity scale="0.96 0.96 0.96">
 <a-entity class="bob" animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
-<a-entity class="limb" position="-0.12 0.86 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.16" height="0.86" depth="0.18" position="0 -0.43 0" color="#3a3f4a">
-</a-box>
-</a-entity>
-<a-entity class="limb" position="0.12 0.86 0" animation="property: rotation; from: 24 0 0; to: -24 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.16" height="0.86" depth="0.18" position="0 -0.43 0" color="#3a3f4a">
-</a-box>
-</a-entity>
-<a-box width="0.48" height="0.66" depth="0.27" position="0 1.17 0" color="#4fb3bf">
-</a-box>
-<a-entity class="limb" position="-0.32 1.46 0" animation="property: rotation; from: 17 0 0; to: -17 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.13" height="0.72" depth="0.15" position="0 -0.36 0" color="#4fb3bf">
-</a-box>
-</a-entity>
-<a-entity class="limb" position="0.32 1.46 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.13" height="0.72" depth="0.15" position="0 -0.36 0" color="#4fb3bf">
-</a-box>
-</a-entity>
-<a-box width="0.32" height="0.34" depth="0.32" position="0 1.72 0" color="#d9a066" >
-</a-box>
-<a-box width="0.34" height="0.12" depth="0.34" position="0 1.93 0" color="#6e6e6e" >
-</a-box>
+<a-entity class="limb" position="-0.11 0.88 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: leg; seed: 3; c1: #4fb3bf; c2: #3a3f4a; c3: #5a4a3a"></a-entity></a-entity>
+<a-entity class="limb" position="0.11 0.88 0" animation="property: rotation; from: 24 0 0; to: -24 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: leg; seed: 3; c1: #4fb3bf; c2: #3a3f4a; c3: #5a4a3a"></a-entity></a-entity>
+<a-entity vmodel="type: person-body; seed: 3; c1: #4fb3bf; c2: #3a3f4a; c3: #5a4a3a"></a-entity>
+<a-entity class="limb" position="-0.29 1.44 0" animation="property: rotation; from: 17 0 0; to: -17 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: arm; seed: 3; c1: #4fb3bf; c2: #3a3f4a; c3: #5a4a3a"></a-entity></a-entity>
+<a-entity class="limb" position="0.29 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: arm; seed: 3; c1: #4fb3bf; c2: #3a3f4a; c3: #5a4a3a"></a-entity></a-entity>
 </a-entity>
 </a-entity>
 </a-entity>
 <a-entity class="mover" data-kind="walk" data-lane="wEm" data-gap="1.7" data-dir="-1" data-span="200" position="13.56 0.12 100" rotation="0 180 0" data-delay="3900" data-dur="140000" data-fx="13.56" data-fy="0.12" data-fz="100" data-tx="13.56" data-ty="0.12" data-tz="-100">
 <a-entity scale="0.97 0.97 0.97">
 <a-entity class="bob" animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
-<a-entity class="limb" position="-0.12 0.86 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.16" height="0.86" depth="0.18" position="0 -0.43 0" color="#3a3f4a">
-</a-box>
-</a-entity>
-<a-entity class="limb" position="0.12 0.86 0" animation="property: rotation; from: 24 0 0; to: -24 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.16" height="0.86" depth="0.18" position="0 -0.43 0" color="#3a3f4a">
-</a-box>
-</a-entity>
-<a-box width="0.48" height="0.66" depth="0.27" position="0 1.17 0" color="#3f6fb5">
-</a-box>
-<a-entity class="limb" position="-0.32 1.46 0" animation="property: rotation; from: 17 0 0; to: -17 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.13" height="0.72" depth="0.15" position="0 -0.36 0" color="#3f6fb5">
-</a-box>
-</a-entity>
-<a-entity class="limb" position="0.32 1.46 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.13" height="0.72" depth="0.15" position="0 -0.36 0" color="#3f6fb5">
-</a-box>
-</a-entity>
-<a-box width="0.32" height="0.34" depth="0.32" position="0 1.72 0" color="#c68850" >
-</a-box>
-<a-box width="0.34" height="0.12" depth="0.34" position="0 1.93 0" color="#1c1c1c" >
-</a-box>
+<a-entity class="limb" position="-0.11 0.88 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: leg; seed: 4; c1: #3f6fb5; c2: #2f4a6e; c3: #6b6f78"></a-entity></a-entity>
+<a-entity class="limb" position="0.11 0.88 0" animation="property: rotation; from: 24 0 0; to: -24 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: leg; seed: 4; c1: #3f6fb5; c2: #2f4a6e; c3: #6b6f78"></a-entity></a-entity>
+<a-entity vmodel="type: person-body; seed: 4; c1: #3f6fb5; c2: #2f4a6e; c3: #6b6f78"></a-entity>
+<a-entity class="limb" position="-0.29 1.44 0" animation="property: rotation; from: 17 0 0; to: -17 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: arm; seed: 4; c1: #3f6fb5; c2: #2f4a6e; c3: #6b6f78"></a-entity></a-entity>
+<a-entity class="limb" position="0.29 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: arm; seed: 4; c1: #3f6fb5; c2: #2f4a6e; c3: #6b6f78"></a-entity></a-entity>
 </a-entity>
 </a-entity>
 </a-entity>
 <a-entity class="mover" data-kind="walk" data-lane="wWm" data-gap="1.7" data-dir="-1" data-span="200" position="-13.52 0.12 100" rotation="0 180 0" data-delay="1300" data-dur="140000" data-fx="-13.52" data-fy="0.12" data-fz="100" data-tx="-13.52" data-ty="0.12" data-tz="-100">
 <a-entity scale="0.98 0.98 0.98">
 <a-entity class="bob" animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
-<a-entity class="limb" position="-0.12 0.86 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.16" height="0.86" depth="0.18" position="0 -0.43 0" color="#3a3f4a">
-</a-box>
-</a-entity>
-<a-entity class="limb" position="0.12 0.86 0" animation="property: rotation; from: 24 0 0; to: -24 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.16" height="0.86" depth="0.18" position="0 -0.43 0" color="#3a3f4a">
-</a-box>
-</a-entity>
-<a-box width="0.48" height="0.66" depth="0.27" position="0 1.17 0" color="#7a5fb0">
-</a-box>
-<a-entity class="limb" position="-0.32 1.46 0" animation="property: rotation; from: 17 0 0; to: -17 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.13" height="0.72" depth="0.15" position="0 -0.36 0" color="#7a5fb0">
-</a-box>
-</a-entity>
-<a-entity class="limb" position="0.32 1.46 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.13" height="0.72" depth="0.15" position="0 -0.36 0" color="#7a5fb0">
-</a-box>
-</a-entity>
-<a-box width="0.32" height="0.34" depth="0.32" position="0 1.72 0" color="#e8b98d" >
-</a-box>
-<a-box width="0.34" height="0.12" depth="0.34" position="0 1.93 0" color="#26221f" >
-</a-box>
-<a-box width="0.36" height="0.46" depth="0.17" position="0 1.2 -0.22" color="#5d5648">
-</a-box>
+<a-entity class="limb" position="-0.11 0.88 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: leg; seed: 5; c1: #7a5fb0; c2: #5a4a3a; c3: #1f2a3a"></a-entity></a-entity>
+<a-entity class="limb" position="0.11 0.88 0" animation="property: rotation; from: 24 0 0; to: -24 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: leg; seed: 5; c1: #7a5fb0; c2: #5a4a3a; c3: #1f2a3a"></a-entity></a-entity>
+<a-entity vmodel="type: person-body; seed: 5; c1: #7a5fb0; c2: #5a4a3a; c3: #1f2a3a"></a-entity>
+<a-entity class="limb" position="-0.29 1.44 0" animation="property: rotation; from: 17 0 0; to: -17 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: arm; seed: 5; c1: #7a5fb0; c2: #5a4a3a; c3: #1f2a3a"></a-entity></a-entity>
+<a-entity class="limb" position="0.29 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: arm; seed: 5; c1: #7a5fb0; c2: #5a4a3a; c3: #1f2a3a"></a-entity></a-entity>
 </a-entity>
 </a-entity>
 </a-entity>
 <a-entity class="mover" data-kind="walk" data-lane="wWp" data-gap="1.7" data-dir="1" data-span="200" position="-14.13 0.12 -100" rotation="0 0 0" data-delay="5200" data-dur="140000" data-fx="-14.13" data-fy="0.12" data-fz="-100" data-tx="-14.13" data-ty="0.12" data-tz="100">
 <a-entity scale="0.97 0.97 0.97">
 <a-entity class="bob" animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
-<a-entity class="limb" position="-0.12 0.86 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.16" height="0.86" depth="0.18" position="0 -0.43 0" color="#3a3f4a">
-</a-box>
-</a-entity>
-<a-entity class="limb" position="0.12 0.86 0" animation="property: rotation; from: 24 0 0; to: -24 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.16" height="0.86" depth="0.18" position="0 -0.43 0" color="#3a3f4a">
-</a-box>
-</a-entity>
-<a-box width="0.48" height="0.66" depth="0.27" position="0 1.17 0" color="#3f6fb5">
-</a-box>
-<a-entity class="limb" position="-0.32 1.46 0" animation="property: rotation; from: 17 0 0; to: -17 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.13" height="0.72" depth="0.15" position="0 -0.36 0" color="#3f6fb5">
-</a-box>
-</a-entity>
-<a-entity class="limb" position="0.32 1.46 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.13" height="0.72" depth="0.15" position="0 -0.36 0" color="#3f6fb5">
-</a-box>
-</a-entity>
-<a-box width="0.32" height="0.34" depth="0.32" position="0 1.72 0" color="#c68850" >
-</a-box>
-<a-box width="0.34" height="0.12" depth="0.34" position="0 1.93 0" color="#7a4a2f" >
-</a-box>
-<a-box width="0.36" height="0.46" depth="0.17" position="0 1.2 -0.22" color="#7a4a2f">
-</a-box>
+<a-entity class="limb" position="-0.11 0.88 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: leg; seed: 6; c1: #3f6fb5; c2: #6b6f78; c3: #8a7a5a"></a-entity></a-entity>
+<a-entity class="limb" position="0.11 0.88 0" animation="property: rotation; from: 24 0 0; to: -24 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: leg; seed: 6; c1: #3f6fb5; c2: #6b6f78; c3: #8a7a5a"></a-entity></a-entity>
+<a-entity vmodel="type: person-body; seed: 6; c1: #3f6fb5; c2: #6b6f78; c3: #8a7a5a"></a-entity>
+<a-entity class="limb" position="-0.29 1.44 0" animation="property: rotation; from: 17 0 0; to: -17 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: arm; seed: 6; c1: #3f6fb5; c2: #6b6f78; c3: #8a7a5a"></a-entity></a-entity>
+<a-entity class="limb" position="0.29 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: arm; seed: 6; c1: #3f6fb5; c2: #6b6f78; c3: #8a7a5a"></a-entity></a-entity>
 </a-entity>
 </a-entity>
 </a-entity>
 <a-entity class="mover" data-kind="walk" data-lane="wEp" data-gap="1.7" data-dir="1" data-span="200" position="13.94 0.12 -100" rotation="0 0 0" data-delay="2600" data-dur="140000" data-fx="13.94" data-fy="0.12" data-fz="-100" data-tx="13.94" data-ty="0.12" data-tz="100">
 <a-entity scale="0.95 0.95 0.95">
 <a-entity class="bob" animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
-<a-entity class="limb" position="-0.12 0.86 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.16" height="0.86" depth="0.18" position="0 -0.43 0" color="#3a3f4a">
-</a-box>
-</a-entity>
-<a-entity class="limb" position="0.12 0.86 0" animation="property: rotation; from: 24 0 0; to: -24 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.16" height="0.86" depth="0.18" position="0 -0.43 0" color="#3a3f4a">
-</a-box>
-</a-entity>
-<a-box width="0.48" height="0.66" depth="0.27" position="0 1.17 0" color="#3f6fb5">
-</a-box>
-<a-entity class="limb" position="-0.32 1.46 0" animation="property: rotation; from: 17 0 0; to: -17 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.13" height="0.72" depth="0.15" position="0 -0.36 0" color="#3f6fb5">
-</a-box>
-</a-entity>
-<a-entity class="limb" position="0.32 1.46 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.13" height="0.72" depth="0.15" position="0 -0.36 0" color="#3f6fb5">
-</a-box>
-</a-entity>
-<a-box width="0.32" height="0.34" depth="0.32" position="0 1.72 0" color="#e8b98d" >
-</a-box>
-<a-box width="0.34" height="0.12" depth="0.34" position="0 1.93 0" color="#1c1c1c" >
-</a-box>
-<a-box width="0.36" height="0.46" depth="0.17" position="0 1.2 -0.22" color="#31517d">
-</a-box>
+<a-entity class="limb" position="-0.11 0.88 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: leg; seed: 7; c1: #3f6fb5; c2: #1f2a3a; c3: #3a3f4a"></a-entity></a-entity>
+<a-entity class="limb" position="0.11 0.88 0" animation="property: rotation; from: 24 0 0; to: -24 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: leg; seed: 7; c1: #3f6fb5; c2: #1f2a3a; c3: #3a3f4a"></a-entity></a-entity>
+<a-entity vmodel="type: person-body; seed: 7; c1: #3f6fb5; c2: #1f2a3a; c3: #3a3f4a; pack: #31517d"></a-entity>
+<a-entity class="limb" position="-0.29 1.44 0" animation="property: rotation; from: 17 0 0; to: -17 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: arm; seed: 7; c1: #3f6fb5; c2: #1f2a3a; c3: #3a3f4a"></a-entity></a-entity>
+<a-entity class="limb" position="0.29 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: arm; seed: 7; c1: #3f6fb5; c2: #1f2a3a; c3: #3a3f4a"></a-entity></a-entity>
 </a-entity>
 </a-entity>
 </a-entity>
 <a-entity class="mover" data-kind="walk" data-lane="wEm" data-gap="1.7" data-dir="-1" data-span="200" position="13.92 0.12 100" rotation="0 180 0" data-delay="6500" data-dur="140000" data-fx="13.92" data-fy="0.12" data-fz="100" data-tx="13.92" data-ty="0.12" data-tz="-100">
 <a-entity scale="1.01 1.01 1.01">
 <a-entity class="bob" animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
-<a-entity class="limb" position="-0.12 0.86 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.16" height="0.86" depth="0.18" position="0 -0.43 0" color="#3a3f4a">
-</a-box>
-</a-entity>
-<a-entity class="limb" position="0.12 0.86 0" animation="property: rotation; from: 24 0 0; to: -24 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.16" height="0.86" depth="0.18" position="0 -0.43 0" color="#3a3f4a">
-</a-box>
-</a-entity>
-<a-box width="0.48" height="0.66" depth="0.27" position="0 1.17 0" color="#d4698b">
-</a-box>
-<a-entity class="limb" position="-0.32 1.46 0" animation="property: rotation; from: 17 0 0; to: -17 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.13" height="0.72" depth="0.15" position="0 -0.36 0" color="#d4698b">
-</a-box>
-</a-entity>
-<a-entity class="limb" position="0.32 1.46 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.13" height="0.72" depth="0.15" position="0 -0.36 0" color="#d4698b">
-</a-box>
-</a-entity>
-<a-box width="0.32" height="0.34" depth="0.32" position="0 1.72 0" color="#c68850" >
-</a-box>
-<a-box width="0.34" height="0.12" depth="0.34" position="0 1.93 0" color="#6e6e6e" >
-</a-box>
+<a-entity class="limb" position="-0.11 0.88 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: leg; seed: 8; c1: #d4698b; c2: #8a7a5a; c3: #3a3f4a"></a-entity></a-entity>
+<a-entity class="limb" position="0.11 0.88 0" animation="property: rotation; from: 24 0 0; to: -24 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: leg; seed: 8; c1: #d4698b; c2: #8a7a5a; c3: #3a3f4a"></a-entity></a-entity>
+<a-entity vmodel="type: person-body; seed: 8; c1: #d4698b; c2: #8a7a5a; c3: #3a3f4a"></a-entity>
+<a-entity class="limb" position="-0.29 1.44 0" animation="property: rotation; from: 17 0 0; to: -17 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: arm; seed: 8; c1: #d4698b; c2: #8a7a5a; c3: #3a3f4a"></a-entity></a-entity>
+<a-entity class="limb" position="0.29 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: arm; seed: 8; c1: #d4698b; c2: #8a7a5a; c3: #3a3f4a"></a-entity></a-entity>
 </a-entity>
 </a-entity>
 </a-entity>
 <a-entity class="mover" data-kind="walk" data-lane="wWm" data-gap="1.7" data-dir="-1" data-span="200" position="-12.97 0.12 100" rotation="0 180 0" data-delay="3900" data-dur="140000" data-fx="-12.97" data-fy="0.12" data-fz="100" data-tx="-12.97" data-ty="0.12" data-tz="-100">
 <a-entity scale="1.00 1.00 1.00">
 <a-entity class="bob" animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
-<a-entity class="limb" position="-0.12 0.86 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.16" height="0.86" depth="0.18" position="0 -0.43 0" color="#3a3f4a">
-</a-box>
-</a-entity>
-<a-entity class="limb" position="0.12 0.86 0" animation="property: rotation; from: 24 0 0; to: -24 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.16" height="0.86" depth="0.18" position="0 -0.43 0" color="#3a3f4a">
-</a-box>
-</a-entity>
-<a-box width="0.48" height="0.66" depth="0.27" position="0 1.17 0" color="#c0504d">
-</a-box>
-<a-entity class="limb" position="-0.32 1.46 0" animation="property: rotation; from: 17 0 0; to: -17 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.13" height="0.72" depth="0.15" position="0 -0.36 0" color="#c0504d">
-</a-box>
-</a-entity>
-<a-entity class="limb" position="0.32 1.46 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.13" height="0.72" depth="0.15" position="0 -0.36 0" color="#c0504d">
-</a-box>
-</a-entity>
-<a-box width="0.32" height="0.34" depth="0.32" position="0 1.72 0" color="#e8b98d" >
-</a-box>
-<a-box width="0.34" height="0.12" depth="0.34" position="0 1.93 0" color="#1c1c1c" >
-</a-box>
+<a-entity class="limb" position="-0.11 0.88 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: leg; seed: 9; c1: #c0504d; c2: #3a3f4a; c3: #2f4a6e"></a-entity></a-entity>
+<a-entity class="limb" position="0.11 0.88 0" animation="property: rotation; from: 24 0 0; to: -24 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: leg; seed: 9; c1: #c0504d; c2: #3a3f4a; c3: #2f4a6e"></a-entity></a-entity>
+<a-entity vmodel="type: person-body; seed: 9; c1: #c0504d; c2: #3a3f4a; c3: #2f4a6e"></a-entity>
+<a-entity class="limb" position="-0.29 1.44 0" animation="property: rotation; from: 17 0 0; to: -17 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: arm; seed: 9; c1: #c0504d; c2: #3a3f4a; c3: #2f4a6e"></a-entity></a-entity>
+<a-entity class="limb" position="0.29 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: arm; seed: 9; c1: #c0504d; c2: #3a3f4a; c3: #2f4a6e"></a-entity></a-entity>
 </a-entity>
 </a-entity>
 </a-entity>
 <a-entity class="mover" data-kind="walk" data-lane="wWp" data-gap="1.7" data-dir="1" data-span="200" position="-12.84 0.12 -100" rotation="0 0 0" data-delay="7800" data-dur="140000" data-fx="-12.84" data-fy="0.12" data-fz="-100" data-tx="-12.84" data-ty="0.12" data-tz="100">
 <a-entity scale="0.97 0.97 0.97">
 <a-entity class="bob" animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
-<a-entity class="limb" position="-0.12 0.86 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.16" height="0.86" depth="0.18" position="0 -0.43 0" color="#3a3f4a">
-</a-box>
-</a-entity>
-<a-entity class="limb" position="0.12 0.86 0" animation="property: rotation; from: 24 0 0; to: -24 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.16" height="0.86" depth="0.18" position="0 -0.43 0" color="#3a3f4a">
-</a-box>
-</a-entity>
-<a-box width="0.48" height="0.66" depth="0.27" position="0 1.17 0" color="#3f6fb5">
-</a-box>
-<a-entity class="limb" position="-0.32 1.46 0" animation="property: rotation; from: 17 0 0; to: -17 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.13" height="0.72" depth="0.15" position="0 -0.36 0" color="#3f6fb5">
-</a-box>
-</a-entity>
-<a-entity class="limb" position="0.32 1.46 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.13" height="0.72" depth="0.15" position="0 -0.36 0" color="#3f6fb5">
-</a-box>
-</a-entity>
-<a-box width="0.32" height="0.34" depth="0.32" position="0 1.72 0" color="#d9a066" >
-</a-box>
-<a-box width="0.34" height="0.12" depth="0.34" position="0 1.93 0" color="#1c1c1c" >
-</a-box>
+<a-entity class="limb" position="-0.11 0.88 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: leg; seed: 10; c1: #3f6fb5; c2: #3a3f4a; c3: #5a4a3a"></a-entity></a-entity>
+<a-entity class="limb" position="0.11 0.88 0" animation="property: rotation; from: 24 0 0; to: -24 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: leg; seed: 10; c1: #3f6fb5; c2: #3a3f4a; c3: #5a4a3a"></a-entity></a-entity>
+<a-entity vmodel="type: person-body; seed: 10; c1: #3f6fb5; c2: #3a3f4a; c3: #5a4a3a"></a-entity>
+<a-entity class="limb" position="-0.29 1.44 0" animation="property: rotation; from: 17 0 0; to: -17 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: arm; seed: 10; c1: #3f6fb5; c2: #3a3f4a; c3: #5a4a3a"></a-entity></a-entity>
+<a-entity class="limb" position="0.29 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: arm; seed: 10; c1: #3f6fb5; c2: #3a3f4a; c3: #5a4a3a"></a-entity></a-entity>
 </a-entity>
 </a-entity>
 </a-entity>
 <a-entity class="mover" data-kind="walk" data-lane="wEp" data-gap="1.7" data-dir="1" data-span="200" position="13.41 0.12 -100" rotation="0 0 0" data-delay="5200" data-dur="140000" data-fx="13.41" data-fy="0.12" data-fz="-100" data-tx="13.41" data-ty="0.12" data-tz="100">
 <a-entity scale="0.95 0.95 0.95">
 <a-entity class="bob" animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
-<a-entity class="limb" position="-0.12 0.86 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.16" height="0.86" depth="0.18" position="0 -0.43 0" color="#3a3f4a">
-</a-box>
-</a-entity>
-<a-entity class="limb" position="0.12 0.86 0" animation="property: rotation; from: 24 0 0; to: -24 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.16" height="0.86" depth="0.18" position="0 -0.43 0" color="#3a3f4a">
-</a-box>
-</a-entity>
-<a-box width="0.48" height="0.66" depth="0.27" position="0 1.17 0" color="#e0a83c">
-</a-box>
-<a-entity class="limb" position="-0.32 1.46 0" animation="property: rotation; from: 17 0 0; to: -17 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.13" height="0.72" depth="0.15" position="0 -0.36 0" color="#e0a83c">
-</a-box>
-</a-entity>
-<a-entity class="limb" position="0.32 1.46 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.13" height="0.72" depth="0.15" position="0 -0.36 0" color="#e0a83c">
-</a-box>
-</a-entity>
-<a-box width="0.32" height="0.34" depth="0.32" position="0 1.72 0" color="#a06844" >
-</a-box>
-<a-box width="0.34" height="0.12" depth="0.34" position="0 1.93 0" color="#6e6e6e" >
-</a-box>
+<a-entity class="limb" position="-0.11 0.88 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: leg; seed: 11; c1: #e0a83c; c2: #2f4a6e; c3: #6b6f78"></a-entity></a-entity>
+<a-entity class="limb" position="0.11 0.88 0" animation="property: rotation; from: 24 0 0; to: -24 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: leg; seed: 11; c1: #e0a83c; c2: #2f4a6e; c3: #6b6f78"></a-entity></a-entity>
+<a-entity vmodel="type: person-body; seed: 11; c1: #e0a83c; c2: #2f4a6e; c3: #6b6f78"></a-entity>
+<a-entity class="limb" position="-0.29 1.44 0" animation="property: rotation; from: 17 0 0; to: -17 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: arm; seed: 11; c1: #e0a83c; c2: #2f4a6e; c3: #6b6f78"></a-entity></a-entity>
+<a-entity class="limb" position="0.29 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: arm; seed: 11; c1: #e0a83c; c2: #2f4a6e; c3: #6b6f78"></a-entity></a-entity>
 </a-entity>
 </a-entity>
 </a-entity>
 <a-entity class="mover" data-kind="walk" data-lane="wEm" data-gap="1.7" data-dir="-1" data-span="200" position="14.14 0.12 100" rotation="0 180 0" data-delay="9100" data-dur="140000" data-fx="14.14" data-fy="0.12" data-fz="100" data-tx="14.14" data-ty="0.12" data-tz="-100">
 <a-entity scale="0.99 0.99 0.99">
 <a-entity class="bob" animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
-<a-entity class="limb" position="-0.12 0.86 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.16" height="0.86" depth="0.18" position="0 -0.43 0" color="#3a3f4a">
-</a-box>
-</a-entity>
-<a-entity class="limb" position="0.12 0.86 0" animation="property: rotation; from: 24 0 0; to: -24 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.16" height="0.86" depth="0.18" position="0 -0.43 0" color="#3a3f4a">
-</a-box>
-</a-entity>
-<a-box width="0.48" height="0.66" depth="0.27" position="0 1.17 0" color="#e0a83c">
-</a-box>
-<a-entity class="limb" position="-0.32 1.46 0" animation="property: rotation; from: 17 0 0; to: -17 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.13" height="0.72" depth="0.15" position="0 -0.36 0" color="#e0a83c">
-</a-box>
-</a-entity>
-<a-entity class="limb" position="0.32 1.46 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.13" height="0.72" depth="0.15" position="0 -0.36 0" color="#e0a83c">
-</a-box>
-</a-entity>
-<a-box width="0.32" height="0.34" depth="0.32" position="0 1.72 0" color="#a06844" >
-</a-box>
-<a-box width="0.34" height="0.12" depth="0.34" position="0 1.93 0" color="#26221f" >
-</a-box>
+<a-entity class="limb" position="-0.11 0.88 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: leg; seed: 12; c1: #e0a83c; c2: #5a4a3a; c3: #1f2a3a"></a-entity></a-entity>
+<a-entity class="limb" position="0.11 0.88 0" animation="property: rotation; from: 24 0 0; to: -24 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: leg; seed: 12; c1: #e0a83c; c2: #5a4a3a; c3: #1f2a3a"></a-entity></a-entity>
+<a-entity vmodel="type: person-body; seed: 12; c1: #e0a83c; c2: #5a4a3a; c3: #1f2a3a"></a-entity>
+<a-entity class="limb" position="-0.29 1.44 0" animation="property: rotation; from: 17 0 0; to: -17 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: arm; seed: 12; c1: #e0a83c; c2: #5a4a3a; c3: #1f2a3a"></a-entity></a-entity>
+<a-entity class="limb" position="0.29 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: arm; seed: 12; c1: #e0a83c; c2: #5a4a3a; c3: #1f2a3a"></a-entity></a-entity>
 </a-entity>
 </a-entity>
 </a-entity>
 <a-entity class="mover" data-kind="walk" data-lane="wWm" data-gap="1.7" data-dir="-1" data-span="200" position="-13.69 0.12 100" rotation="0 180 0" data-delay="6500" data-dur="140000" data-fx="-13.69" data-fy="0.12" data-fz="100" data-tx="-13.69" data-ty="0.12" data-tz="-100">
 <a-entity scale="0.99 0.99 0.99">
 <a-entity class="bob" animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
-<a-entity class="limb" position="-0.12 0.86 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.16" height="0.86" depth="0.18" position="0 -0.43 0" color="#3a3f4a">
-</a-box>
-</a-entity>
-<a-entity class="limb" position="0.12 0.86 0" animation="property: rotation; from: 24 0 0; to: -24 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.16" height="0.86" depth="0.18" position="0 -0.43 0" color="#3a3f4a">
-</a-box>
-</a-entity>
-<a-box width="0.48" height="0.66" depth="0.27" position="0 1.17 0" color="#d4698b">
-</a-box>
-<a-entity class="limb" position="-0.32 1.46 0" animation="property: rotation; from: 17 0 0; to: -17 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.13" height="0.72" depth="0.15" position="0 -0.36 0" color="#d4698b">
-</a-box>
-</a-entity>
-<a-entity class="limb" position="0.32 1.46 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.13" height="0.72" depth="0.15" position="0 -0.36 0" color="#d4698b">
-</a-box>
-</a-entity>
-<a-box width="0.32" height="0.34" depth="0.32" position="0 1.72 0" color="#c68850" >
-</a-box>
-<a-box width="0.34" height="0.12" depth="0.34" position="0 1.93 0" color="#4a3423" >
-</a-box>
+<a-entity class="limb" position="-0.11 0.88 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: leg; seed: 13; c1: #d4698b; c2: #6b6f78; c3: #8a7a5a"></a-entity></a-entity>
+<a-entity class="limb" position="0.11 0.88 0" animation="property: rotation; from: 24 0 0; to: -24 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: leg; seed: 13; c1: #d4698b; c2: #6b6f78; c3: #8a7a5a"></a-entity></a-entity>
+<a-entity vmodel="type: person-body; seed: 13; c1: #d4698b; c2: #6b6f78; c3: #8a7a5a"></a-entity>
+<a-entity class="limb" position="-0.29 1.44 0" animation="property: rotation; from: 17 0 0; to: -17 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: arm; seed: 13; c1: #d4698b; c2: #6b6f78; c3: #8a7a5a"></a-entity></a-entity>
+<a-entity class="limb" position="0.29 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: arm; seed: 13; c1: #d4698b; c2: #6b6f78; c3: #8a7a5a"></a-entity></a-entity>
 </a-entity>
 </a-entity>
 </a-entity>
 <a-entity class="mover" data-kind="walk" data-lane="wWp" data-gap="1.7" data-dir="1" data-span="200" position="-14.16 0.12 -100" rotation="0 0 0" data-delay="10400" data-dur="140000" data-fx="-14.16" data-fy="0.12" data-fz="-100" data-tx="-14.16" data-ty="0.12" data-tz="100">
 <a-entity scale="1.03 1.03 1.03">
 <a-entity class="bob" animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
-<a-entity class="limb" position="-0.12 0.86 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.16" height="0.86" depth="0.18" position="0 -0.43 0" color="#3a3f4a">
-</a-box>
-</a-entity>
-<a-entity class="limb" position="0.12 0.86 0" animation="property: rotation; from: 24 0 0; to: -24 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.16" height="0.86" depth="0.18" position="0 -0.43 0" color="#3a3f4a">
-</a-box>
-</a-entity>
-<a-box width="0.48" height="0.66" depth="0.27" position="0 1.17 0" color="#4d9e57">
-</a-box>
-<a-entity class="limb" position="-0.32 1.46 0" animation="property: rotation; from: 17 0 0; to: -17 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.13" height="0.72" depth="0.15" position="0 -0.36 0" color="#4d9e57">
-</a-box>
-</a-entity>
-<a-entity class="limb" position="0.32 1.46 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.13" height="0.72" depth="0.15" position="0 -0.36 0" color="#4d9e57">
-</a-box>
-</a-entity>
-<a-box width="0.32" height="0.34" depth="0.32" position="0 1.72 0" color="#d9a066" >
-</a-box>
-<a-box width="0.34" height="0.12" depth="0.34" position="0 1.93 0" color="#26221f" >
-</a-box>
+<a-entity class="limb" position="-0.11 0.88 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: leg; seed: 14; c1: #4d9e57; c2: #1f2a3a; c3: #3a3f4a"></a-entity></a-entity>
+<a-entity class="limb" position="0.11 0.88 0" animation="property: rotation; from: 24 0 0; to: -24 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: leg; seed: 14; c1: #4d9e57; c2: #1f2a3a; c3: #3a3f4a"></a-entity></a-entity>
+<a-entity vmodel="type: person-body; seed: 14; c1: #4d9e57; c2: #1f2a3a; c3: #3a3f4a"></a-entity>
+<a-entity class="limb" position="-0.29 1.44 0" animation="property: rotation; from: 17 0 0; to: -17 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: arm; seed: 14; c1: #4d9e57; c2: #1f2a3a; c3: #3a3f4a"></a-entity></a-entity>
+<a-entity class="limb" position="0.29 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: arm; seed: 14; c1: #4d9e57; c2: #1f2a3a; c3: #3a3f4a"></a-entity></a-entity>
 </a-entity>
 </a-entity>
 </a-entity>
 <a-entity class="mover" data-kind="bike" data-lane="sbEm" data-gap="3" data-dir="-1" data-span="260" position="14.7 0.12 130" rotation="0 180 0" data-delay="0" data-dur="60357.14" data-fx="14.7" data-fy="0.12" data-fz="130" data-tx="14.7" data-ty="0.12" data-tz="-130">
-<a-cylinder radius="0.05" height="0.75" position="-0.28 0.62 0" color="#333a44" rotation="20 0 0">
-</a-cylinder>
-<a-cylinder radius="0.05" height="0.8" position="0.3 0.6 0" color="#333a44" rotation="-18 0 0">
-</a-cylinder>
-<a-box width="0.06" height="0.06" depth="0.62" position="0 0.78 0" color="#333a44" >
-</a-box>
-<a-box width="0.5" height="0.05" depth="0.08" position="0 1.02 0.34" color="#333a44" >
-</a-box>
-<a-box width="0.34" height="0.05" depth="0.16" position="0 0.98 -0.3" color="#22262e" >
-</a-box>
-<a-box width="0.3" height="0.05" depth="0.05" position="0 0.37 0" color="#22262e" >
-</a-box>
-<a-entity position="0 0.37 0.52" class="spin" data-r="0.34" animation="property: rotation; from: 0 0 0; to: 360 0 0; dur: 480; loop: true; easing: linear">
-<a-cylinder radius="0.34" height="0.07" radial-segments="8" rotation="0 0 90" color="#22262e">
-</a-cylinder>
-<a-cylinder radius="0.13" height="0.09" radial-segments="8" rotation="0 0 90" color="#8a8f96">
-</a-cylinder>
-</a-entity>
-<a-entity position="0 0.37 -0.52" class="spin" data-r="0.34" animation="property: rotation; from: 0 0 0; to: 360 0 0; dur: 480; loop: true; easing: linear">
-<a-cylinder radius="0.34" height="0.07" radial-segments="8" rotation="0 0 90" color="#22262e">
-</a-cylinder>
-<a-cylinder radius="0.13" height="0.09" radial-segments="8" rotation="0 0 90" color="#8a8f96">
-</a-cylinder>
-</a-entity>
-<a-entity class="limb" position="-0.12 0.95 0" animation="property: rotation; from: -18 0 0; to: 18 0 0; dur: 300; dir: alternate; loop: true">
-<a-box width="0.13" height="0.62" depth="0.15" position="0 -0.3 0" color="#3a3f4a">
-</a-box>
-</a-entity>
-<a-entity class="limb" position="0.12 0.95 0" animation="property: rotation; from: 18 0 0; to: -18 0 0; dur: 300; dir: alternate; loop: true">
-<a-box width="0.13" height="0.62" depth="0.15" position="0 -0.3 0" color="#3a3f4a">
-</a-box>
-</a-entity>
-<a-box width="0.42" height="0.58" depth="0.23" position="0 1.32 0.02" color="#7a5fb0" rotation="12 0 0">
-</a-box>
-<a-box width="0.1" height="0.55" depth="0.12" position="-0.27 1.35 0.22" color="#7a5fb0" rotation="55 0 0">
-</a-box>
-<a-box width="0.1" height="0.55" depth="0.12" position="0.27 1.35 0.22" color="#7a5fb0" rotation="55 0 0">
-</a-box>
-<a-box width="0.32" height="0.34" depth="0.32" position="0 1.84 0.05" color="#d9a066" >
-</a-box>
-<a-box width="0.34" height="0.12" depth="0.34" position="0 2.04 0.05" color="#7a4a2f" >
-</a-box>
+<a-entity vmodel="type: bike-frame; c1: #2f7d6b"></a-entity>
+<a-entity position="0 0.37 0.52" class="spin" data-r="0.34" animation="property: rotation; from: 0 0 0; to: 360 0 0; dur: 480; loop: true; easing: linear"><a-entity vmodel="type: bike-wheel"></a-entity></a-entity>
+<a-entity position="0 0.37 -0.52" class="spin" data-r="0.34" animation="property: rotation; from: 0 0 0; to: 360 0 0; dur: 480; loop: true; easing: linear"><a-entity vmodel="type: bike-wheel"></a-entity></a-entity>
+<a-entity class="limb" position="-0.1 1.12 -0.24" animation="property: rotation; from: -18 0 0; to: 18 0 0; dur: 300; dir: alternate; loop: true"><a-entity vmodel="type: bike-leg; seed: 20; c1: #7a5fb0; c2: #2f4a6e; c3: #2f4a6e"></a-entity></a-entity>
+<a-entity class="limb" position="0.1 1.12 -0.24" animation="property: rotation; from: 18 0 0; to: -18 0 0; dur: 300; dir: alternate; loop: true"><a-entity vmodel="type: bike-leg; seed: 20; c1: #7a5fb0; c2: #2f4a6e; c3: #2f4a6e"></a-entity></a-entity>
+<a-entity vmodel="type: bike-rider; seed: 20; c1: #7a5fb0; c2: #2f4a6e; c3: #2f4a6e"></a-entity>
 </a-entity>
 <a-entity class="mover crosser" data-kind="walk" data-rot="90" position="-12 0 7" data-delay="0" data-dur="15000" data-fx="-12" data-fy="0" data-fz="7" data-tx="12" data-ty="0" data-tz="7">
 <a-entity class="cinner" rotation="0 90 0">
 <a-entity class="bob" animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
-<a-entity class="limb" position="-0.12 0.86 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.16" height="0.86" depth="0.18" position="0 -0.43 0" color="#3a3f4a">
-</a-box>
-</a-entity>
-<a-entity class="limb" position="0.12 0.86 0" animation="property: rotation; from: 24 0 0; to: -24 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.16" height="0.86" depth="0.18" position="0 -0.43 0" color="#3a3f4a">
-</a-box>
-</a-entity>
-<a-box width="0.48" height="0.66" depth="0.27" position="0 1.17 0" color="#c0504d">
-</a-box>
-<a-entity class="limb" position="-0.32 1.46 0" animation="property: rotation; from: 17 0 0; to: -17 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.13" height="0.72" depth="0.15" position="0 -0.36 0" color="#c0504d">
-</a-box>
-</a-entity>
-<a-entity class="limb" position="0.32 1.46 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.13" height="0.72" depth="0.15" position="0 -0.36 0" color="#c0504d">
-</a-box>
-</a-entity>
-<a-box width="0.32" height="0.34" depth="0.32" position="0 1.72 0" color="#d9a066" >
-</a-box>
-<a-box width="0.34" height="0.12" depth="0.34" position="0 1.93 0" color="#6e6e6e" >
-</a-box>
-<a-box width="0.36" height="0.46" depth="0.17" position="0 1.2 -0.22" color="#31517d">
-</a-box>
+<a-entity class="limb" position="-0.11 0.88 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: leg; seed: 15; c1: #c0504d; c2: #8a7a5a; c3: #3a3f4a"></a-entity></a-entity>
+<a-entity class="limb" position="0.11 0.88 0" animation="property: rotation; from: 24 0 0; to: -24 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: leg; seed: 15; c1: #c0504d; c2: #8a7a5a; c3: #3a3f4a"></a-entity></a-entity>
+<a-entity vmodel="type: person-body; seed: 15; c1: #c0504d; c2: #8a7a5a; c3: #3a3f4a; pack: #31517d"></a-entity>
+<a-entity class="limb" position="-0.29 1.44 0" animation="property: rotation; from: 17 0 0; to: -17 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: arm; seed: 15; c1: #c0504d; c2: #8a7a5a; c3: #3a3f4a"></a-entity></a-entity>
+<a-entity class="limb" position="0.29 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: arm; seed: 15; c1: #c0504d; c2: #8a7a5a; c3: #3a3f4a"></a-entity></a-entity>
 </a-entity>
 </a-entity>
 </a-entity>
 <a-entity class="mover crosser" data-kind="walk" data-rot="-90" position="12 0 7" data-delay="4000" data-dur="16500" data-fx="12" data-fy="0" data-fz="7" data-tx="-12" data-ty="0" data-tz="7">
 <a-entity class="cinner" rotation="0 -90 0">
 <a-entity class="bob" animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
-<a-entity class="limb" position="-0.12 0.86 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.16" height="0.86" depth="0.18" position="0 -0.43 0" color="#3a3f4a">
-</a-box>
-</a-entity>
-<a-entity class="limb" position="0.12 0.86 0" animation="property: rotation; from: 24 0 0; to: -24 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.16" height="0.86" depth="0.18" position="0 -0.43 0" color="#3a3f4a">
-</a-box>
-</a-entity>
-<a-box width="0.48" height="0.66" depth="0.27" position="0 1.17 0" color="#d4698b">
-</a-box>
-<a-entity class="limb" position="-0.32 1.46 0" animation="property: rotation; from: 17 0 0; to: -17 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.13" height="0.72" depth="0.15" position="0 -0.36 0" color="#d4698b">
-</a-box>
-</a-entity>
-<a-entity class="limb" position="0.32 1.46 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true">
-<a-box width="0.13" height="0.72" depth="0.15" position="0 -0.36 0" color="#d4698b">
-</a-box>
-</a-entity>
-<a-box width="0.32" height="0.34" depth="0.32" position="0 1.72 0" color="#c68850" >
-</a-box>
-<a-box width="0.34" height="0.12" depth="0.34" position="0 1.93 0" color="#7a4a2f" >
-</a-box>
+<a-entity class="limb" position="-0.11 0.88 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: leg; seed: 16; c1: #d4698b; c2: #3a3f4a; c3: #2f4a6e"></a-entity></a-entity>
+<a-entity class="limb" position="0.11 0.88 0" animation="property: rotation; from: 24 0 0; to: -24 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: leg; seed: 16; c1: #d4698b; c2: #3a3f4a; c3: #2f4a6e"></a-entity></a-entity>
+<a-entity vmodel="type: person-body; seed: 16; c1: #d4698b; c2: #3a3f4a; c3: #2f4a6e"></a-entity>
+<a-entity class="limb" position="-0.29 1.44 0" animation="property: rotation; from: 17 0 0; to: -17 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: arm; seed: 16; c1: #d4698b; c2: #3a3f4a; c3: #2f4a6e"></a-entity></a-entity>
+<a-entity class="limb" position="0.29 1.44 0" animation="property: rotation; from: -17 0 0; to: 17 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: arm; seed: 16; c1: #d4698b; c2: #3a3f4a; c3: #2f4a6e"></a-entity></a-entity>
 </a-entity>
 </a-entity>
 </a-entity>
 <a-box width="3.4" height="0.09" depth="300" position="18.1 -0.04 0" color="#4c4f55" >
 </a-box>
 <a-entity class="mover" data-kind="car" data-lane="cSR" data-gap="7.5" data-dir="-1" data-span="290" position="18.1 0 145" rotation="0 180 0" data-delay="0" data-dur="62142.86" data-fx="18.1" data-fy="0" data-fz="145" data-tx="18.1" data-ty="0" data-tz="-145">
-<a-box width="1.8" height="0.6" depth="4.3" position="0 0.6 0" color="#8a6d3b" >
-</a-box>
-<a-box width="1.66" height="0.6" depth="0.92" position="0 1.18 0.3" color="#bfe3ec" >
-</a-box>
-<a-box width="1.66" height="0.6" depth="0.92" position="0 1.18 -0.8" color="#bfe3ec" >
-</a-box>
-<a-box width="1.74" height="0.13" depth="2.2" position="0 1.54 -0.25" color="#8a6d3b" >
-</a-box>
-<a-box width="0.1" height="0.09" depth="0.16" position="-1 1.12 1.35" color="#22262e" >
-</a-box>
-<a-box width="0.1" height="0.09" depth="0.16" position="1 1.12 1.35" color="#22262e" >
-</a-box>
-<a-box width="0.52" height="0.14" depth="0.04" position="0 0.52 2.18" color="#f5f5f0" >
-</a-box>
-<a-box width="0.52" height="0.14" depth="0.04" position="0 0.52 -2.18" color="#f5f5f0" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 2.16" color="#fff6c9" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 2.16" color="#fff6c9" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 -2.16" color="#e0483e" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 -2.16" color="#e0483e" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 -1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 -1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 1.45" color="#1c1c22" >
-</a-box>
+<a-entity vmodel="type: car; seed: 18; style: van; c1: #8a6d3b"></a-entity>
 </a-entity>
 <a-entity class="mover" data-kind="car" data-lane="cSR" data-gap="7.5" data-dir="-1" data-span="290" position="18.1 0 145" rotation="0 180 0" data-delay="31071.43" data-dur="66285.71" data-fx="18.1" data-fy="0" data-fz="145" data-tx="18.1" data-ty="0" data-tz="-145">
-<a-box width="1.8" height="0.6" depth="4.3" position="0 0.6 0" color="#1f3a6e" >
-</a-box>
-<a-box width="1.66" height="0.6" depth="0.92" position="0 1.18 0.3" color="#bfe3ec" >
-</a-box>
-<a-box width="1.66" height="0.6" depth="0.92" position="0 1.18 -0.8" color="#bfe3ec" >
-</a-box>
-<a-box width="1.74" height="0.13" depth="2.2" position="0 1.54 -0.25" color="#1f3a6e" >
-</a-box>
-<a-box width="0.1" height="0.09" depth="0.16" position="-1 1.12 1.35" color="#22262e" >
-</a-box>
-<a-box width="0.1" height="0.09" depth="0.16" position="1 1.12 1.35" color="#22262e" >
-</a-box>
-<a-box width="0.52" height="0.14" depth="0.04" position="0 0.52 2.18" color="#f5f5f0" >
-</a-box>
-<a-box width="0.52" height="0.14" depth="0.04" position="0 0.52 -2.18" color="#f5f5f0" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 2.16" color="#fff6c9" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 2.16" color="#fff6c9" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="-0.55 0.68 -2.16" color="#e0483e" >
-</a-box>
-<a-box width="0.32" height="0.15" depth="0.06" position="0.55 0.68 -2.16" color="#e0483e" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 -1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="-0.92 0.3 1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 -1.45" color="#1c1c22" >
-</a-box>
-<a-box width="0.26" height="0.6" depth="0.6" position="0.92 0.3 1.45" color="#1c1c22" >
-</a-box>
+<a-entity vmodel="type: car; seed: 19; style: sedan; c1: #1f3a6e"></a-entity>
 </a-entity>
 <a-box width="2" height="0.36" depth="16" position="0 0.18 -120" color="#9aa0a4" >
 </a-box>
