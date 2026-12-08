@@ -107,7 +107,7 @@ max-height: min(48dvh, 430px); padding:12px; border-radius:13px;
 <div id="ui">
 <button id="uiMin" type="button" aria-label="パネルを最小化">－</button>
 <h1>街の通り VR</h1>
-<p class="sub">街の通りをブロック状に再現</p>
+<p class="sub">街の通りをブロック状に再現（横断歩道まわりの実験エリア。広い世界は ?free）</p>
 <select id="locSel"><option value="0" selected>街の通り</option></select>
 <div id="nav"><button id="prevBtn" type="button">◀ 前の地点</button><button id="nextBtn" type="button">次の地点 ▶</button></div>
 <div id="feat"></div>
@@ -8186,7 +8186,7 @@ $('sun').setAttribute('light',{intensity:t.sun,color:t.sc});
 }
 drawSky(TOD[0].top,TOD[0].hor);
 $('todSel').addEventListener('change',function(){ setTOD(+this.value); });
-$('fogChk').addEventListener('change',function(){ sceneEl.setAttribute('fog','far',this.checked?170:3000); });
+$('fogChk').addEventListener('change',function(){ var A=window.__AREA; sceneEl.setAttribute('fog','far',this.checked?(A?A.fogFar:170):3000); });
 
 /* ===== 表示の切り替え（設定パネル「表示」グループ） ===== */
 var visHidden = new Set();
@@ -8954,6 +8954,85 @@ document.addEventListener('DOMContentLoaded', function(){ try{ applyVoxel(); }ca
 
 </script>
 <script>
+/* ===== 実験エリア：横断歩道（z=7）の前後約50mだけを使う =====
+   - エリアから遠い建物・街路樹などを外して描画を軽くする（道路そのものは残す）
+   - 車・自転車・歩行者の走る区間をエリア内（前後48m）に縮め、同じ速度のまま通過の頻度を上げる
+   - 霧を近くして、エリアの外が見えないようにする
+   - 被験者（カメラ）は横断歩道の前後15m・左右24mの外へ出られない。境界は地面の黄黒線で示す
+   - エリアの外にいるモビリティは隠し、計測ログにも記録しない
+   URLに ?free を付けると従来の広い世界（制限なし）になる。 */
+(function(){
+  if (new URLSearchParams(location.search).has('free')) { window.__AREA = null; return; }
+  var A = window.__AREA = {zc: 7, keep: 48, show: 42, walk: 15, xmax: 24, fogNear: 15, fogFar: 40};
+  var sceneEl = document.querySelector('a-scene');
+  function mk(parent, attrs){ var e = document.createElement('a-box'); for (var k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; }
+  // 地面の境界線（黄黒の縞）。歩道・側道の上だけに引き、車道には引かない
+  function boundaryLine(L, z){
+    [[11.5, 24], [-24, -11.5]].forEach(function(r){
+      for (var x = r[0], i = 0; x < r[1] - 0.01; x += 0.5, i++) {
+        mk(L, {width: 0.5, height: 0.03, depth: 0.25, position: (x + 0.25) + ' 0.14 ' + z, color: i % 2 ? '#222222' : '#f2c230', 'class': 'area-line'});
+      }
+    });
+  }
+  function setup(){
+    var L = document.getElementById('loc0'); if (!L) return;
+    var removed = 0;
+    [].slice.call(L.children).forEach(function(k){
+      if (!k.object3D || k.classList.contains('mover') || k.classList.contains('cloud')) return;
+      var b = new THREE.Box3().setFromObject(k.object3D);
+      if (b.isEmpty() || !isFinite(b.min.z)) return;
+      var near = (b.min.z <= A.zc && b.max.z >= A.zc) ? 0 : Math.min(Math.abs(b.min.z - A.zc), Math.abs(b.max.z - A.zc));
+      if (near > A.keep) { k.parentNode.removeChild(k); removed++; }
+    });
+    A.removed = removed;
+    // 移動区間をエリア内に縮める（速度は変えない）
+    [].slice.call(L.querySelectorAll('.mover')).forEach(function(el){
+      if (el.classList.contains('crosser')) return;
+      var fz = +el.getAttribute('data-fz'), tz = +el.getAttribute('data-tz'), dur = +el.getAttribute('data-dur');
+      if (!dur || fz === tz) return;
+      var dir = tz > fz ? 1 : -1, nf = A.zc - dir * A.keep, nt = A.zc + dir * A.keep;
+      if (Math.abs(tz - fz) <= Math.abs(nt - nf)) return;
+      el.setAttribute('data-dur', Math.round(dur * Math.abs(nt - nf) / Math.abs(tz - fz)));
+      el.setAttribute('data-fz', nf); el.setAttribute('data-tz', nt);
+      el.setAttribute('data-span', 2 * A.keep);
+    });
+    boundaryLine(L, A.zc - A.walk);
+    boundaryLine(L, A.zc + A.walk);
+    sceneEl.setAttribute('fog', {near: A.fogNear, far: A.fogFar});
+    requestAnimationFrame(loop);
+  }
+  function allowed(el){
+    var v = el.getAttribute('visible'); if (v === false || v === 'false') return false;
+    var kind = el.getAttribute('data-kind'), id = (kind === 'car') ? 'vCars' : 'vPeople';
+    var c = document.getElementById(id); return !c || c.checked;
+  }
+  var camV = null;
+  function loop(){
+    requestAnimationFrame(loop);
+    try {
+      // エリア外のモビリティを隠す
+      var mvs = document.querySelectorAll('#loc0 .mover');
+      for (var i = 0; i < mvs.length; i++) {
+        var el = mvs[i]; if (!el.object3D) continue;
+        var out = Math.abs(el.object3D.position.z - A.zc) > A.show;
+        if (out) { el.__areaOut = true; if (el.object3D.visible) el.object3D.visible = false; }
+        else if (el.__areaOut) { el.__areaOut = false; el.object3D.visible = allowed(el); }
+      }
+      // 被験者をエリア内にとどめる
+      var rig = document.getElementById('rig'), cam = document.getElementById('cam');
+      if (!rig || !cam || !cam.object3D) return;
+      if (!camV) camV = new THREE.Vector3();
+      cam.object3D.getWorldPosition(camV);
+      var dz = 0, dx = 0, z0 = A.zc - A.walk, z1 = A.zc + A.walk;
+      if (camV.z < z0) dz = z0 - camV.z; else if (camV.z > z1) dz = z1 - camV.z;
+      if (camV.x < -A.xmax) dx = -A.xmax - camV.x; else if (camV.x > A.xmax) dx = A.xmax - camV.x;
+      if (dx || dz) { rig.object3D.position.x += dx; rig.object3D.position.z += dz; }
+    } catch (e) { console.error('実験エリア:', e); }
+  }
+  if (sceneEl.hasLoaded) setup(); else sceneEl.addEventListener('loaded', setup, {once: true});
+})();
+</script>
+<script>
 // 計測ロガー v2（2026-12-07 樋笠先生の指示メールへの対応）
 // ベースは先生の計測コード（CodePen_VR.docx掲載の全文）で、頭部トラッキングの
 // 記録方式・パネル・自動開始/終了・CSV保存はそのまま。
@@ -9107,6 +9186,7 @@ document.addEventListener('DOMContentLoaded', function(){ try{ applyVoxel(); }ca
     const out = [];
     document.querySelectorAll('a-scene .mover').forEach(el => {
       if (!el.object3D) return;
+      if (el.__areaOut) return; // 実験エリアの外にいるモビリティは記録しない
       let info = mobInfo.get(el);
       if (!info) {
         const kk = kindOf(el);
