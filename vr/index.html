@@ -129,7 +129,7 @@ max-height: min(48dvh, 430px); padding:12px; border-radius:13px;
 <div class="setting-group">
 <h2>信号サイクル</h2>
 <div class="sl"><label for="sG">青信号</label><input type="range" id="sG" min="2" max="20" step="0.2" value="5.2"><output id="vG">5.2秒</output></div>
-<div class="sl"><label for="sR">赤信号</label><input type="range" id="sR" min="2" max="20" step="0.2" value="5.2"><output id="vR">5.2秒</output></div>
+<div class="sl"><label for="sR">赤信号（車）</label><input type="range" id="sR" min="2" max="30" step="0.2" value="14"><output id="vR">14.0秒</output></div>
 </div>
 <div class="setting-group environment-group">
 <h2>環境</h2>
@@ -865,6 +865,20 @@ AFRAME.registerComponent('vmodel', {
 </a-box>
 <a-box class="sg" width="0.24" height="0.24" depth="0.24" position="0 2.98 0.17" color="#1d5728">
 </a-box>
+</a-entity>
+<a-entity class="ped-signal" position="12.6 0.12 9.5" rotation="0 -90 0">
+<a-cylinder radius="0.06" height="2.75" position="0 1.37 0" color="#3a3f44"></a-cylinder>
+<a-box width="0.42" height="0.8" depth="0.24" position="0 2.4 0" color="#22262e"></a-box>
+<a-box width="0.46" height="0.04" depth="0.3" position="0 2.82 0.03" color="#22262e"></a-box>
+<a-plane class="pr" width="0.32" height="0.32" position="0 2.6 0.125" color="#333333"></a-plane>
+<a-plane class="pg" width="0.32" height="0.32" position="0 2.2 0.125" color="#333333"></a-plane>
+</a-entity>
+<a-entity class="ped-signal" position="-12.6 0.12 4.5" rotation="0 90 0">
+<a-cylinder radius="0.06" height="2.75" position="0 1.37 0" color="#3a3f44"></a-cylinder>
+<a-box width="0.42" height="0.8" depth="0.24" position="0 2.4 0" color="#22262e"></a-box>
+<a-box width="0.46" height="0.04" depth="0.3" position="0 2.82 0.03" color="#22262e"></a-box>
+<a-plane class="pr" width="0.32" height="0.32" position="0 2.6 0.125" color="#333333"></a-plane>
+<a-plane class="pg" width="0.32" height="0.32" position="0 2.2 0.125" color="#333333"></a-plane>
 </a-entity>
 <a-entity data-bldg="1" data-tex="planks" position="-23.76 0 -142.95">
 <a-box width="15.86" height="10.21" depth="13.52" position="0 5.1 0" color="#ffffff">
@@ -7336,7 +7350,7 @@ AFRAME.registerComponent('vmodel', {
 </a-scene>
 <script>
 var LOCS = [{"name":"街の通り","feat":"側道あり。中央分離帯はコンクリート製と緑化の2種類。コミュニティバス運行"}];
-var cur = 0; var SIG_G = 5200, SIG_R = 5200;
+var cur = 0; var SIG_G = 5200, SIG_R = 14000; // 赤（車）の間に歩行者が24mを渡れる長さ
 function showLoc(i){
 cur = (i + LOCS.length) % LOCS.length;
 for(var k=0;k<LOCS.length;k++){ var e = document.getElementById('loc'+k); if(e) e.setAttribute('visible', k===cur); }
@@ -7354,7 +7368,16 @@ function setLamp(cls, on, onColor, offColor){
 var els = document.querySelectorAll('#loc'+cur+' .'+cls);
 for(var i=0;i<els.length;i++) els[i].setAttribute('color', on? onColor : offColor);
 }
+// phase は「次に切り替える色」を表す（表示中の色：phase=1→青、2→黄、0→赤）。表示中の色は sigLit() で取る
+window.sigLit = function(){ return phase===1 ? 'green' : phase===2 ? 'yellow' : 'red'; };
+window.sigT0 = 0;
+// 歩行者用信号：車が赤の間だけ青。終わり2.5秒は点滅（渡り始めない）
+window.pedState = function(){
+if(window.sigLit()!=='red') return 'stop';
+return (performance.now() - window.sigT0) < SIG_R - 2500 ? 'go' : 'blink';
+};
 function cycleSignal(){
+window.sigT0 = performance.now();
 try{
 if(phase===0){ setLamp('sg',true,'#2bd95f','#1d5728'); setLamp('sy',false,'#ffd60a','#574d1d'); setLamp('sr',false,'#ff3b30','#571d1d'); }
 if(phase===1){ setLamp('sg',false,'#2bd95f','#1d5728'); setLamp('sy',true,'#ffd60a','#574d1d'); }
@@ -7657,7 +7680,7 @@ setInterval(trafficControl,150);
 function signalControl(){
 try{
 var scene=$('loc0'); if(!scene) return;
-var want=(cur===0&&typeof phase!=='undefined'&&phase!==0);
+var want=(cur===0&&typeof phase!=='undefined'&&window.sigLit()!=='green'); // 黄・赤で停止線の手前に止まる
 var els=scene.querySelectorAll('.mover[data-lane]');
 for(var i=0;i<els.length;i++){
 var el=els[i], kind=el.getAttribute('data-kind');
@@ -7722,6 +7745,7 @@ applyYield(vehW, onWest);
 function dangerFor(veh){
 for(var i=0;i<veh.length;i++){
 var el = veh[i];
+var vv = el.getAttribute('visible'); if(vv===false || vv==='false' || el.__areaOut) continue; // 見えていない車は危険に数えない
 if(el.getAttribute('data-yield')==='1' || el.getAttribute('data-sig')==='1' || el.getAttribute('data-stop')==='1' || el.getAttribute('data-busstop')==='1') continue;
 var dir = +(el.getAttribute('data-dir')||0); if(!dir) continue;
 var p = el.getAttribute('position'); if(!p) continue;
@@ -7740,8 +7764,11 @@ var edge = Math.abs(+(c.getAttribute('data-fx')||0)) - 0.5; // 待つのは歩�
 var onSidewalk = Math.abs(p.x) >= edge;
 var danger = (cx[i] >= 0)? dangerE : dangerW;
 var has = c.getAttribute('data-wait')==='1';
-if(onSidewalk && danger && !has) c.setAttribute('data-wait','1');
-else if(has && (!danger || !onSidewalk)) c.removeAttribute('data-wait');
+// 歩道にいる横断者は、歩行者用信号が青（点滅でない）で、近くに車がいないときだけ渡り始める
+var pedStop = window.pedState ? window.pedState()!=='go' : false;
+var should = onSidewalk && (danger || pedStop);
+if(should && !has) c.setAttribute('data-wait','1');
+else if(!should && has) c.removeAttribute('data-wait');
 });
 }catch(e){}
 }
@@ -8224,6 +8251,10 @@ document.addEventListener('DOMContentLoaded', function(){ try{ applyVoxel(); }ca
       el.setAttribute('data-fz', nf); el.setAttribute('data-tz', nt);
       el.setAttribute('data-span', 2 * A.keep);
     });
+    // 出発待ちで隠していた移動体も、エリア内では最初から見せる（見えない車が信号や横断者の判定に混ざらないように）
+    [].slice.call(L.querySelectorAll('.mover')).forEach(function(el){
+      var v = el.getAttribute('visible'); if (v === false || v === 'false') el.setAttribute('visible', true);
+    });
     boundaryLine(L, A.zc - A.walk);
     boundaryLine(L, A.zc + A.walk);
     sceneEl.setAttribute('fog', {near: A.fogNear, far: A.fogFar});
@@ -8261,11 +8292,49 @@ document.addEventListener('DOMContentLoaded', function(){ try{ applyVoxel(); }ca
 })();
 </script>
 <script>
+/* ===== 歩行者用信号の表示（立ち止まる人＝赤、歩く人＝青。青の終わりは点滅） ===== */
+(function(){
+  function pict(id, col, walk){
+    var c = document.createElement('canvas'); c.width = c.height = 64; c.id = id; c.style.display = 'none';
+    var g = c.getContext('2d'); g.fillStyle = '#111'; g.fillRect(0, 0, 64, 64); g.fillStyle = col;
+    g.beginPath(); g.arc(32, 13, 6, 0, Math.PI * 2); g.fill();          // 頭
+    if (walk) {
+      g.fillRect(28, 20, 9, 20);                                         // 胴
+      g.save(); g.translate(30, 39); g.rotate(0.45); g.fillRect(-3, 0, 6, 20); g.restore();   // 脚
+      g.save(); g.translate(35, 39); g.rotate(-0.45); g.fillRect(-3, 0, 6, 20); g.restore();
+      g.save(); g.translate(30, 22); g.rotate(0.6); g.fillRect(-2.5, 0, 5, 14); g.restore();   // 腕
+      g.save(); g.translate(36, 22); g.rotate(-0.6); g.fillRect(-2.5, 0, 5, 14); g.restore();
+    } else {
+      g.fillRect(26, 20, 12, 21); g.fillRect(21, 21, 4, 17); g.fillRect(39, 21, 4, 17);      // 胴・腕
+      g.fillRect(27, 41, 4, 18); g.fillRect(33, 41, 4, 18);                                    // 脚
+    }
+    document.body.appendChild(c);
+  }
+  pict('pedR', '#ff3b30', false); pict('pedG', '#2bd9a0', true);
+  var lamps = [];
+  function setup(){
+    document.querySelectorAll('.pr').forEach(function(e){ e.setAttribute('material', {shader: 'flat', src: '#pedR', color: '#444'}); lamps.push([e, 'r']); });
+    document.querySelectorAll('.pg').forEach(function(e){ e.setAttribute('material', {shader: 'flat', src: '#pedG', color: '#444'}); lamps.push([e, 'g']); });
+    setInterval(update, 100);
+  }
+  var lastKey = '';
+  function update(){
+    if (!window.pedState) return;
+    var st = window.pedState(), blinkOn = Math.floor(performance.now() / 350) % 2 === 0;
+    var gOn = st === 'go' || (st === 'blink' && blinkOn), rOn = st === 'stop';
+    var key = (gOn ? 1 : 0) + '' + (rOn ? 1 : 0); if (key === lastKey) return; lastKey = key;
+    lamps.forEach(function(l){ l[0].setAttribute('material', 'color', (l[1] === 'g' ? gOn : rOn) ? '#ffffff' : '#3a3a3a'); });
+  }
+  var sc = document.querySelector('a-scene');
+  if (sc.hasLoaded) setup(); else sc.addEventListener('loaded', setup, {once: true});
+})();
+</script>
+<script>
 /* ===== 描画の軽量化：動かない物（道路・建物・木など）を材質ごとに1つのメッシュへまとめる =====
    元の要素は隠すだけ（当たり判定用の寸法は残る）。色が変わる信号灯・表示切替の対象・動く物はまとめない。 */
 (function(){
   var sceneEl = document.querySelector('a-scene');
-  var SKIP = '.mover, .cloud, .opt-pole, .opt-rail, .opt-tact, .opt-vend, .opt-shop, .jsign, .sg, .sy, .sr, [animation], [vmodel]';
+  var SKIP = '.mover, .cloud, .opt-pole, .opt-rail, .opt-tact, .opt-vend, .opt-shop, .jsign, .sg, .sy, .sr, .pr, .pg, [animation], [vmodel]';
   function mergeStatic(){
     var L = document.getElementById('loc0'); if (!L || !L.object3D) return;
     try { if (window.__applyVoxel) window.__applyVoxel(); } catch (e) {}
@@ -8598,10 +8667,7 @@ document.addEventListener('DOMContentLoaded', function(){ try{ applyVoxel(); }ca
   const EMPTY25 = Array(25).fill('');
   const EMPTY11 = Array(11).fill('');
   // 信号の状態（locations.js のグローバル phase: 0=青, 1=黄, 2=赤）
-  function sigState() {
-    const p = window.phase;
-    return p === 0 ? 'green' : p === 1 ? 'yellow' : p === 2 ? 'red' : '';
-  }
+  function sigState() { return window.sigLit ? window.sigLit() : ''; } // 車用信号の表示中の色
 
   /* ===== モビリティ記録 ===== */
   const mobInfo = new Map();
