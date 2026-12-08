@@ -8980,6 +8980,109 @@ document.addEventListener('DOMContentLoaded', function(){ try{ applyVoxel(); }ca
     'mob_speed_set_mps','mob_speed_now_mps','mob_dist_head_m','mob_stopped','mob_stop_reason'
   ];
   const rows = [HEADER.slice()];
+
+  /* ===== 本体保存（IndexedDB）：被験者ごとの記録をQuest本体にためて、まとめてCSVに書き出す =====
+     記録は約5秒ごとにCSVテキストの塊（Blob）として保存する。途中でタブが落ちても、それまでの分は残る。
+     書き出しは保存済みのBlobをつなぐだけなので、10人分でもメモリをあまり使わない。 */
+  const store = (() => {
+    const DB = 'vr-measure-log', CH = 'chunks', SE = 'sessions';
+    let dbp = null;
+    function db() {
+      if (!dbp) dbp = new Promise((res, rej) => {
+        const r = indexedDB.open(DB, 1);
+        r.onupgradeneeded = () => {
+          const d = r.result;
+          d.createObjectStore(CH, {autoIncrement: true});
+          d.createObjectStore(SE, {keyPath: 'sid'});
+        };
+        r.onsuccess = () => res(r.result);
+        r.onerror = () => rej(r.error);
+      });
+      return dbp;
+    }
+    // fn が返したオブジェクトを、トランザクション完了後に返す
+    function tx(names, mode, fn) {
+      return db().then(d => new Promise((res, rej) => {
+        const t = d.transaction(names, mode);
+        const out = fn(t);
+        t.oncomplete = () => res(out);
+        t.onerror = t.onabort = () => rej(t.error);
+      }));
+    }
+    try { navigator.storage?.persist?.(); } catch (e) {} // ブラウザに自動削除されにくくする
+    return {
+      append(meta, chunk) {
+        if (!chunk.length) return Promise.resolve();
+        const text = chunk.map(r => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
+        const blob = new Blob([text], {type: 'text/plain'});
+        return tx([CH, SE], 'readwrite', t => {
+          t.objectStore(CH).add({sid: meta.sid, blob});
+          const se = t.objectStore(SE);
+          const g = se.get(meta.sid);
+          g.onsuccess = () => {
+            const cur = g.result || {sid: meta.sid, pid: meta.pid, utc: meta.utc, rows: 0};
+            cur.rows += chunk.length;
+            cur.updated = new Date().toISOString();
+            se.put(cur);
+          };
+        });
+      },
+      sessions() {
+        return tx([SE], 'readonly', t => {
+          const o = {list: []};
+          const r = t.objectStore(SE).getAll();
+          r.onsuccess = () => { o.list = r.result || []; };
+          return o;
+        }).then(o => o.list);
+      },
+      exportBlob() {
+        return tx([CH], 'readonly', t => {
+          const parts = ['\uFEFF' + HEADER.map(csvCell).join(',') + '\r\n'];
+          const c = t.objectStore(CH).openCursor();
+          c.onsuccess = () => {
+            const cur = c.result;
+            if (!cur) return;
+            parts.push(cur.value.blob);
+            cur.continue();
+          };
+          return parts;
+        }).then(parts => new Blob(parts, {type: 'text/csv;charset=utf-8'}));
+      },
+      clear() {
+        return tx([CH, SE], 'readwrite', t => { t.objectStore(CH).clear(); t.objectStore(SE).clear(); });
+      }
+    };
+  })();
+  let current = null;   // 記録中の被験者 {sid, pid, utc}
+  let flushedAt = 1;    // rows のうち本体へ保存済みの位置
+  let flushing = Promise.resolve();
+  function flush() {
+    const chunk = rows.slice(flushedAt).filter(r => r[1] !== 'desktop-check');
+    flushedAt = rows.length;
+    if (!current || !chunk.length) return flushing;
+    const meta = current;
+    flushing = flushing.then(() => store.append(meta, chunk)).catch(e => {
+      console.error('VR logger: 本体保存に失敗', e);
+      window.dispatchEvent(new CustomEvent('vrlog:storeerror'));
+    });
+    return flushing;
+  }
+  function saveBlob(blob, name) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+  function stamp() { return new Date().toISOString().replace(/[:.]/g, '-'); }
+  async function exportAll() {
+    await flush();
+    const list = await store.sessions();
+    if (!list.length) return 0;
+    const blob = await store.exportBlob();
+    saveBlob(blob, 'vr_log_all_' + list.length + 'sessions_' + stamp() + '.csv');
+    return list.length;
+  }
   const csvCell = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
   const num = v => Number.isFinite(v) ? Number(v.toFixed(5)) : '';
   const EMPTY25 = Array(25).fill('');
@@ -9048,6 +9151,10 @@ document.addEventListener('DOMContentLoaded', function(){ try{ applyVoxel(); }ca
     panel.id = 'quest-vr-logger-panel';
     panel.style.cssText = 'position:fixed;top:8px;left:8px;z-index:2147483647;background:#fff;color:#111;padding:10px;border:1px solid #777;border-radius:6px;font:14px sans-serif;max-width:90vw';
     panel.innerHTML = '<label>被験者ID <input value="P001" maxlength="40" style="width:90px"></label> <button type="button">CSV保存</button><div style="margin-top:5px" role="status">VR開始待ち</div>';
+    const acc = document.createElement('div');
+    acc.style.cssText = 'margin-top:8px;padding-top:8px;border-top:1px solid #ccc';
+    acc.innerHTML = '<div data-acc>本体の保存：確認中…</div><div style="margin-top:5px"><button type="button" data-all>まとめてCSV保存</button> <button type="button" data-clear>保存データを消去</button></div>';
+    panel.appendChild(acc);
     document.body.appendChild(panel);
     const input = panel.querySelector('input');
     inputEl = input;
@@ -9066,6 +9173,37 @@ document.addEventListener('DOMContentLoaded', function(){ try{ applyVoxel(); }ca
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 30000);
     });
+
+    // 本体にたまった人数の表示と、まとめて書き出し・消去
+    const accText = acc.querySelector('[data-acc]');
+    const allBtn = acc.querySelector('[data-all]');
+    const clearBtn = acc.querySelector('[data-clear]');
+    async function refreshAcc() {
+      try {
+        const list = await store.sessions();
+        const n = list.length, total = list.reduce((a, x) => a + (x.rows || 0), 0);
+        accText.innerHTML = '本体の保存：<b>' + n + '人分</b>（' + total.toLocaleString() + '行）' +
+          (n >= 10 ? '<br><b style="color:#b45309">10人分たまりました。まとめてCSV保存してください。</b>' : '');
+        allBtn.disabled = clearBtn.disabled = n === 0;
+        window.dispatchEvent(new CustomEvent('vrlog:stored', {detail: {sessions: n, rows: total}}));
+      } catch (e) {
+        accText.textContent = '本体の保存：このブラウザでは使えません';
+        allBtn.disabled = clearBtn.disabled = true;
+      }
+    }
+    window.addEventListener('vrlog:storeerror', () => { accText.textContent = '本体への保存に失敗しました。今回分は「CSV保存」で保存してください。'; });
+    allBtn.addEventListener('click', async () => {
+      allBtn.disabled = true;
+      try { await exportAll(); } finally { refreshAcc(); }
+    });
+    clearBtn.addEventListener('click', async () => {
+      const list = await store.sessions();
+      if (!confirm('本体に保存した ' + list.length + '人分の記録を消去します。先に「まとめてCSV保存」をしましたか？')) return;
+      await flushing;
+      await store.clear();
+      refreshAcc();
+    });
+    refreshAcc();
 
     if (!AFRAME.components[COMPONENT]) AFRAME.registerComponent(COMPONENT, {
       init() {
@@ -9090,7 +9228,9 @@ document.addEventListener('DOMContentLoaded', function(){ try{ applyVoxel(); }ca
         this.session = null; this.ref = null;
         input.disabled = false;
         button.disabled = rows.length < 2;
-        status.textContent = '記録終了：累計 ' + (rows.length-1) + ' 行。CSV保存を押してください。';
+        status.textContent = '記録終了：今回 ' + (rows.length-1) + ' 行（本体にも保存）。「CSV保存」は今回の1人分です。';
+        flush().then(refreshAcc);
+        current = null;
         window.dispatchEvent(new CustomEvent('vrlog:finished', {detail: {count: rows.length - 1}}));
       },
       tick() {
@@ -9109,10 +9249,15 @@ document.addEventListener('DOMContentLoaded', function(){ try{ applyVoxel(); }ca
           this.utc = new Date().toISOString();
           this.start = performance.now(); this.next = this.start;
           this.epoch = 0; this.ref = null;
+          // 1人ごとに画面上の記録を空にして始める（前の人の分は本体に保存済み）
+          rows.length = 1; flushedAt = 1;
+          current = {sid: this.sid, pid: this.pid, utc: this.utc};
+          this.lastFlush = this.start;
           input.disabled = true; button.disabled = true;
           status.textContent = 'VR記録中';
         }
         const now = performance.now();
+        if (now - this.lastFlush > 5000) { this.lastFlush = now; flush(); }
         if (now < this.next) return;
         this.next += (Math.floor((now-this.next)/PERIOD)+1)*PERIOD;
         const ref = xr.getReferenceSpace?.();
@@ -9182,7 +9327,7 @@ document.addEventListener('DOMContentLoaded', function(){ try{ applyVoxel(); }ca
   /* ===== PC確認用: デスクトップで1回分だけ記録する ===== */
   const bootAt = performance.now();
   window.__vrLogger = {
-    rows,
+    rows, store, exportAll,
     toCSV() {
       return '\uFEFF' + rows.map(r => r.map(csvCell).join(',')).join('\r\n');
     },
@@ -9235,11 +9380,20 @@ document.addEventListener('DOMContentLoaded', function(){ try{ applyVoxel(); }ca
       '<div style="font-size:16px;opacity:.9">累計 ' + count + ' 行を記録しました</div>' +
       '<a id="me-dl" href="' + blobUrl + '" download="' + fname + '" style="font-size:20px;font-weight:700;padding:16px 34px;border-radius:10px;background:#2e9e5b;color:#fff;text-decoration:none">CSVをダウンロード</a>' +
       '<a id="me-open" href="' + blobUrl + '" target="_blank" rel="noopener" style="font-size:14px;padding:10px 18px;border:1px solid #6b7f9e;border-radius:8px;color:#cfe0f2;text-decoration:none">ダウンロードできないとき：CSVを新しいタブで開く</a>' +
+      '<div id="me-acc" style="font-size:14px;opacity:.9;margin-top:6px">本体の保存：確認中…</div>' +
+      '<button id="me-all" type="button" style="font-size:16px;font-weight:700;padding:12px 26px;border-radius:10px;border:0;background:#2f6db5;color:#fff;cursor:pointer">まとめてCSV保存（本体にたまった全員分）</button>' +
       '<button id="me-close" type="button" style="font-size:13px;padding:8px 14px;border:1px solid #6b7f9e;border-radius:8px;background:transparent;color:#cfe0f2;cursor:pointer">閉じる（左上のパネルからも保存できます）</button>';
     document.body.appendChild(ov);
     document.getElementById('me-close').addEventListener('click', function () { ov.remove(); });
+    document.getElementById('me-all').addEventListener('click', function () {
+      if (window.__vrLogger && window.__vrLogger.exportAll) window.__vrLogger.exportAll();
+    });
   }
   window.addEventListener('vrlog:finished', function (e) { show(e.detail ? e.detail.count : 0); });
+  window.addEventListener('vrlog:stored', function (e) {
+    var el = document.getElementById('me-acc'); if (!el || !e.detail) return;
+    el.textContent = '本体の保存：' + e.detail.sessions + '人分' + (e.detail.sessions >= 10 ? '（10人分たまりました）' : '');
+  });
 })();
 </script>
 </body>
