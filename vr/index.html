@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#dcebf5">
-<meta name="description" content="日本各地10地点の道路空間を切り替えて体験できるVRデモ">
+<meta name="description" content="街の通りをブロック状に再現したVR（?measure で計測モード）">
 <title>街の通り VR</title>
 <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
 <style>
@@ -8160,6 +8160,7 @@ var clamp=function(v,a,b){return Math.max(a,Math.min(b,v));};
 var sceneEl=document.querySelector('a-scene');
 var locEls=[].slice.call(document.querySelectorAll('.loc'));
 var SPD={car:1,bike:1,walk:1,tram:1}, CNT={car:1,walk:1}, PAUSED=false;
+window.__SIM={SPD:SPD,CNT:CNT}; // 計測ロガーから設定値を参照する
 
 /* ===== 空のグラデーションと時間帯 ===== */
 var skyCv=$('skycv');
@@ -8951,6 +8952,295 @@ if(tries >= 8) clearInterval(iv);
 document.addEventListener('DOMContentLoaded', function(){ try{ applyVoxel(); }catch(e){} });
 })();
 
+</script>
+<script>
+// 計測ロガー v2（2026-12-07 樋笠先生の指示メールへの対応）
+// ベースは先生の計測コード（CodePen_VR.docx掲載の全文）で、頭部トラッキングの
+// 記録方式・パネル・自動開始/終了・CSV保存はそのまま。
+// 追加したもの:
+//  - 左右コントローラーの位置（gripSpace、ワールド座標）
+//  - 全モビリティ(.mover)の位置・設定速度・実速度・頭部との水平距離を、
+//    頭部と同じ時刻に同期して「1個体=1行」のロング形式で記録
+//    （20261204VR実験報告書＝小林さんの実施形式に合わせた）
+//  - PC確認用に window.__vrLogger.sampleNow() でデスクトップでも1回分記録できる
+(() => {
+  // 計測モードは URL に ?measure を付けたときだけ有効（例: /vr/?measure）
+  if (!new URLSearchParams(location.search).has('measure')) return;
+  const PERIOD = 100;
+  const COMPONENT = 'quest-vr-csv-logger';
+  const HEADER = [
+    'participant_id','session_id','session_start_utc','elapsed_ms',
+    'entity_type','sig_state','tracking_valid','reference_epoch','estimated_position',
+    'tracking_x_m','tracking_y_m','tracking_z_m',
+    'world_x_m','world_y_m','world_z_m',
+    'pitch_deg','yaw_deg','roll_deg','world_qx','world_qy','world_qz','world_qw',
+    'forward_x','forward_y','forward_z',
+    'left_x_m','left_y_m','left_z_m','right_x_m','right_y_m','right_z_m',
+    'mob_id','mob_kind','mob_x_m','mob_y_m','mob_z_m','mob_scale',
+    'mob_speed_set_mps','mob_speed_now_mps','mob_dist_head_m','mob_stopped','mob_stop_reason'
+  ];
+  const rows = [HEADER.slice()];
+  const csvCell = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const num = v => Number.isFinite(v) ? Number(v.toFixed(5)) : '';
+  const EMPTY25 = Array(25).fill('');
+  const EMPTY11 = Array(11).fill('');
+  // 信号の状態（locations.js のグローバル phase: 0=青, 1=黄, 2=赤）
+  function sigState() {
+    const p = window.phase;
+    return p === 0 ? 'green' : p === 1 ? 'yellow' : p === 2 ? 'red' : '';
+  }
+
+  /* ===== モビリティ記録 ===== */
+  const mobInfo = new Map();
+  const kindCount = {};
+  const KIND_LABEL = {car:'車', bike:'自転車', walk:'歩行者', tram:'路面電車'};
+  function kindOf(el) {
+    if (el.classList.contains('crosser')) return ['crosser', '横断歩行者'];
+    if (el.getAttribute('data-gap') === '13') return ['bus', 'バス'];
+    const k = el.getAttribute('data-kind') || 'unknown';
+    return [k, KIND_LABEL[k] || k];
+  }
+  function mobRows(base, headWp, nowMs) {
+    const out = [];
+    document.querySelectorAll('a-scene .mover').forEach(el => {
+      if (!el.object3D) return;
+      let info = mobInfo.get(el);
+      if (!info) {
+        const kk = kindOf(el);
+        const idx = kindCount[kk[0]] || 0;
+        kindCount[kk[0]] = idx + 1;
+        info = {id: kk[0] + '_' + idx, kind: kk[1], px: null, pz: null, pt: 0};
+        mobInfo.set(el, info);
+      }
+      const p = new THREE.Vector3();
+      el.object3D.getWorldPosition(p);
+      const span = parseFloat(el.getAttribute('data-span') || '0');
+      const dur = parseFloat(el.getAttribute('data-dur') || '0');
+      const spdK = (window.__SIM && window.__SIM.SPD) ? window.__SIM.SPD[el.getAttribute('data-kind') || 'car'] : 1;
+      const setV = (span > 0 && dur > 0) ? span / (dur / 1000) * (Number.isFinite(spdK) ? spdK : 1) : NaN; // 速度スライダーの倍率を反映
+      let nowV = NaN;
+      if (info.px !== null && nowMs > info.pt) {
+        const dt = (nowMs - info.pt) / 1000;
+        const dd = Math.hypot(p.x - info.px, p.z - info.pz);
+        nowV = dd / dt;
+        if (Number.isFinite(setV) && nowV > setV * 2.5 + 1) nowV = NaN; // 端から再出現したジャンプは除外
+        else if (nowV < 0.02) nowV = 0;
+      }
+      info.px = p.x; info.pz = p.z; info.pt = nowMs;
+      const dist = headWp ? Math.hypot(p.x - headWp.x, p.z - headWp.z) : NaN;
+      const reasons = [];
+      if (el.getAttribute('data-sig') === '1') reasons.push('signal');
+      if (el.getAttribute('data-yield') === '1') reasons.push('yield');
+      if (el.getAttribute('data-busstop') === '1') reasons.push('busstop');
+      if (el.getAttribute('data-stop') === '1') reasons.push('follow');
+      if (el.getAttribute('data-wait') === '1') reasons.push('wait');
+      out.push([...base, 'mobility', sigState(), ...EMPTY25,
+        info.id, info.kind, num(p.x), num(p.y), num(p.z), num(el.object3D.scale ? el.object3D.scale.x : 1),
+        num(setV), num(nowV), num(dist), reasons.length ? 1 : 0, reasons.join('+')]);
+    });
+    return out;
+  }
+
+  let inputEl = null;
+  function setup(scene) {
+    if (document.getElementById('quest-vr-logger-panel')) return;
+    const panel = document.createElement('div');
+    panel.id = 'quest-vr-logger-panel';
+    panel.style.cssText = 'position:fixed;top:8px;left:8px;z-index:2147483647;background:#fff;color:#111;padding:10px;border:1px solid #777;border-radius:6px;font:14px sans-serif;max-width:90vw';
+    panel.innerHTML = '<label>被験者ID <input value="P001" maxlength="40" style="width:90px"></label> <button type="button">CSV保存</button><div style="margin-top:5px" role="status">VR開始待ち</div>';
+    document.body.appendChild(panel);
+    const input = panel.querySelector('input');
+    inputEl = input;
+    const button = panel.querySelector('button');
+    const status = panel.querySelector('[role=status]');
+    button.disabled = true;
+    button.addEventListener('click', () => {
+      if (rows.length < 2) return;
+      const csv = '\uFEFF' + rows.map(r => r.map(csvCell).join(',')).join('\r\n');
+      const url = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'}));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'vr_log_' + new Date().toISOString().replace(/[:.]/g,'-') + '.csv';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+    });
+
+    if (!AFRAME.components[COMPONENT]) AFRAME.registerComponent(COMPONENT, {
+      init() {
+        const T = AFRAME.THREE;
+        this.p = new T.Vector3(); this.q = new T.Quaternion();
+        this.s = new T.Vector3(1,1,1); this.m = new T.Matrix4();
+        this.wp = new T.Vector3(); this.wq = new T.Quaternion();
+        this.ws = new T.Vector3(); this.euler = new T.Euler(0,0,0,'YXZ');
+        this.forward = new T.Vector3();
+        this.m2 = new T.Matrix4(); this.wp2 = new T.Vector3();
+        this.wq2 = new T.Quaternion(); this.ws2 = new T.Vector3();
+        this.one = new T.Vector3(1,1,1);
+        this.session = null; this.ref = null; this.epoch = 0;
+        this.onReset = () => { this.epoch++; };
+        this.onEnd = () => this.finish();
+        this.el.addEventListener('exit-vr', this.onEnd);
+      },
+      finish() {
+        if (!this.session) return;
+        this.session.removeEventListener('end', this.onEnd);
+        if (this.ref) this.ref.removeEventListener('reset', this.onReset);
+        this.session = null; this.ref = null;
+        input.disabled = false;
+        button.disabled = rows.length < 2;
+        status.textContent = '記録終了：累計 ' + (rows.length-1) + ' 行。CSV保存を押してください。';
+        window.dispatchEvent(new CustomEvent('vrlog:finished', {detail: {count: rows.length - 1}}));
+      },
+      tick() {
+        const xr = this.el.renderer?.xr;
+        const session = xr?.getSession?.();
+        if (!xr?.isPresenting || !session || !this.el.is('vr-mode') || this.el.is('ar-mode')) {
+          if (this.session) this.finish();
+          return;
+        }
+        if (this.session !== session) {
+          this.finish();
+          this.session = session;
+          session.addEventListener('end', this.onEnd, {once:true});
+          this.pid = input.value.trim().replace(/[^a-zA-Z0-9_-]/g,'_') || 'P001';
+          this.sid = crypto.randomUUID?.() || String(Date.now());
+          this.utc = new Date().toISOString();
+          this.start = performance.now(); this.next = this.start;
+          this.epoch = 0; this.ref = null;
+          input.disabled = true; button.disabled = true;
+          status.textContent = 'VR記録中';
+        }
+        const now = performance.now();
+        if (now < this.next) return;
+        this.next += (Math.floor((now-this.next)/PERIOD)+1)*PERIOD;
+        const ref = xr.getReferenceSpace?.();
+        if (ref !== this.ref) {
+          if (this.ref) { this.ref.removeEventListener('reset',this.onReset); this.epoch++; }
+          this.ref = ref;
+          if (ref) ref.addEventListener('reset',this.onReset);
+        }
+        const frame = xr.getFrame?.();
+        const pose = frame && ref ? frame.getViewerPose(ref) : null;
+        const base = [this.pid, this.sid, this.utc, num(now-this.start)];
+        if (!pose) {
+          rows.push([...base, 'head', sigState(), 0, this.epoch, ...Array(23).fill(''), ...EMPTY11]);
+          rows.push(...mobRows(base, null, now));
+          return;
+        }
+        const {position:p, orientation:q} = pose.transform;
+        this.p.set(p.x,p.y,p.z); this.q.set(q.x,q.y,q.z,q.w);
+        this.m.compose(this.p,this.q,this.s);
+        const parent = this.el.camera?.parent;
+        if (parent) { parent.updateWorldMatrix(true,false); this.m.premultiply(parent.matrixWorld); }
+        this.m.decompose(this.wp,this.wq,this.ws);
+        this.euler.setFromQuaternion(this.wq,'YXZ');
+        this.forward.set(0,0,-1).applyQuaternion(this.wq);
+        // 左右コントローラー（gripSpace → ワールド座標）
+        let left = ['','',''], right = ['','',''];
+        if (frame && session.inputSources) {
+          for (const src of session.inputSources) {
+            if (!src.gripSpace) continue;
+            const gp = frame.getPose(src.gripSpace, ref);
+            if (!gp) continue;
+            const cp = gp.transform.position, cq = gp.transform.orientation;
+            this.m2.compose(new AFRAME.THREE.Vector3(cp.x,cp.y,cp.z), new AFRAME.THREE.Quaternion(cq.x,cq.y,cq.z,cq.w), this.one);
+            if (parent) this.m2.premultiply(parent.matrixWorld);
+            this.m2.decompose(this.wp2, this.wq2, this.ws2);
+            const xyz = [num(this.wp2.x), num(this.wp2.y), num(this.wp2.z)];
+            if (src.handedness === 'left') left = xyz;
+            else if (src.handedness === 'right') right = xyz;
+          }
+        }
+        const d = 180/Math.PI;
+        rows.push([...base, 'head', sigState(), 1, this.epoch, pose.emulatedPosition?1:0, ...[
+          p.x,p.y,p.z, this.wp.x,this.wp.y,this.wp.z,
+          this.euler.x*d, this.euler.y*d, this.euler.z*d,
+          this.wq.x, this.wq.y, this.wq.z, this.wq.w,
+          this.forward.x, this.forward.y, this.forward.z
+        ].map(num), ...left, ...right, ...EMPTY11]);
+        rows.push(...mobRows(base, this.wp, now));
+      },
+      remove() { this.finish(); this.el.removeEventListener('exit-vr',this.onEnd); }
+    });
+    scene.setAttribute(COMPONENT,'');
+  }
+
+  function boot() {
+    const scene = document.querySelector('a-scene');
+    if (window.AFRAME && scene) {
+      if (scene.hasLoaded) setup(scene);
+      else scene.addEventListener('loaded', () => setup(scene), {once:true});
+    } else {
+      console.warn('VR logger: A-Frame scene not found.');
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',boot,{once:true});
+  else boot();
+
+  /* ===== PC確認用: デスクトップで1回分だけ記録する ===== */
+  const bootAt = performance.now();
+  window.__vrLogger = {
+    rows,
+    toCSV() {
+      return '\uFEFF' + rows.map(r => r.map(csvCell).join(',')).join('\r\n');
+    },
+    sampleNow() {
+      const cam = document.getElementById('cam');
+      if (!cam || !cam.object3D) return 0;
+      const pid = (inputEl && inputEl.value.trim().replace(/[^a-zA-Z0-9_-]/g,'_')) || 'P001';
+      const now = performance.now();
+      const base = [pid, 'desktop-check', new Date().toISOString(), num(now - bootAt)];
+      const wp = new THREE.Vector3();
+      cam.object3D.getWorldPosition(wp);
+      const wq = new THREE.Quaternion();
+      cam.object3D.getWorldQuaternion(wq);
+      const eu = new THREE.Euler().setFromQuaternion(wq, 'YXZ');
+      const fw = new THREE.Vector3(0,0,-1).applyQuaternion(wq);
+      const d = 180/Math.PI;
+      const before = rows.length;
+      rows.push([...base, 'head', sigState(), 0, 0, 0, '', '', '',
+        num(wp.x), num(wp.y), num(wp.z),
+        num(eu.x*d), num(eu.y*d), num(eu.z*d),
+        num(wq.x), num(wq.y), num(wq.z), num(wq.w),
+        num(fw.x), num(fw.y), num(fw.z),
+        '', '', '', '', '', '', ...EMPTY11]);
+      rows.push(...mobRows(base, wp, now));
+      return rows.length - before;
+    }
+  };
+})();
+</script>
+<script>
+// 計測版終了画面（2026-12-07 清水の指示）
+// 計測が完了（VR退出）したら全画面の終了画面を出し、大きなボタンから
+// CSVをダウンロードできるようにする。ロガーが出す 'vrlog:finished' イベントで表示。
+// ダウンロードはプログラムからの自動クリックではなく、実在する <a download> を
+// 本人がタップする形にして、Questブラウザでも保存しやすくしている。
+(function () {
+  var blobUrl = null;
+  function show(count) {
+    var old = document.getElementById('measure-end');
+    if (old) old.remove();
+    if (blobUrl) { URL.revokeObjectURL(blobUrl); blobUrl = null; }
+    var csv = window.__vrLogger && window.__vrLogger.toCSV ? window.__vrLogger.toCSV() : '';
+    blobUrl = URL.createObjectURL(new Blob([csv], {type: 'text/csv;charset=utf-8'}));
+    var fname = 'vr_log_' + new Date().toISOString().replace(/[:.]/g, '-') + '.csv';
+    var ov = document.createElement('div');
+    ov.id = 'measure-end';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#10203a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font-family:sans-serif;padding:24px;box-sizing:border-box;';
+    ov.innerHTML =
+      '<div style="font-size:26px;font-weight:700">計測終了</div>' +
+      '<div style="font-size:16px;opacity:.9">累計 ' + count + ' 行を記録しました</div>' +
+      '<a id="me-dl" href="' + blobUrl + '" download="' + fname + '" style="font-size:20px;font-weight:700;padding:16px 34px;border-radius:10px;background:#2e9e5b;color:#fff;text-decoration:none">CSVをダウンロード</a>' +
+      '<a id="me-open" href="' + blobUrl + '" target="_blank" rel="noopener" style="font-size:14px;padding:10px 18px;border:1px solid #6b7f9e;border-radius:8px;color:#cfe0f2;text-decoration:none">ダウンロードできないとき：CSVを新しいタブで開く</a>' +
+      '<button id="me-close" type="button" style="font-size:13px;padding:8px 14px;border:1px solid #6b7f9e;border-radius:8px;background:transparent;color:#cfe0f2;cursor:pointer">閉じる（左上のパネルからも保存できます）</button>';
+    document.body.appendChild(ov);
+    document.getElementById('me-close').addEventListener('click', function () { ov.remove(); });
+  }
+  window.addEventListener('vrlog:finished', function (e) { show(e.detail ? e.detail.count : 0); });
+})();
 </script>
 </body>
 </html>
