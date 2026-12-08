@@ -7696,8 +7696,8 @@ return;
 var crossers = [].slice.call(loc.querySelectorAll('.crosser'));
 var cx = crossers.map(function(c){ var p = c.getAttribute('position'); return p? p.x : 0; });
 // 横断者が「その側の車道」にいるか（中央分離帯は安全地帯として扱う）
-var onEast = cx.some(function(x){ return x > 0.5 && x < 12.8; });
-var onWest = cx.some(function(x){ return x < -0.5 && x > -12.8; });
+var onEast = cx.some(function(x){ return x > 0.5 && x < 11.3; }); // 車道（x=±1〜±11.5）にいるときだけ。歩道で待っている横断者には止まらない
+var onWest = cx.some(function(x){ return x < -0.5 && x > -11.3; });
 var vehE = [], vehW = [];
 [].slice.call(loc.querySelectorAll('.mover')).forEach(function(el){
 var lane = el.getAttribute('data-lane')||'';
@@ -7736,7 +7736,7 @@ return false;
 var dangerE = dangerFor(vehE), dangerW = dangerFor(vehW);
 crossers.forEach(function(c, i){
 var p = c.getAttribute('position'); if(!p) return;
-var edge = Math.abs(+(c.getAttribute('data-fx')||0)) - 2.2;
+var edge = Math.abs(+(c.getAttribute('data-fx')||0)) - 0.5; // 待つのは歩道の縁（車線の中では止まらない）
 var onSidewalk = Math.abs(p.x) >= edge;
 var danger = (cx[i] >= 0)? dangerE : dangerW;
 var has = c.getAttribute('data-wait')==='1';
