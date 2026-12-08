@@ -188,7 +188,7 @@ p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(y
    type: person-body / leg / arm / car / bus / bike-frame / bike-rider / bike-wheel */
 (function(){
 var T = THREE, D = Math.PI / 180, MAT = null, CACHE = {};
-function mat(){ return MAT || (MAT = new T.MeshLambertMaterial({vertexColors: true})); }
+function mat(){ return MAT || (MAT = new T.MeshStandardMaterial({vertexColors: true, roughness: 0.6, metalness: 0.05})); }
 function pick(arr, seed, salt){ var h = Math.abs(Math.sin((seed + 1) * 12.9898 + (salt || 0) * 78.233) * 43758.5453); return arr[Math.floor((h - Math.floor(h)) * arr.length)]; }
 function shade(hex, f){ var c = new T.Color(hex); c.multiplyScalar(f); return '#' + c.getHexString(); }
 // 角を丸めた箱（three.js の RoundedBoxGeometry と同じ考え方）。小さい部品は普通の箱のまま
@@ -399,7 +399,83 @@ AFRAME.registerComponent('vmodel', {
 });
 })();
 </script>
-<a-scene background="color: #dcebf5" fog="type: linear; color: #d3e4f0; near: 50; far: 340" renderer="antialias: true; shadowMapEnabled: true; foveationLevel: 1; highRefreshRate: true">
+<script>
+/* ===== 写実寄りのテクスチャ（実行時にCanvasで描く。画像ファイルは使わない） =====
+   worldScale を持つものは、まとめ描画のときに実寸（m）で貼り直す（引き伸ばしを防ぐ）。 */
+(function(){
+  var rs = 12345;
+  function R(){ rs = (rs * 16807) % 2147483647; return rs / 2147483647; }
+  function C(n){ var c = document.createElement('canvas'); c.width = c.height = n; return c; }
+  function noise(g, n, base, amp, dots){
+    g.fillStyle = base; g.fillRect(0, 0, n, n);
+    var img = g.getImageData(0, 0, n, n), d = img.data;
+    for (var i = 0; i < d.length; i += 4) { var v = (R() - 0.5) * amp; d[i] += v; d[i + 1] += v; d[i + 2] += v; }
+    g.putImageData(img, 0, 0);
+    for (var k = 0; k < (dots || 0); k++) { var s = R() * 2 + 0.5, l = R() < 0.5 ? 255 : 0; g.fillStyle = 'rgba(' + l + ',' + l + ',' + l + ',' + (0.06 + R() * 0.1) + ')'; g.fillRect(R() * n, R() * n, s, s); }
+  }
+  function blotch(g, n, col, count, rmin, rmax){
+    for (var k = 0; k < count; k++) { var r = rmin + R() * (rmax - rmin), x = R() * n, y = R() * n;
+      var gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
+      // 端で切れないよう反対側にも描く
+      [[n, 0], [-n, 0], [0, n], [0, -n]].forEach(function(o){ var gr2 = g.createRadialGradient(x + o[0], y + o[1], 0, x + o[0], y + o[1], r); gr2.addColorStop(0, col); gr2.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr2; g.fillRect(x + o[0] - r, y + o[1] - r, r * 2, r * 2); });
+    }
+  }
+  var T = {};
+  // アスファルト：骨材の粒と、わずかな色むら
+  (function(){ var n = 512, c = C(n), g = c.getContext('2d'); noise(g, n, '#47494d', 26, 9000); blotch(g, n, 'rgba(20,20,22,0.10)', 18, 30, 90); blotch(g, n, 'rgba(255,255,255,0.04)', 10, 30, 80); c.worldScale = 4; T.asphalt = c; })();
+  // 歩道：30cm角の灰色タイル（目地あり）
+  (function(){ var n = 512, c = C(n), g = c.getContext('2d'), k = 8, s = n / k; noise(g, n, '#a9aba6', 10, 2000);
+    for (var y = 0; y < k; y++) for (var x = 0; x < k; x++) { var v = (R() - 0.5) * 14; g.fillStyle = 'rgba(' + (v > 0 ? 255 : 0) + ',' + (v > 0 ? 255 : 0) + ',' + (v > 0 ? 255 : 0) + ',' + Math.abs(v) / 100 + ')'; g.fillRect(x * s, y * s, s, s); }
+    g.strokeStyle = 'rgba(60,60,58,0.55)'; g.lineWidth = 3; for (var i = 0; i <= k; i++) { g.beginPath(); g.moveTo(i * s, 0); g.lineTo(i * s, n); g.stroke(); g.beginPath(); g.moveTo(0, i * s); g.lineTo(n, i * s); g.stroke(); }
+    c.worldScale = 2.4; T.sidewalk = c; })();
+  // コンクリート
+  (function(){ var n = 256, c = C(n), g = c.getContext('2d'); noise(g, n, '#b4b7b9', 16, 1500); blotch(g, n, 'rgba(90,90,90,0.08)', 10, 20, 60); c.worldScale = 3; T.concrete = c; })();
+  // 芝・植え込み
+  (function(){ var n = 256, c = C(n), g = c.getContext('2d'); noise(g, n, '#5c8a3c', 40, 0);
+    for (var k = 0; k < 2500; k++) { g.strokeStyle = ['#4d7a30', '#6e9e48', '#3f6a28', '#7fae55'][k % 4]; g.globalAlpha = 0.5; g.beginPath(); var x = R() * n, y = R() * n; g.moveTo(x, y); g.lineTo(x + (R() - 0.5) * 3, y - 3 - R() * 4); g.stroke(); }
+    g.globalAlpha = 1; blotch(g, n, 'rgba(120,100,40,0.12)', 6, 20, 50); c.worldScale = 2; T.grass = c; })();
+  // 葉
+  (function(){ var n = 256, c = C(n), g = c.getContext('2d'); noise(g, n, '#3f6e34', 30, 0);
+    for (var k = 0; k < 900; k++) { g.fillStyle = ['#2f5a28', '#4f8a3e', '#5f9a48', '#36612c'][k % 4]; g.beginPath(); g.ellipse(R() * n, R() * n, 3 + R() * 4, 2 + R() * 2, R() * 3, 0, 7); g.fill(); }
+    c.worldScale = 1.5; T.leaves = c; })();
+  // 幹
+  (function(){ var n = 128, c = C(n), g = c.getContext('2d'); noise(g, n, '#5e4632', 30, 0);
+    for (var k = 0; k < 60; k++) { g.strokeStyle = 'rgba(30,20,10,0.35)'; g.beginPath(); var x = R() * n; g.moveTo(x, 0); g.bezierCurveTo(x + 4, n / 3, x - 4, n * 2 / 3, x, n); g.stroke(); }
+    c.worldScale = 1; T.log = c; })();
+  // 外壁：れんが
+  (function(){ var n = 512, c = C(n), g = c.getContext('2d'); g.fillStyle = '#c9c0b4'; g.fillRect(0, 0, n, n);
+    var bh = n / 16, bw = n / 4;
+    for (var r = 0; r < 16; r++) for (var b = -1; b < 5; b++) { var x = b * bw + (r % 2) * bw / 2, v = R();
+      g.fillStyle = 'rgb(' + Math.round(150 + v * 40) + ',' + Math.round(70 + v * 25) + ',' + Math.round(52 + v * 18) + ')'; g.fillRect(x + 3, r * bh + 3, bw - 6, bh - 6); }
+    var img = g.getImageData(0, 0, n, n), d = img.data; for (var i = 0; i < d.length; i += 4) { var q = (R() - 0.5) * 22; d[i] += q; d[i + 1] += q; d[i + 2] += q; } g.putImageData(img, 0, 0);
+    c.worldScale = 2.6; T['wall-brick'] = c; })();
+  // 外壁：タイル（日本のビルに多い二丁掛タイル）
+  (function(){ var n = 512, c = C(n), g = c.getContext('2d'); g.fillStyle = '#9d9b95'; g.fillRect(0, 0, n, n);
+    var th = n / 24, tw = n / 6;
+    for (var r = 0; r < 24; r++) for (var b = -1; b < 7; b++) { var x = b * tw + (r % 2) * tw / 2, v = R() * 18 - 9;
+      g.fillStyle = 'rgb(' + Math.round(214 + v) + ',' + Math.round(206 + v) + ',' + Math.round(190 + v) + ')'; g.fillRect(x + 2, r * th + 2, tw - 4, th - 4); }
+    c.worldScale = 2.2; T['wall-stone'] = c; })();
+  // 外壁：サイディング（横張り）
+  (function(){ var n = 256, c = C(n), g = c.getContext('2d'); noise(g, n, '#d8cdb6', 10, 0);
+    for (var y = 0; y < n; y += 16) { g.fillStyle = 'rgba(90,70,40,0.28)'; g.fillRect(0, y, n, 2); g.fillStyle = 'rgba(255,255,255,0.25)'; g.fillRect(0, y + 2, n, 1); }
+    c.worldScale = 2; T['wall-planks'] = c; })();
+  // 外壁：塗り壁（吹き付け）
+  (function(){ var n = 256, c = C(n), g = c.getContext('2d'); noise(g, n, '#e6e0d2', 18, 3000); blotch(g, n, 'rgba(120,110,90,0.07)', 8, 20, 70); c.worldScale = 2.5; T['wall-sand'] = c; })();
+  // 窓ガラス：空の映り込み（上が明るく下が暗い）＋桟。これは面ごとに貼る（worldScale なし）
+  function glass(top, bot, curtain){
+    var n = 128, c = C(n), g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, n);
+    gr.addColorStop(0, top); gr.addColorStop(0.55, bot); gr.addColorStop(1, '#2c3a44'); g.fillStyle = gr; g.fillRect(0, 0, n, n);
+    g.fillStyle = 'rgba(255,255,255,0.18)'; g.beginPath(); g.moveTo(10, n); g.lineTo(50, 0); g.lineTo(70, 0); g.lineTo(30, n); g.fill();
+    if (curtain) { g.fillStyle = curtain; g.fillRect(8, 8, n * 0.38, n - 16); }
+    g.fillStyle = '#d9dcde'; g.fillRect(n / 2 - 2, 0, 4, n); g.fillRect(0, 0, n, 4); g.fillRect(0, n - 4, n, 4); g.fillRect(0, 0, 4, n); g.fillRect(n - 4, 0, 4, n);
+    return c;
+  }
+  T.glass = glass('#b9d3e6', '#5d7f97'); T.glassWarm = glass('#c8d6de', '#6e8494', 'rgba(240,225,190,0.75)'); T.glassDark = glass('#8fa9bb', '#38505f');
+  window.__REAL_TEX = T;
+})();
+</script>
+<a-scene background="color: #dcebf5" fog="type: linear; color: #b9cad8; near: 50; far: 340" renderer="antialias: true; shadowMapEnabled: true; foveationLevel: 1; highRefreshRate: true; toneMapping: ACESFilmic; exposure: 0.95">
 <a-sky id="sky" material="shader: flat; src: #skycv; fog: false"></a-sky>
 <a-entity id="amb" light="type: ambient; intensity: 0.55"></a-entity>
 <a-entity id="hemi" light="type: hemisphere; color: #e8f2ff; groundColor: #8a8a70; intensity: 0.5"></a-entity>
@@ -7349,6 +7425,43 @@ AFRAME.registerComponent('vmodel', {
 
 </a-scene>
 <script>
+/* ===== 街の細部（実験エリアまわり）：街灯・縁石・横断歩道標識・マンホール =====
+   読み込み前に loc0 へ追加するので、ほかの静的な物と一緒にまとめ描画される。 */
+(function(){
+  var L = document.getElementById('loc0'); if (!L) return;
+  function add(tag, attrs, parent){ var e = document.createElement(tag); for (var k in attrs) e.setAttribute(k, attrs[k]); (parent || L).appendChild(e); return e; }
+  // 横断歩道標識（青地に白い三角と歩く人）
+  var cv = document.createElement('canvas'); cv.width = cv.height = 128; cv.id = 'xwalkSign'; cv.style.display = 'none';
+  var g = cv.getContext('2d'); g.fillStyle = '#ffffff'; g.fillRect(0, 0, 128, 128); g.fillStyle = '#1f5fbf'; g.fillRect(5, 5, 118, 118);
+  g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(64, 14); g.lineTo(116, 108); g.lineTo(12, 108); g.closePath(); g.fill();
+  g.fillStyle = '#111'; g.beginPath(); g.arc(66, 46, 7, 0, 7); g.fill(); g.fillRect(60, 54, 10, 24);
+  g.save(); g.translate(62, 76); g.rotate(0.5); g.fillRect(-3, 0, 6, 20); g.restore(); g.save(); g.translate(68, 76); g.rotate(-0.5); g.fillRect(-3, 0, 6, 20); g.restore();
+  g.fillStyle = '#111'; for (var i = 0; i < 5; i++) g.fillRect(28 + i * 15, 100, 9, 4);
+  document.body.appendChild(cv);
+  [[12.9, 3.6, -90], [-12.9, 10.4, 90]].forEach(function(p){
+    var e = add('a-entity', {position: p[0] + ' 0.12 ' + p[1], rotation: '0 ' + p[2] + ' 0'});
+    add('a-cylinder', {radius: 0.04, height: 2.9, position: '0 1.45 0', color: '#9aa0a4'}, e);
+    add('a-plane', {width: 0.62, height: 0.62, position: '0 2.5 0.05', material: 'shader: flat; src: #xwalkSign'}, e);
+    add('a-box', {width: 0.62, height: 0.62, depth: 0.03, position: '0 2.5 0.02', color: '#8d9296'}, e);
+  });
+  // 街灯
+  [-28, -12, 22, 38].forEach(function(z){
+    [1, -1].forEach(function(sd){
+      var e = add('a-entity', {position: (sd * 15.1) + ' 0.12 ' + (z + (sd > 0 ? 0 : 6))});
+      add('a-cylinder', {radius: 0.09, height: 7, position: '0 3.5 0', color: '#8d9296', 'segments-radial': 12}, e);
+      add('a-cylinder', {radius: 0.13, height: 0.5, position: '0 0.25 0', color: '#7d8286', 'segments-radial': 12}, e);
+      add('a-box', {width: 1.7, height: 0.08, depth: 0.08, position: (-sd * 0.85) + ' 6.95 0', color: '#8d9296'}, e);
+      add('a-box', {width: 0.62, height: 0.14, depth: 0.28, position: (-sd * 1.6) + ' 6.9 0', color: '#d7dadc'}, e);
+      add('a-box', {width: 0.5, height: 0.02, depth: 0.2, position: (-sd * 1.6) + ' 6.82 0', color: '#fff4d2'}, e);
+    });
+  });
+  // 縁石（車道と歩道の境目）
+  [11.42, -11.42].forEach(function(x){ add('a-box', {width: 0.18, height: 0.17, depth: 110, position: x + ' 0.07 7', color: '#c4c6c2'}); });
+  // マンホール
+  [[3, -6], [-5, 18], [8, 26], [-2.5, -20]].forEach(function(p){ add('a-cylinder', {radius: 0.32, height: 0.02, position: p[0] + ' 0.012 ' + p[1], color: '#3d3e40', 'segments-radial': 20}); });
+})();
+</script>
+<script>
 var LOCS = [{"name":"街の通り","feat":"側道あり。中央分離帯はコンクリート製と緑化の2種類。コミュニティバス運行"}];
 var cur = 0; var SIG_G = 5200, SIG_R = 14000; // 赤（車）の間に歩行者が24mを渡れる長さ
 function showLoc(i){
@@ -7411,9 +7524,9 @@ var m=skyEl.getObject3D?skyEl.getObject3D('mesh'):null;
 if(m&&m.material&&m.material.map)m.material.map.needsUpdate=true;
 }
 var TOD=[
-{top:'#4f93d1',hor:'#dcebf5',fog:'#d3e4f0',amb:.55,hemi:.5,sun:.95,sc:'#fff4e0'},
-{top:'#44588f',hor:'#f2b07a',fog:'#e6b896',amb:.45,hemi:.4,sun:.8,sc:'#ffa860'},
-{top:'#78828c',hor:'#c5cbd1',fog:'#c0c6cc',amb:.7,hemi:.4,sun:.35,sc:'#dfe6ee'}];
+{top:'#3f7fc8',hor:'#c9dbea',fog:'#b9cad8',amb:.2,hemi:.7,sun:1.9,sc:'#fff1dc'},
+{top:'#44588f',hor:'#f2b07a',fog:'#d9a888',amb:.25,hemi:.5,sun:1.3,sc:'#ffa860'},
+{top:'#78828c',hor:'#c5cbd1',fog:'#b3bac1',amb:.35,hemi:.85,sun:.45,sc:'#dfe6ee'}];
 function setTOD(i){
 var t=TOD[i]; $('todSel').value=i; drawSky(t.top,t.hor);
 sceneEl.setAttribute('background','color',t.hor);
@@ -7843,7 +7956,7 @@ sun.setAttribute('light','castShadow',true);
 // GLBは非同期で読み込まれるため、広島表示中は定期的に走査して影フラグを付け直す
 if(shadowTick%8===1){
 var loc=$('loc0');
-if(loc) loc.object3D.traverse(function(o){ if(o.isMesh&&!(o.el&&o.el.closest&&o.el.closest('.cloud'))){ o.castShadow=(shMode==='high')||!!(o.el&&o.el.closest&&o.el.closest('.mover')); o.receiveShadow=true; } }); // 軽量：影を落とすのは動く物だけ
+if(loc) loc.object3D.traverse(function(o){ if(o.isMesh&&!(o.el&&o.el.closest&&o.el.closest('.cloud'))){ o.castShadow=(shMode==='high')||!!o.userData.merged||!!(o.el&&o.el.closest&&o.el.closest('.mover')); o.receiveShadow=true; } }); // 軽量：影を落とすのは動く物だけ
 }
 }else if(cur!==lastShadowCur){
 sun.setAttribute('light','castShadow',false);
@@ -8137,6 +8250,7 @@ TEXC['wall-brick'] = brickBase;
 TEXC['wall-stone'] = stoneBase;
 TEXC['wall-planks'] = planksBase;
 TEXC['wall-sand'] = sandBase;
+Object.assign(TEXC, window.__REAL_TEX || {}); // 写実寄りのテクスチャで置き換える
 
 var COLOR_TEX = {
 '#4c4f55':'asphalt', '#b9bdc4':'concrete', '#8a8f7d':'grass', '#4d7d43':'grass',
@@ -8144,6 +8258,8 @@ var COLOR_TEX = {
 '#6b4a2f':'log', '#bfe3ec':'glass', '#7fa8c9':'glass',
 '#9aa0a4':'concrete', '#8a8f96':'concrete'
 };
+Object.assign(COLOR_TEX, {'#b9bcb4':'sidewalk', '#4c4f55':'asphalt', '#34373c':'asphalt', '#c4c6c2':'concrete',
+  '#7fa8c9':'glass', '#bfe3ec':'glass', '#ffd98a':'glassWarm', '#54707f':'glassDark'});
 var texCache = {};
 function toTex(canvas, rx, ry){
 var k = canvas.id + '|' + rx + '|' + ry;
@@ -8335,6 +8451,26 @@ document.addEventListener('DOMContentLoaded', function(){ try{ applyVoxel(); }ca
 (function(){
   var sceneEl = document.querySelector('a-scene');
   var SKIP = '.mover, .cloud, .opt-pole, .opt-rail, .opt-tact, .opt-vend, .opt-shop, .jsign, .sg, .sy, .sr, .pr, .pg, [animation], [vmodel]';
+  var winMeshes = [], wtCache = {};
+  // 実寸で貼るためのUV：面の向きに合わせて x/y/z のうち2つを使う（1単位 = scale m）
+  function worldUV(g, scale){
+    var P = g.attributes.position.array, N = g.attributes.normal.array, U = g.attributes.uv.array;
+    for (var i = 0, j = 0; i < P.length; i += 3, j += 2) {
+      var ax = Math.abs(N[i]), ay = Math.abs(N[i + 1]), az = Math.abs(N[i + 2]);
+      if (ay >= ax && ay >= az) { U[j] = P[i] / scale; U[j + 1] = P[i + 2] / scale; }
+      else if (ax >= az) { U[j] = P[i + 2] / scale; U[j + 1] = P[i + 1] / scale; }
+      else { U[j] = P[i] / scale; U[j + 1] = P[i + 1] / scale; }
+    }
+    g.attributes.uv.needsUpdate = true;
+  }
+  function worldTex(cv){
+    if (wtCache[cv.id]) return wtCache[cv.id];
+    var t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
+    if (THREE.SRGBColorSpace !== undefined) t.colorSpace = THREE.SRGBColorSpace;
+    return (wtCache[cv.id] = t);
+  }
+  var vw = document.getElementById('vWin');
+  if (vw) vw.addEventListener('change', function(){ winMeshes.forEach(function(m){ m.visible = vw.checked; }); });
   function mergeStatic(){
     var L = document.getElementById('loc0'); if (!L || !L.object3D) return;
     try { if (window.__applyVoxel) window.__applyVoxel(); } catch (e) {}
@@ -8346,15 +8482,17 @@ document.addEventListener('DOMContentLoaded', function(){ try{ applyVoxel(); }ca
       if (!o.isMesh || !o.el || o.userData.merged) return;
       var el = o.el;
       if (el.closest && el.closest(SKIP)) return;
-      if (el.matches && el.matches('[data-bldg] a-box[color="#7fa8c9"]')) return; // 窓ガラス（表示切替あり）
+      var isWin = !!(el.matches && el.matches('[data-bldg] a-box[color="#7fa8c9"]')); // 窓ガラス（表示切替のため別にまとめる）
       var vis = true; for (var q = o; q; q = q.parent) { if (!q.visible) { vis = false; break; } }
       if (!vis) return;
       var mat = o.material; if (!mat || Array.isArray(mat) || !mat.color) return;
-      var key = [mat.type, mat.map ? mat.map.uuid : '-', mat.color.getHexString(), mat.transparent ? mat.opacity : 1, mat.side, mat.flatShading ? 1 : 0].join('|');
+      var ws = mat.map && mat.map.image && mat.map.image.worldScale;
+      var key = [isWin ? 'win' : '', mat.type, ws ? 'cv:' + mat.map.image.id : (mat.map ? mat.map.uuid : '-'), mat.color.getHexString(), mat.transparent ? mat.opacity : 1, mat.side, mat.flatShading ? 1 : 0].join('|');
       var g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
       if (!g.attributes.uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
       m.multiplyMatrices(inv, o.matrixWorld); g.applyMatrix4(m);
-      (groups[key] = groups[key] || {mat: mat, geos: []}).geos.push(g);
+      if (ws) worldUV(g, ws);
+      (groups[key] = groups[key] || {mat: mat, geos: [], ws: ws, win: isWin}).geos.push(g);
       o.visible = false; count++;
     });
     var made = 0;
@@ -8371,8 +8509,11 @@ document.addEventListener('DOMContentLoaded', function(){ try{ applyVoxel(); }ca
       geo.setAttribute('normal', new THREE.BufferAttribute(N, 3));
       geo.setAttribute('uv', new THREE.BufferAttribute(U, 2));
       geo.computeBoundingSphere();
-      var mesh = new THREE.Mesh(geo, gr.mat.clone());
-      mesh.userData.merged = true; mesh.receiveShadow = true; mesh.castShadow = false;
+      var mt = gr.mat.clone();
+      if (gr.ws) mt.map = worldTex(gr.mat.map.image);
+      var mesh = new THREE.Mesh(geo, mt);
+      mesh.userData.merged = true; mesh.receiveShadow = true; mesh.castShadow = !gr.win;
+      if (gr.win) { winMeshes.push(mesh); var wc = document.getElementById('vWin'); if (wc) mesh.visible = wc.checked; }
       L.object3D.add(mesh); made++;
     });
     window.__MERGE = {from: count, to: made};
