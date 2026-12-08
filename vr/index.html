@@ -2,6 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#dcebf5">
 <meta name="description" content="街の通りをブロック状に再現したVR（?measure で計測モード）">
@@ -107,7 +108,7 @@ max-height: min(48dvh, 430px); padding:12px; border-radius:13px;
 <div id="ui">
 <button id="uiMin" type="button" aria-label="パネルを最小化">－</button>
 <h1>街の通り VR</h1>
-<p class="sub">街の通りをブロック状に再現（横断歩道まわりの実験エリア。広い世界は ?free）</p>
+<p class="sub">街の通りをブロック状に再現（横断歩道まわりの実験エリア。広い世界は ?free）<br><small>版：12/8-3（車用信号が道の上に張り出していれば最新）</small></p>
 <select id="locSel"><option value="0" selected>街の通り</option></select>
 <div id="nav" style="display:none"><button id="prevBtn" type="button">◀ 前の地点</button><button id="nextBtn" type="button">次の地点 ▶</button></div>
 <div id="feat"></div>
@@ -4808,17 +4809,17 @@ AFRAME.registerComponent('vmodel', {
 </a-box>
 <a-box width="0.95" height="0.02" depth="0.95" position="-6.25 0.01 105" color="#34373c" >
 </a-box>
-<a-box width="0.1" height="2.3" depth="0.1" position="-12.05 1.27 16" color="#3a3f44" >
+<a-box width="0.1" height="2.3" depth="0.1" position="-12.05 1.27 25" color="#3a3f44" >
 </a-box>
-<a-plane class="jsign" data-t="バス停" data-bg="#f5f5f5" data-fg="#1d3a6e" width="1.15" height="0.55" position="-12.05 2.27 16" rotation="0 90 0" color="#f5f5f5">
+<a-plane class="jsign" data-t="バス停" data-bg="#f5f5f5" data-fg="#1d3a6e" width="1.15" height="0.55" position="-12.05 2.27 25" rotation="0 90 0" color="#f5f5f5">
 </a-plane>
-<a-box width="0.5" height="0.08" depth="2.2" position="-12.35 0.57 16" color="#8a6f4d" >
+<a-box width="0.5" height="0.08" depth="2.2" position="-12.35 0.57 25" color="#8a6f4d" >
 </a-box>
-<a-box width="1.5" height="0.08" depth="3.6" position="-12.35 2.42 16" color="#5d7d8a" >
+<a-box width="1.5" height="0.08" depth="3.6" position="-12.35 2.42 25" color="#5d7d8a" >
 </a-box>
-<a-box width="0.08" height="2.3" depth="0.08" position="-13 1.27 14.4" color="#3a3f44" >
+<a-box width="0.08" height="2.3" depth="0.08" position="-13 1.27 23.4" color="#3a3f44" >
 </a-box>
-<a-box width="0.08" height="2.3" depth="0.08" position="-13 1.27 17.6" color="#3a3f44" >
+<a-box width="0.08" height="2.3" depth="0.08" position="-13 1.27 26.6" color="#3a3f44" >
 </a-box>
 <a-entity class="mover" data-kind="car" data-lane="cE0" data-gap="7.5" data-dir="-1" data-span="306" position="2.75 0 153" rotation="0 180 0" data-delay="0" data-dur="29423.08" data-fx="2.75" data-fy="0" data-fz="153" data-tx="2.75" data-ty="0" data-tz="-153">
 <a-entity vmodel="type: car; seed: 0; style: sedan; c1: #c0c4cc"></a-entity>
@@ -7595,7 +7596,7 @@ var loc=el.closest?el.closest('.loc'):null;
 var en=!(loc&&loc.id!=='loc'+cur)&&!PAUSED&&SPD[kind]>0;
 if(en&&(el.classList.contains('mover')||el.classList.contains('spin'))){
 var mv=moverOf(el);
-if(mv&&(mv.getAttribute('data-stop')==='1'||mv.getAttribute('data-sig')==='1'||mv.getAttribute('data-busstop')==='1'||mv.getAttribute('data-yield')==='1'||mv.getAttribute('data-wait')==='1')) en=false;
+if(mv&&(mv.getAttribute('data-stop')==='1'||mv.getAttribute('data-sig')==='1'||mv.getAttribute('data-busstop')==='1'||mv.getAttribute('data-yield')==='1'||mv.getAttribute('data-wait')==='1'||mv.getAttribute('data-hold')==='1')) en=false;
 }
 // enabled属性で切り替えるとA-Frameがアニメーションを作り直して進行度が0に戻り、止まった車が先頭へ飛ぶ。
 // インスタンスを直接 pause/play すると進行度が保持される。
@@ -7695,7 +7696,7 @@ var el=mvs[i];
 var dur=+(el.getAttribute('data-dur')||0); if(!dur) continue;
 var kind=el.getAttribute('data-kind')||'car';
 if(el.__clock===undefined) el.__clock=+(el.getAttribute('data-delay')||0);
-var stopped = PAUSED || !(SPD[kind]>0) || el.getAttribute('data-stop')==='1' || el.getAttribute('data-sig')==='1' || el.getAttribute('data-busstop')==='1' || el.getAttribute('data-yield')==='1' || el.getAttribute('data-wait')==='1';
+var stopped = PAUSED || !(SPD[kind]>0) || el.getAttribute('data-stop')==='1' || el.getAttribute('data-sig')==='1' || el.getAttribute('data-busstop')==='1' || el.getAttribute('data-yield')==='1' || el.getAttribute('data-wait')==='1' || el.getAttribute('data-hold')==='1';
 if(!stopped) el.__clock += dt*(SPD[kind]||1);
 var fx=+el.getAttribute('data-fx'), fy=+el.getAttribute('data-fy'), fz=+el.getAttribute('data-fz');
 var tx=+el.getAttribute('data-tx'), ty=+el.getAttribute('data-ty'), tz=+el.getAttribute('data-tz');
@@ -7738,8 +7739,9 @@ try{
 var scene=$('loc'+cur); if(!scene) return;
 var lanes={}, els=scene.querySelectorAll('.mover');
 for(var i=0;i<els.length;i++){
-var vis=els[i].getAttribute('visible');
-if(vis===false||vis==='false') continue; // 出発待ちは対象外
+// 出発待ちで隠れているものは対象外。ただし実験エリアの外で隠しているだけのもの（__areaOut）は含める。
+// 含めないと、見えない間に前の車へ追いついて重なり、2台が1台に見えたまま走り続ける（交通量が減ったように見える）
+if(!els[i].object3D.visible&&!els[i].__areaOut) continue;
 var ln=els[i].getAttribute('data-lane'); if(!ln) continue;
 (lanes[ln]=lanes[ln]||[]).push(els[i]);
 }
@@ -7759,7 +7761,7 @@ var ahead=arr[(m+1)%arr.length];
 var d=(ahead.s-arr[m].s+span)%span;
 var aheadStopped=ahead.el.getAttribute('data-stop')==='1';
 var lim=aheadStopped? arr[m].gap*0.45 : arr[m].gap;
-var stop=d>=0.05&&d<lim, el2=arr[m].el;
+var stop=d<lim, el2=arr[m].el; // 完全に重なった（d≈0）ときも後ろ側を止めて引き離す
 evaluated.add(el2);
 if(stop!==(el2.getAttribute('data-stop')==='1')){
 el2.setAttribute('data-stop',stop?'1':'0');
@@ -7798,7 +7800,7 @@ var vis=el.getAttribute('visible');
 if(vis!==false&&vis!=='false'){
 var dir=+(el.getAttribute('data-dir')||1);
 var z=el.getAttribute('position').z;
-var front=kind==='bus'?4.9:(kind==='bike'?1.0:2.4);
+var front=(kind==='bus'||el.getAttribute('data-gap')==='13')?5.4:(kind==='bike'?1.0:2.4);
 var dist=dir>0? (5.3-(z+front)) : ((z-front)-8.7);
 on=dist>0.2&&dist<=4.2;
 }
@@ -7906,7 +7908,7 @@ if(PAUSED || (SPD.car||1) <= 0) continue;
 if(el.object3D && !el.object3D.visible) continue;
 var pos = el.getAttribute('position'); if(!pos || pos.z === undefined) continue;
 var dir = +(el.getAttribute('data-dir')||0); if(!dir) continue;
-var signZ = (pos.x > 0) ? -14 : 16; // baseSceneのバス停標識の位置（東=-14、西=16）
+var signZ = (pos.x > 0) ? -14 : 25; // baseSceneのバス停標識の位置（東=-14、西=16）
 var target = signZ - dir * 4.78;    // バスの先頭が標識に来る中心位置
 var dist = (target - pos.z) * dir;  // 停車位置までの距離（正＝手前）
 if(st.served && Math.abs(dist) > 10) st.served = false;
@@ -8328,7 +8330,7 @@ document.addEventListener('DOMContentLoaded', function(){ try{ applyVoxel(); }ca
    URLに ?free を付けると従来の広い世界（制限なし）になる。 */
 (function(){
   if (new URLSearchParams(location.search).has('free')) { window.__AREA = null; return; }
-  var A = window.__AREA = {zc: 7, keep: 48, show: 42, walk: 15, xmax: 24, fogNear: 15, fogFar: 40};
+  var A = window.__AREA = {zc: 7, keep: 48, route: 60, show: 42, walk: 15, xmax: 24, fogNear: 15, fogFar: 40};
   var sceneEl = document.querySelector('a-scene');
   function mk(parent, attrs){ var e = document.createElement('a-box'); for (var k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; }
   // 地面の境界線（黄黒の縞）。歩道・側道の上だけに引き、車道には引かない
@@ -8355,11 +8357,11 @@ document.addEventListener('DOMContentLoaded', function(){ try{ applyVoxel(); }ca
       if (el.classList.contains('crosser')) return;
       var fz = +el.getAttribute('data-fz'), tz = +el.getAttribute('data-tz'), dur = +el.getAttribute('data-dur');
       if (!dur || fz === tz) return;
-      var dir = tz > fz ? 1 : -1, nf = A.zc - dir * A.keep, nt = A.zc + dir * A.keep;
+      var dir = tz > fz ? 1 : -1, nf = A.zc - dir * A.route, nt = A.zc + dir * A.route; // 見える範囲（±42m）の外に、間隔調整のための待ち区間を残す
       if (Math.abs(tz - fz) <= Math.abs(nt - nf)) return;
       el.setAttribute('data-dur', Math.round(dur * Math.abs(nt - nf) / Math.abs(tz - fz)));
       el.setAttribute('data-fz', nf); el.setAttribute('data-tz', nt);
-      el.setAttribute('data-span', 2 * A.keep);
+      el.setAttribute('data-span', 2 * A.route);
     });
     // 出発待ちで隠していた移動体も、エリア内では最初から見せる（見えない車が信号や横断者の判定に混ざらないように）
     [].slice.call(L.querySelectorAll('.mover')).forEach(function(el){
@@ -8369,11 +8371,36 @@ document.addEventListener('DOMContentLoaded', function(){ try{ applyVoxel(); }ca
     boundaryLine(L, A.zc + A.walk);
     sceneEl.setAttribute('fog', {near: A.fogNear, far: A.fogFar});
     requestAnimationFrame(loop);
+    setInterval(space, 500);
   }
   function allowed(el){
     // 注意：A-Frameの getAttribute('visible') は object3D.visible をそのまま返すため、ここで見るとエリア外で隠した車が二度と戻らない
     var kind = el.getAttribute('data-kind'), id = (kind === 'car') ? 'vCars' : 'vPeople';
     var c = document.getElementById(id); return !c || c.checked;
+  }
+  /* 間隔の調整：信号待ちなどで同じ車線の車・人が1つの塊になると、塊が通り過ぎたあと長い間だれも来なくなる
+     （時間がたつほど交通量が減ったように見える）。エリアに入る前（見えない側）で、前との間隔が
+     均等割りの6割より狭い車・人を少し待たせて、間隔を空けてから入らせる。 */
+  function space(){
+    try {
+      if (window.__SIM && window.__SIM.paused && window.__SIM.paused()) return;
+      var lanes = {}, mvs = document.querySelectorAll('#loc0 .mover[data-lane]');
+      for (var i = 0; i < mvs.length; i++) { var ln = mvs[i].getAttribute('data-lane'); (lanes[ln] = lanes[ln] || []).push(mvs[i]); }
+      Object.keys(lanes).forEach(function(k){
+        var g = lanes[k], span = +(g[0].getAttribute('data-span') || 0);
+        if (!span || g.length < 2) { g.forEach(function(el){ el.removeAttribute('data-hold'); }); return; }
+        var arr = g.map(function(el){ var d = +(el.getAttribute('data-dir') || 1); return {el: el, d: d, s: d * el.object3D.position.z}; });
+        arr.sort(function(a, b){ return a.s - b.s; });
+        var want = span / arr.length * 0.6;
+        for (var m = 0; m < arr.length; m++) {
+          var a = arr[m], ahead = arr[(m + 1) % arr.length];
+          var gap = ((ahead.s - a.s) % span + span) % span;
+          var before = (A.zc - a.el.object3D.position.z) * a.d > A.show + 1; // まだエリアに入っていない側
+          var hold = before && gap < want;
+          if (hold !== (a.el.getAttribute('data-hold') === '1')) { if (hold) a.el.setAttribute('data-hold', '1'); else a.el.removeAttribute('data-hold'); }
+        }
+      });
+    } catch (e) { console.error('間隔の調整:', e); }
   }
   var camV = null;
   function loop(){
@@ -8859,6 +8886,7 @@ document.addEventListener('DOMContentLoaded', function(){ try{ applyVoxel(); }ca
       const dist = headWp ? Math.hypot(p.x - headWp.x, p.z - headWp.z) : NaN;
       const reasons = [];
       if (el.getAttribute('data-sig') === '1') reasons.push('signal');
+      if (el.getAttribute('data-hold') === '1') reasons.push('spacing');
       if (el.getAttribute('data-yield') === '1') reasons.push('yield');
       if (el.getAttribute('data-busstop') === '1') reasons.push('busstop');
       if (el.getAttribute('data-stop') === '1') reasons.push('follow');
