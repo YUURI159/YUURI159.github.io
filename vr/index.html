@@ -109,7 +109,7 @@ max-height: min(48dvh, 430px); padding:12px; border-radius:13px;
 <h1>街の通り VR</h1>
 <p class="sub">街の通りをブロック状に再現（横断歩道まわりの実験エリア。広い世界は ?free）</p>
 <select id="locSel"><option value="0" selected>街の通り</option></select>
-<div id="nav"><button id="prevBtn" type="button">◀ 前の地点</button><button id="nextBtn" type="button">次の地点 ▶</button></div>
+<div id="nav" style="display:none"><button id="prevBtn" type="button">◀ 前の地点</button><button id="nextBtn" type="button">次の地点 ▶</button></div>
 <div id="feat"></div>
 <div id="status">表示中: 街の通り</div>
 <details id="cfg">
@@ -119,7 +119,7 @@ max-height: min(48dvh, 430px); padding:12px; border-radius:13px;
 <div class="sl"><label for="sCar">車</label><input type="range" id="sCar" min="0" max="2.5" step="0.1" value="1"><output id="vCar">×1.0</output></div>
 <div class="sl"><label for="sBike">自転車・キック</label><input type="range" id="sBike" min="0" max="2.5" step="0.1" value="1"><output id="vBike">×1.0</output></div>
 <div class="sl"><label for="sWalk">歩行者</label><input type="range" id="sWalk" min="0" max="2.5" step="0.1" value="1"><output id="vWalk">×1.0</output></div>
-<div class="sl"><label for="sTram">電車</label><input type="range" id="sTram" min="0" max="2.5" step="0.1" value="1"><output id="vTram">×1.0</output></div>
+<div class="sl" style="display:none"><label for="sTram">電車</label><input type="range" id="sTram" min="0" max="2.5" step="0.1" value="1"><output id="vTram">×1.0</output></div>
 </div>
 <div class="setting-group">
 <h2>交通量</h2>
@@ -154,15 +154,28 @@ max-height: min(48dvh, 430px); padding:12px; border-radius:13px;
 </div>
 <canvas id="skycv" width="8" height="256" style="display:none"></canvas>
 <script>
+/* ===== 詳細設定の値（ブラウザに保存して次回も使う） ===== */
+window.__CFG_DEFAULT = {hit: 'mild', move: 3, turn: '30', yellow: 1.4, yield: true, shadow: 'light', quality: '1', tex: 'smooth', round: true, fogFar: 0};
+window.__CFG = (function(){
+  var c = Object.assign({}, window.__CFG_DEFAULT);
+  try { Object.assign(c, JSON.parse(localStorage.getItem('vr-cfg-v1') || '{}')); } catch (e) {}
+  return c;
+})();
+window.__saveCfg = function(){ try { localStorage.setItem('vr-cfg-v1', JSON.stringify(window.__CFG)); } catch (e) {} };
+
 AFRAME.registerComponent('thumb-move',{
-init:function(){var self=this;this.v={x:0,y:0};this.armed=true;this.q=new THREE.Quaternion();this.e=new THREE.Euler();
+init:function(){var self=this;this.v={x:0,y:0};this.rx=0;this.armed=true;this.q=new THREE.Quaternion();this.e=new THREE.Euler();
 document.getElementById('lhand').addEventListener('thumbstickmoved',function(e){self.v=e.detail;});
-document.getElementById('rhand').addEventListener('thumbstickmoved',function(e){var x=e.detail.x;
+document.getElementById('rhand').addEventListener('thumbstickmoved',function(e){var x=e.detail.x;self.rx=x;
+if(window.__CFG.turn==='smooth')return;
 if(Math.abs(x)<0.3){self.armed=true;return;}
-if(self.armed&&Math.abs(x)>0.7){self.armed=false;self.el.object3D.rotation.y+=(x>0?-1:1)*Math.PI/6;}});},
-tick:function(t,dt){var v=this.v;if(Math.abs(v.x)+Math.abs(v.y)<0.15)return;
+if(self.armed&&Math.abs(x)>0.7){self.armed=false;self.el.object3D.rotation.y+=(x>0?-1:1)*(+window.__CFG.turn||30)*Math.PI/180;}});},
+tick:function(t,dt){
+// なめらかな向き変更（右スティック）：毎秒約90度
+if(window.__CFG.turn==='smooth'&&Math.abs(this.rx)>0.2){this.el.object3D.rotation.y-=this.rx*Math.PI/2*dt/1000;}
+var v=this.v;if(Math.abs(v.x)+Math.abs(v.y)<0.15)return;
 document.getElementById('cam').object3D.getWorldQuaternion(this.q);
-var yaw=this.e.setFromQuaternion(this.q,'YXZ').y,sp=3*dt/1000,p=this.el.object3D.position;
+var yaw=this.e.setFromQuaternion(this.q,'YXZ').y,sp=(+window.__CFG.move||3)*dt/1000,p=this.el.object3D.position;
 p.x+=(Math.sin(yaw)*v.y+Math.cos(yaw)*v.x)*sp;p.z+=(Math.cos(yaw)*v.y-Math.sin(yaw)*v.x)*sp;}
 });
 
@@ -178,13 +191,30 @@ var T = THREE, D = Math.PI / 180, MAT = null, CACHE = {};
 function mat(){ return MAT || (MAT = new T.MeshLambertMaterial({vertexColors: true})); }
 function pick(arr, seed, salt){ var h = Math.abs(Math.sin((seed + 1) * 12.9898 + (salt || 0) * 78.233) * 43758.5453); return arr[Math.floor((h - Math.floor(h)) * arr.length)]; }
 function shade(hex, f){ var c = new T.Color(hex); c.multiplyScalar(f); return '#' + c.getHexString(); }
+// 角を丸めた箱（three.js の RoundedBoxGeometry と同じ考え方）。小さい部品は普通の箱のまま
+function roundedBox(w, h, d, r){
+  var seg = 3, g = new T.BoxGeometry(1, 1, 1, seg, seg, seg).toNonIndexed();
+  var P = g.attributes.position.array, N = g.attributes.normal.array, half = 0.5 / seg;
+  var bx = w / 2 - r, by = h / 2 - r, bz = d / 2 - r, n = new T.Vector3();
+  for (var i = 0; i < P.length; i += 3) {
+    var x = P[i], y = P[i + 1], z = P[i + 2];
+    n.set(x - Math.sign(x) * half, y - Math.sign(y) * half, z - Math.sign(z) * half).normalize();
+    P[i] = bx * Math.sign(x) + n.x * r; P[i + 1] = by * Math.sign(y) + n.y * r; P[i + 2] = bz * Math.sign(z) + n.z * r;
+    N[i] = n.x; N[i + 1] = n.y; N[i + 2] = n.z;
+  }
+  return g;
+}
 function build(parts){
   var pos = [], nor = [], col = [], m = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), v = new T.Vector3(), one = new T.Vector3(1, 1, 1), c = new T.Color();
   parts.forEach(function(p){
     var g;
     if (p.s === 'cyl') g = new T.CylinderGeometry(p.r, p.r2 == null ? p.r : p.r2, p.h, p.seg || 10);
-    else if (p.s === 'torus') g = new T.TorusGeometry(p.r, p.t, 5, p.seg || 14);
-    else g = new T.BoxGeometry(p.w, p.h, p.d);
+    else if (p.s === 'torus') g = new T.TorusGeometry(p.r, p.t, 6, Math.max(p.seg || 14, 28));
+    else {
+      var mn = Math.min(p.w, p.h, p.d);
+      if (window.__CFG.round !== false && mn >= 0.09 && !p.sharp) g = roundedBox(p.w, p.h, p.d, Math.min(mn * 0.28, 0.12));
+      else g = new T.BoxGeometry(p.w, p.h, p.d);
+    }
     if (g.index) g = g.toNonIndexed();
     e.set((p.rx || 0) * D, (p.ry || 0) * D, (p.rz || 0) * D);
     m.compose(v.set(p.x || 0, p.y || 0, p.z || 0), q.setFromEuler(e), one);
@@ -275,8 +305,8 @@ var MODELS = {
     o.push(B(0.12, 0.03, 0.02, -0.5, 0.7, 0.9, trim)); o.push(B(0.12, 0.03, 0.02, 0.5, 0.7, 0.9, trim)); // ドアノブ（目安）
     if (style === 'taxi') { o.push(B(0.42, 0.16, 0.2, 0, roofH + 0.11, cabC, '#f2c230')); o.push(B(1.82, 0.08, 4.0, 0, 0.62, 0, '#2a2a2e')); }
     [[-0.8, 1.35], [0.8, 1.35], [-0.8, -1.35], [0.8, -1.35]].forEach(function(w){
-      o.push(cyl(0.31, 0.24, w[0], 0.31, w[1], '#1b1b1f', [0, 0, 90], 12));
-      o.push(cyl(0.17, 0.25, w[0], 0.31, w[1], '#a8adb4', [0, 0, 90], 8));
+      o.push(cyl(0.31, 0.24, w[0], 0.31, w[1], '#1b1b1f', [0, 0, 90], 20));
+      o.push(cyl(0.17, 0.25, w[0], 0.31, w[1], '#a8adb4', [0, 0, 90], 14));
       o.push(B(0.2, 0.06, 0.8, w[0] * 1.13, 0.63, w[1], trim));              // タイヤハウス
     });
     return o;
@@ -305,8 +335,8 @@ var MODELS = {
     o.push(B(0.06, 0.06, 0.5, -1.3, 2.3, 4.6, trim)); o.push(B(0.06, 0.06, 0.5, 1.3, 2.3, 4.6, trim)); // ミラーの腕
     o.push(B(0.06, 0.36, 0.14, -1.33, 2.05, 4.85, trim)); o.push(B(0.06, 0.36, 0.14, 1.33, 2.05, 4.85, trim));
     [[-1.04, 3.1], [1.04, 3.1], [-1.04, -2.9], [1.04, -2.9]].forEach(function(w){
-      o.push(cyl(0.5, 0.3, w[0], 0.5, w[1], '#1b1b1f', [0, 0, 90], 14));
-      o.push(cyl(0.28, 0.31, w[0], 0.5, w[1], '#a8adb4', [0, 0, 90], 8));
+      o.push(cyl(0.5, 0.3, w[0], 0.5, w[1], '#1b1b1f', [0, 0, 90], 24));
+      o.push(cyl(0.28, 0.31, w[0], 0.5, w[1], '#a8adb4', [0, 0, 90], 14));
       o.push(B(0.06, 0.18, 1.3, w[0] * 1.165, 1.05, w[1], trim));
     });
     return o;
@@ -369,7 +399,7 @@ AFRAME.registerComponent('vmodel', {
 });
 })();
 </script>
-<a-scene background="color: #dcebf5" fog="type: linear; color: #d3e4f0; near: 50; far: 340" renderer="antialias: true; shadowMapEnabled: true">
+<a-scene background="color: #dcebf5" fog="type: linear; color: #d3e4f0; near: 50; far: 340" renderer="antialias: true; shadowMapEnabled: true; foveationLevel: 1; highRefreshRate: true">
 <a-sky id="sky" material="shader: flat; src: #skycv; fog: false"></a-sky>
 <a-entity id="amb" light="type: ambient; intensity: 0.55"></a-entity>
 <a-entity id="hemi" light="type: hemisphere; color: #e8f2ff; groundColor: #8a8a70; intensity: 0.5"></a-entity>
@@ -7331,7 +7361,7 @@ if(phase===1){ setLamp('sg',false,'#2bd95f','#1d5728'); setLamp('sy',true,'#ffd6
 if(phase===2){ setLamp('sy',false,'#ffd60a','#574d1d'); setLamp('sr',true,'#ff3b30','#571d1d'); }
 phase = (phase+1)%3;
 }catch(e){}
-setTimeout(cycleSignal, phase===2? 1400 : (phase===1? SIG_G : SIG_R));
+setTimeout(cycleSignal, phase===2? Math.round((+window.__CFG.yellow||1.4)*1000) : (phase===1? SIG_G : SIG_R));
 }
 setTimeout(cycleSignal, 600);
 
@@ -7345,7 +7375,7 @@ var clamp=function(v,a,b){return Math.max(a,Math.min(b,v));};
 var sceneEl=document.querySelector('a-scene');
 var locEls=[].slice.call(document.querySelectorAll('.loc'));
 var SPD={car:1,bike:1,walk:1,tram:1}, CNT={car:1,walk:1}, PAUSED=false;
-window.__SIM={SPD:SPD,CNT:CNT}; // 計測ロガーから設定値を参照する
+window.__SIM={SPD:SPD,CNT:CNT,paused:function(){return PAUSED;}}; // 計測ロガー・衝突判定から設定値を参照する
 
 /* ===== 空のグラデーションと時間帯 ===== */
 var skyCv=$('skycv');
@@ -7659,6 +7689,10 @@ setInterval(signalControl,200);
 function yieldControl(){
 try{
 var loc = $('loc'+cur); if(!loc) return;
+if(window.__CFG && window.__CFG.yield === false){ // 設定で譲り合いを切ったとき
+[].slice.call(loc.querySelectorAll('[data-yield],[data-wait]')).forEach(function(el){ el.removeAttribute('data-yield'); el.removeAttribute('data-wait'); });
+return;
+}
 var crossers = [].slice.call(loc.querySelectorAll('.crosser'));
 var cx = crossers.map(function(c){ var p = c.getAttribute('position'); return p? p.x : 0; });
 // 横断者が「その側の車道」にいるか（中央分離帯は安全地帯として扱う）
@@ -7766,6 +7800,8 @@ function shadowControl(){
 shadowTick++;
 try{
 var sun=$('sun'); if(!sun) return;
+var shMode=(window.__CFG&&window.__CFG.shadow)||'light';
+if(shMode==='off'){ if(lastShadowCur!==-2){ sun.setAttribute('light','castShadow',false); } lastShadowCur=-2; return; }
 if(cur===0){
 // rendererはシーン初期化後に現れるため、毎回チェックして直接ONにする（属性だけでは有効化されない）
 var sc=document.querySelector('a-scene');
@@ -7780,7 +7816,7 @@ sun.setAttribute('light','castShadow',true);
 // GLBは非同期で読み込まれるため、広島表示中は定期的に走査して影フラグを付け直す
 if(shadowTick%8===1){
 var loc=$('loc0');
-if(loc) loc.object3D.traverse(function(o){ if(o.isMesh&&!(o.el&&o.el.closest&&o.el.closest('.cloud'))){ o.castShadow=true; o.receiveShadow=true; } });
+if(loc) loc.object3D.traverse(function(o){ if(o.isMesh&&!(o.el&&o.el.closest&&o.el.closest('.cloud'))){ o.castShadow=(shMode==='high')||!!(o.el&&o.el.closest&&o.el.closest('.mover')); o.receiveShadow=true; } }); // 軽量：影を落とすのは動く物だけ
 }
 }else if(cur!==lastShadowCur){
 sun.setAttribute('light','castShadow',false);
@@ -8088,7 +8124,8 @@ if(texCache[k]) return texCache[k];
 var t = new THREE.CanvasTexture(canvas);
 t.wrapS = t.wrapT = THREE.RepeatWrapping;
 t.repeat.set(rx || 1, ry || 1);
-t.magFilter = THREE.NearestFilter;
+t.magFilter = (window.__CFG.tex === 'dot') ? THREE.NearestFilter : THREE.LinearFilter;
+t.anisotropy = (window.__CFG.tex === 'dot') ? 1 : 4;
 if(THREE.SRGBColorSpace !== undefined) t.colorSpace = THREE.SRGBColorSpace;
 texCache[k] = t;
 return t;
@@ -8128,9 +8165,15 @@ m.needsUpdate = true;
 });
 });
 }
+window.__applyVoxel = applyVoxel;
+window.__setTexSmooth = function(on){
+Object.keys(texCache).forEach(function(k){ var t = texCache[k];
+t.magFilter = on ? THREE.LinearFilter : THREE.NearestFilter; t.anisotropy = on ? 4 : 1; t.needsUpdate = true; });
+};
 var tries = 0;
 var iv = setInterval(function(){
 tries++;
+if(window.__voxelDone){ clearInterval(iv); return; } // まとめ描画のあとは不要
 try{ applyVoxel(); }catch(e){}
 if(tries >= 8) clearInterval(iv);
 }, 1500);
@@ -8215,6 +8258,209 @@ document.addEventListener('DOMContentLoaded', function(){ try{ applyVoxel(); }ca
     } catch (e) { console.error('実験エリア:', e); }
   }
   if (sceneEl.hasLoaded) setup(); else sceneEl.addEventListener('loaded', setup, {once: true});
+})();
+</script>
+<script>
+/* ===== 描画の軽量化：動かない物（道路・建物・木など）を材質ごとに1つのメッシュへまとめる =====
+   元の要素は隠すだけ（当たり判定用の寸法は残る）。色が変わる信号灯・表示切替の対象・動く物はまとめない。 */
+(function(){
+  var sceneEl = document.querySelector('a-scene');
+  var SKIP = '.mover, .cloud, .opt-pole, .opt-rail, .opt-tact, .opt-vend, .opt-shop, .jsign, .sg, .sy, .sr, [animation], [vmodel]';
+  function mergeStatic(){
+    var L = document.getElementById('loc0'); if (!L || !L.object3D) return;
+    try { if (window.__applyVoxel) window.__applyVoxel(); } catch (e) {}
+    window.__voxelDone = true;
+    L.object3D.updateMatrixWorld(true);
+    var inv = new THREE.Matrix4().copy(L.object3D.matrixWorld).invert();
+    var groups = {}, count = 0, m = new THREE.Matrix4();
+    L.object3D.traverse(function(o){
+      if (!o.isMesh || !o.el || o.userData.merged) return;
+      var el = o.el;
+      if (el.closest && el.closest(SKIP)) return;
+      if (el.matches && el.matches('[data-bldg] a-box[color="#7fa8c9"]')) return; // 窓ガラス（表示切替あり）
+      var vis = true; for (var q = o; q; q = q.parent) { if (!q.visible) { vis = false; break; } }
+      if (!vis) return;
+      var mat = o.material; if (!mat || Array.isArray(mat) || !mat.color) return;
+      var key = [mat.type, mat.map ? mat.map.uuid : '-', mat.color.getHexString(), mat.transparent ? mat.opacity : 1, mat.side, mat.flatShading ? 1 : 0].join('|');
+      var g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+      if (!g.attributes.uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
+      m.multiplyMatrices(inv, o.matrixWorld); g.applyMatrix4(m);
+      (groups[key] = groups[key] || {mat: mat, geos: []}).geos.push(g);
+      o.visible = false; count++;
+    });
+    var made = 0;
+    Object.keys(groups).forEach(function(k){
+      var gr = groups[k], n = 0;
+      gr.geos.forEach(function(g){ n += g.attributes.position.count; });
+      var P = new Float32Array(n * 3), N = new Float32Array(n * 3), U = new Float32Array(n * 2), off = 0;
+      gr.geos.forEach(function(g){
+        P.set(g.attributes.position.array, off * 3); N.set(g.attributes.normal.array, off * 3); U.set(g.attributes.uv.array, off * 2);
+        off += g.attributes.position.count; g.dispose();
+      });
+      var geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(P, 3));
+      geo.setAttribute('normal', new THREE.BufferAttribute(N, 3));
+      geo.setAttribute('uv', new THREE.BufferAttribute(U, 2));
+      geo.computeBoundingSphere();
+      var mesh = new THREE.Mesh(geo, gr.mat.clone());
+      mesh.userData.merged = true; mesh.receiveShadow = true; mesh.castShadow = false;
+      L.object3D.add(mesh); made++;
+    });
+    window.__MERGE = {from: count, to: made};
+  }
+  function go(){ setTimeout(mergeStatic, 1200); }
+  if (sceneEl.hasLoaded) go(); else sceneEl.addEventListener('loaded', go, {once: true});
+})();
+</script>
+<script>
+/* ===== 衝突演出：走っている車・バスに当たると吹っ飛ぶ =====
+   強さは設定の「衝突したときの演出」（オフ／控えめ／派手）。VR酔いを抑えるため、控えめは横方向へ数m押し出すだけ。
+   画面を赤く光らせ、コントローラーを振動させ、計測中ならCSVに collision 行を残す。 */
+(function(){
+  var sceneEl = document.querySelector('a-scene');
+  var flash = null, kick = null, cool = 0, camV = new THREE.Vector3();
+  function ensureFlash(){
+    if (flash) return flash;
+    var cam = document.getElementById('cam'); if (!cam || !cam.object3D) return null;
+    flash = new THREE.Mesh(new THREE.SphereGeometry(0.3, 12, 8),
+      new THREE.MeshBasicMaterial({color: 0xff2020, transparent: true, opacity: 0, side: THREE.BackSide, depthTest: false, fog: false}));
+    flash.renderOrder = 9999; flash.frustumCulled = false; flash.visible = false;
+    cam.object3D.add(flash);
+    return flash;
+  }
+  function buzz(){
+    try {
+      var s = sceneEl.renderer && sceneEl.renderer.xr && sceneEl.renderer.xr.getSession && sceneEl.renderer.xr.getSession();
+      if (!s) return;
+      for (var src of s.inputSources) { var h = src.gamepad && src.gamepad.hapticActuators && src.gamepad.hapticActuators[0]; if (h && h.pulse) h.pulse(1.0, 220); }
+    } catch (e) {}
+  }
+  function moving(el){
+    var sim = window.__SIM; if (sim && sim.paused && sim.paused()) return false;
+    if (sim && !(sim.SPD.car > 0)) return false;
+    return !(el.getAttribute('data-stop') === '1' || el.getAttribute('data-sig') === '1' || el.getAttribute('data-busstop') === '1' || el.getAttribute('data-yield') === '1');
+  }
+  var last = 0;
+  function loop(ts){
+    requestAnimationFrame(loop);
+    var dt = last ? Math.min(100, ts - last) : 16; last = ts;
+    var rig = document.getElementById('rig'), cam = document.getElementById('cam');
+    if (!rig || !cam || !cam.object3D) return;
+    // 赤い光を消していく
+    if (flash && flash.visible) { flash.material.opacity -= dt / 600; if (flash.material.opacity <= 0) flash.visible = false; }
+    // 吹っ飛び中の移動（最初に速く、だんだん止まる）
+    if (kick) {
+      var t = Math.min(1, (ts - kick.t0) / kick.dur), e = 1 - Math.pow(1 - t, 3);
+      var dx = kick.dx * (e - kick.e), dz = kick.dz * (e - kick.e);
+      rig.object3D.position.x += dx; rig.object3D.position.z += dz;
+      rig.object3D.position.y = kick.h * Math.sin(Math.PI * t);
+      kick.e = e;
+      if (t >= 1) { rig.object3D.position.y = 0; kick = null; }
+    }
+    var level = window.__CFG.hit;
+    if (level === 'off' || kick || ts < cool) return;
+    cam.object3D.getWorldPosition(camV);
+    var mvs = document.querySelectorAll('#loc0 .mover[data-kind="car"]');
+    for (var i = 0; i < mvs.length; i++) {
+      var el = mvs[i]; if (!el.object3D || !el.object3D.visible || el.__areaOut) continue;
+      var bus = el.getAttribute('data-gap') === '13';
+      var p = el.object3D.position, hw = bus ? 1.7 : 1.4, hl = bus ? 5.25 : 2.7; // カメラのすり抜け防止より少し広く
+      var lx = camV.x - p.x, lz = camV.z - p.z;
+      if (Math.abs(lx) > hw || Math.abs(lz) > hl || !moving(el)) continue;
+      var dir = +(el.getAttribute('data-dir') || 1);
+      var span = +(el.getAttribute('data-span') || 0), dur = +(el.getAttribute('data-dur') || 0);
+      var spd = (span && dur) ? span / (dur / 1000) * ((window.__SIM && window.__SIM.SPD.car) || 1) : 8;
+      var big = level === 'big';
+      var dist = big ? Math.min(14, Math.max(5, spd * 1.3)) : Math.min(4, Math.max(1.8, spd * 0.4));
+      var side = lx === 0 ? 1 : Math.sign(lx);
+      var vx = side * 0.75, vz = dir * 1.0, len = Math.hypot(vx, vz);
+      kick = {t0: ts, dur: big ? 900 : 600, dx: vx / len * dist, dz: vz / len * dist, h: big ? 1.4 : 0, e: 0};
+      cool = ts + (big ? 1800 : 1400);
+      var f = ensureFlash(); if (f) { f.material.opacity = big ? 0.75 : 0.5; f.visible = true; }
+      buzz();
+      window.dispatchEvent(new CustomEvent('vr:collision', {detail: {el: el, kind: bus ? 'bus' : 'car', speed: spd, dist: Math.hypot(lx, lz), level: level}}));
+      break;
+    }
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+<script>
+/* ===== 詳細設定パネル（「シミュレーション設定」の中に追加。値はブラウザに保存） ===== */
+(function(){
+  var C = window.__CFG, sceneEl = document.querySelector('a-scene');
+  var cfg = document.getElementById('cfg'); if (!cfg) return;
+  function group(title, html){ var d = document.createElement('div'); d.className = 'setting-group'; d.innerHTML = '<h2>' + title + '</h2>' + html; cfg.appendChild(d); return d; }
+  function sel(id, label, opts){ return '<div class="sl"><label for="' + id + '">' + label + '</label><select id="' + id + '">' + opts.map(function(o){ return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join('') + '</select></div>'; }
+  function rng(id, label, min, max, step){ return '<div class="sl"><label for="' + id + '">' + label + '</label><input type="range" id="' + id + '" min="' + min + '" max="' + max + '" step="' + step + '"><output id="' + id + 'V"></output></div>'; }
+  function chk(id, label){ return '<div class="sl checkbox-row"><label for="' + id + '"><input type="checkbox" id="' + id + '"> ' + label + '</label></div>'; }
+  group('体験', sel('cHit', '衝突したとき', [['off', 'オフ'], ['mild', '控えめ'], ['big', '派手']]) +
+    rng('cMove', '自分の移動速度', 1, 5, 0.5) +
+    sel('cTurn', '向きの変え方', [['15', '15°ずつ'], ['30', '30°ずつ'], ['45', '45°ずつ'], ['smooth', 'なめらか']]));
+  group('信号・交通', rng('cYel', '黄信号', 1, 5, 0.2) + chk('cYield', '車と横断者が譲り合う'));
+  group('画質', sel('cShadow', '影', [['off', 'オフ'], ['light', '軽量'], ['high', '高品質']]) +
+    sel('cQual', '解像度', [['0.8', '軽量'], ['1', '標準'], ['1.25', '高精細']]) +
+    sel('cTex', '地面・壁の模様', [['smooth', 'なめらか'], ['dot', 'ドット調']]) +
+    chk('cRound', '人や車の角を丸める（再読み込みで反映）') +
+    rng('cFog', '霧の距離', 25, 200, 5));
+  var reset = document.createElement('button'); reset.type = 'button'; reset.textContent = '詳細設定を初期値に戻す'; reset.style.cssText = 'width:100%;margin-top:9px';
+  cfg.appendChild(reset);
+  var $ = function(id){ return document.getElementById(id); };
+  function fogDefault(){ return window.__AREA ? window.__AREA.fogFar : 170; }
+  function show(){
+    $('cHit').value = C.hit; $('cMove').value = C.move; $('cMoveV').textContent = (+C.move).toFixed(1) + 'm/秒';
+    $('cTurn').value = C.turn; $('cYel').value = C.yellow; $('cYelV').textContent = (+C.yellow).toFixed(1) + '秒';
+    $('cYield').checked = C.yield !== false; $('cShadow').value = C.shadow; $('cQual').value = C.quality; $('cTex').value = C.tex;
+    $('cRound').checked = C.round !== false;
+    var ff = +C.fogFar || fogDefault(); $('cFog').value = ff; $('cFogV').textContent = ff + 'm';
+  }
+  function applyQuality(){
+    var r = sceneEl.renderer; if (!r) return;
+    var q = +C.quality || 1;
+    try { if (!r.xr.isPresenting) r.xr.setFramebufferScaleFactor(q); } catch (e) {}
+    r.setPixelRatio(Math.min(2.5, (window.devicePixelRatio || 1) * q));
+  }
+  function applyShadowSize(){
+    var sun = $('sun'); if (!sun) return;
+    var big = C.shadow === 'high', a = window.__AREA ? 50 : 95;
+    sun.setAttribute('light', {shadowMapWidth: big ? 2048 : 1024, shadowMapHeight: big ? 2048 : 1024, shadowCameraLeft: -a, shadowCameraRight: a, shadowCameraTop: a, shadowCameraBottom: -a});
+  }
+  function applyFog(){ if ($('fogChk') && !$('fogChk').checked) return; var f = +C.fogFar || fogDefault(); sceneEl.setAttribute('fog', {far: f, near: Math.min(window.__AREA ? 15 : 50, f * 0.4)}); }
+  function applyAll(){ applyQuality(); applyShadowSize(); applyFog(); if (window.__setTexSmooth) window.__setTexSmooth(C.tex !== 'dot'); }
+  function bind(id, key, conv, after){
+    var e = $(id), h = function(){ C[key] = conv(e); window.__saveCfg(); show(); if (after) after(); };
+    e.addEventListener('input', h); e.addEventListener('change', h);
+  }
+  bind('cHit', 'hit', function(e){ return e.value; });
+  bind('cMove', 'move', function(e){ return +e.value; });
+  bind('cTurn', 'turn', function(e){ return e.value; });
+  bind('cYel', 'yellow', function(e){ return +e.value; });
+  bind('cYield', 'yield', function(e){ return e.checked; });
+  bind('cShadow', 'shadow', function(e){ return e.value; }, applyShadowSize);
+  bind('cQual', 'quality', function(e){ return e.value; }, applyQuality);
+  bind('cTex', 'tex', function(e){ return e.value; }, function(){ if (window.__setTexSmooth) window.__setTexSmooth(C.tex !== 'dot'); });
+  bind('cRound', 'round', function(e){ return e.checked; });
+  bind('cFog', 'fogFar', function(e){ return +e.value; }, applyFog);
+  reset.addEventListener('click', function(){ Object.keys(C).forEach(function(k){ delete C[k]; }); Object.assign(C, window.__CFG_DEFAULT); window.__saveCfg(); show(); applyAll(); });
+  $('fogChk').addEventListener('change', function(){ if (this.checked) applyFog(); });
+
+  // 既存の設定（速度・台数・信号・時間帯・表示）も保存して、次に開いたとき元に戻す
+  var KEEP = ['sCar', 'sBike', 'sWalk', 'nCar', 'nWalk', 'sG', 'sR', 'todSel', 'fogChk', 'vCloud', 'vPole', 'vRail', 'vTact', 'vVend', 'vShop', 'vWin', 'vPeople', 'vCars'];
+  function saveBase(){ var o = {}; KEEP.forEach(function(id){ var e = $(id); if (e) o[id] = e.type === 'checkbox' ? e.checked : e.value; }); try { localStorage.setItem('vr-base-v1', JSON.stringify(o)); } catch (e) {} }
+  KEEP.forEach(function(id){ var e = $(id); if (e) e.addEventListener('change', saveBase); });
+  function restoreBase(){
+    var o = {}; try { o = JSON.parse(localStorage.getItem('vr-base-v1') || '{}'); } catch (e) {}
+    KEEP.forEach(function(id){
+      var e = $(id); if (!e || !(id in o)) return;
+      if (e.type === 'checkbox') { if (e.checked === o[id]) return; e.checked = o[id]; }
+      else { if (String(e.value) === String(o[id])) return; e.value = o[id]; }
+      e.dispatchEvent(new Event('input')); e.dispatchEvent(new Event('change'));
+    });
+  }
+  show();
+  function boot(){ setTimeout(function(){ restoreBase(); applyAll(); show(); }, 300); }
+  if (sceneEl.hasLoaded) boot(); else sceneEl.addEventListener('loaded', boot, {once: true});
+  sceneEl.addEventListener('exit-vr', applyQuality);
 })();
 </script>
 <script>
@@ -8367,19 +8613,33 @@ document.addEventListener('DOMContentLoaded', function(){ try{ applyVoxel(); }ca
     const k = el.getAttribute('data-kind') || 'unknown';
     return [k, KIND_LABEL[k] || k];
   }
+  function infoOf(el) {
+    let info = mobInfo.get(el);
+    if (!info) {
+      const kk = kindOf(el);
+      const idx = kindCount[kk[0]] || 0;
+      kindCount[kk[0]] = idx + 1;
+      info = {id: kk[0] + '_' + idx, kind: kk[1], px: null, pz: null, pt: 0};
+      mobInfo.set(el, info);
+    }
+    return info;
+  }
+  // 衝突：entity_type=collision の行を1行足す（mob_stop_reason に演出の強さ）
+  let logState = null;
+  window.addEventListener('vr:collision', e => {
+    if (!logState || !e.detail || !e.detail.el) return;
+    const el = e.detail.el, info = infoOf(el), now = performance.now();
+    const p = new THREE.Vector3(); el.object3D.getWorldPosition(p);
+    const base = [logState.pid, logState.sid, logState.utc, num(now - logState.start)];
+    rows.push([...base, 'collision', sigState(), ...EMPTY25, info.id, info.kind, num(p.x), num(p.y), num(p.z), 1,
+      num(e.detail.speed), '', num(e.detail.dist), 0, 'collision:' + (e.detail.level || '')]);
+  });
   function mobRows(base, headWp, nowMs) {
     const out = [];
     document.querySelectorAll('a-scene .mover').forEach(el => {
       if (!el.object3D) return;
       if (el.__areaOut) return; // 実験エリアの外にいるモビリティは記録しない
-      let info = mobInfo.get(el);
-      if (!info) {
-        const kk = kindOf(el);
-        const idx = kindCount[kk[0]] || 0;
-        kindCount[kk[0]] = idx + 1;
-        info = {id: kk[0] + '_' + idx, kind: kk[1], px: null, pz: null, pt: 0};
-        mobInfo.set(el, info);
-      }
+      const info = infoOf(el);
       const p = new THREE.Vector3();
       el.object3D.getWorldPosition(p);
       const span = parseFloat(el.getAttribute('data-span') || '0');
@@ -8495,7 +8755,7 @@ document.addEventListener('DOMContentLoaded', function(){ try{ applyVoxel(); }ca
         button.disabled = rows.length < 2;
         status.textContent = '記録終了：今回 ' + (rows.length-1) + ' 行（本体にも保存）。「CSV保存」は今回の1人分です。';
         flush().then(refreshAcc);
-        current = null;
+        current = null; logState = null;
         window.dispatchEvent(new CustomEvent('vrlog:finished', {detail: {count: rows.length - 1}}));
       },
       tick() {
@@ -8518,6 +8778,7 @@ document.addEventListener('DOMContentLoaded', function(){ try{ applyVoxel(); }ca
           rows.length = 1; flushedAt = 1;
           current = {sid: this.sid, pid: this.pid, utc: this.utc};
           this.lastFlush = this.start;
+          logState = this;
           input.disabled = true; button.disabled = true;
           status.textContent = 'VR記録中';
         }
