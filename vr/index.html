@@ -918,38 +918,32 @@ AFRAME.registerComponent('vmodel', {
 </a-box>
 <a-box width="0.5" height="0.02" depth="300" position="11.8 0.01 0" color="#f0f0e8" >
 </a-box>
-<a-entity position="12.2 0.12 4.4" rotation="0 -90 0">
-<a-box width="0.13" height="3.1" depth="0.13" position="0 1.55 0" color="#3a3f44" >
-</a-box>
-<a-box width="0.42" height="1.15" depth="0.3" position="0 3.35 0" color="#22262e" >
-</a-box>
-<a-box class="sr" width="0.24" height="0.24" depth="0.24" position="0 3.72 0.17" color="#571d1d">
-</a-box>
-<a-box class="sy" width="0.24" height="0.24" depth="0.24" position="0 3.35 0.17" color="#574d1d">
-</a-box>
-<a-box class="sg" width="0.24" height="0.24" depth="0.24" position="0 2.98 0.17" color="#1d5728">
-</a-box>
+<a-entity class="veh-signal" position="12.2 0.12 4.4" rotation="0 0 0">
+<a-cylinder radius="0.1" height="5.6" position="0 2.8 0" color="#8b9096"></a-cylinder>
+<a-box width="6.4" height="0.12" depth="0.12" position="-3.2 5.35 0" color="#8b9096"></a-box>
+<a-box width="1.35" height="0.48" depth="0.26" position="-5.6 5.0 0" color="#3c4148"></a-box>
+<a-box width="1.4" height="0.06" depth="0.34" position="-5.6 5.27 0.05" color="#3c4148"></a-box>
+<a-cylinder class="sg" radius="0.17" height="0.06" rotation="90 0 0" position="-6.03 5.0 0.17" material="shader: flat" color="#1d5728"></a-cylinder>
+<a-cylinder class="sy" radius="0.17" height="0.06" rotation="90 0 0" position="-5.6 5.0 0.17" material="shader: flat" color="#574d1d"></a-cylinder>
+<a-cylinder class="sr" radius="0.17" height="0.06" rotation="90 0 0" position="-5.17 5.0 0.17" material="shader: flat" color="#571d1d"></a-cylinder>
 </a-entity>
-<a-entity position="-12.2 0.12 9.6" rotation="0 90 0">
-<a-box width="0.13" height="3.1" depth="0.13" position="0 1.55 0" color="#3a3f44" >
-</a-box>
-<a-box width="0.42" height="1.15" depth="0.3" position="0 3.35 0" color="#22262e" >
-</a-box>
-<a-box class="sr" width="0.24" height="0.24" depth="0.24" position="0 3.72 0.17" color="#571d1d">
-</a-box>
-<a-box class="sy" width="0.24" height="0.24" depth="0.24" position="0 3.35 0.17" color="#574d1d">
-</a-box>
-<a-box class="sg" width="0.24" height="0.24" depth="0.24" position="0 2.98 0.17" color="#1d5728">
-</a-box>
+<a-entity class="veh-signal" position="-12.2 0.12 9.6" rotation="0 180 0">
+<a-cylinder radius="0.1" height="5.6" position="0 2.8 0" color="#8b9096"></a-cylinder>
+<a-box width="6.4" height="0.12" depth="0.12" position="-3.2 5.35 0" color="#8b9096"></a-box>
+<a-box width="1.35" height="0.48" depth="0.26" position="-5.6 5.0 0" color="#3c4148"></a-box>
+<a-box width="1.4" height="0.06" depth="0.34" position="-5.6 5.27 0.05" color="#3c4148"></a-box>
+<a-cylinder class="sg" radius="0.17" height="0.06" rotation="90 0 0" position="-6.03 5.0 0.17" material="shader: flat" color="#1d5728"></a-cylinder>
+<a-cylinder class="sy" radius="0.17" height="0.06" rotation="90 0 0" position="-5.6 5.0 0.17" material="shader: flat" color="#574d1d"></a-cylinder>
+<a-cylinder class="sr" radius="0.17" height="0.06" rotation="90 0 0" position="-5.17 5.0 0.17" material="shader: flat" color="#571d1d"></a-cylinder>
 </a-entity>
-<a-entity class="ped-signal" position="12.6 0.12 9.5" rotation="0 -90 0">
+<a-entity class="ped-signal" position="12.35 0.12 9.5" rotation="0 -90 0">
 <a-cylinder radius="0.06" height="2.75" position="0 1.37 0" color="#3a3f44"></a-cylinder>
 <a-box width="0.42" height="0.8" depth="0.24" position="0 2.4 0" color="#22262e"></a-box>
 <a-box width="0.46" height="0.04" depth="0.3" position="0 2.82 0.03" color="#22262e"></a-box>
 <a-plane class="pr" width="0.32" height="0.32" position="0 2.6 0.125" color="#333333"></a-plane>
 <a-plane class="pg" width="0.32" height="0.32" position="0 2.2 0.125" color="#333333"></a-plane>
 </a-entity>
-<a-entity class="ped-signal" position="-12.6 0.12 4.5" rotation="0 90 0">
+<a-entity class="ped-signal" position="-12.35 0.12 4.5" rotation="0 90 0">
 <a-cylinder radius="0.06" height="2.75" position="0 1.37 0" color="#3a3f44"></a-cylinder>
 <a-box width="0.42" height="0.8" depth="0.24" position="0 2.4 0" color="#22262e"></a-box>
 <a-box width="0.46" height="0.04" depth="0.3" position="0 2.82 0.03" color="#22262e"></a-box>
@@ -4883,7 +4877,7 @@ AFRAME.registerComponent('vmodel', {
 <a-entity class="mover" data-kind="car" data-lane="cW0" data-gap="13" data-dir="1" data-span="306" position="-2.75 0 -153" rotation="0 0 0" data-delay="9500" data-dur="41192.31" data-fx="-2.75" data-fy="0" data-fz="-153" data-tx="-2.75" data-ty="0" data-tz="153">
 <a-entity vmodel="type: bus; c1: #2e8f86"></a-entity>
 </a-entity>
-<a-entity class="mover" data-kind="walk" data-lane="wEp" data-gap="1.7" data-dir="1" data-span="200" position="13.13 0.12 -100" rotation="0 0 0" data-delay="0" data-dur="140000" data-fx="13.13" data-fy="0.12" data-fz="-100" data-tx="13.13" data-ty="0.12" data-tz="100">
+<a-entity class="mover" data-kind="walk" data-lane="wEp" data-gap="1.7" data-dir="1" data-span="200" position="12.95 0.12 -100" rotation="0 0 0" data-delay="0" data-dur="140000" data-fx="12.95" data-fy="0.12" data-fz="-100" data-tx="12.95" data-ty="0.12" data-tz="100">
 <a-entity scale="0.96 0.96 0.96">
 <a-entity class="bob" animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
 <a-entity class="limb" position="-0.11 0.88 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: leg; seed: 3; c1: #4fb3bf; c2: #3a3f4a; c3: #5a4a3a"></a-entity></a-entity>
@@ -4894,7 +4888,7 @@ AFRAME.registerComponent('vmodel', {
 </a-entity>
 </a-entity>
 </a-entity>
-<a-entity class="mover" data-kind="walk" data-lane="wEm" data-gap="1.7" data-dir="-1" data-span="200" position="13.56 0.12 100" rotation="0 180 0" data-delay="3900" data-dur="140000" data-fx="13.56" data-fy="0.12" data-fz="100" data-tx="13.56" data-ty="0.12" data-tz="-100">
+<a-entity class="mover" data-kind="walk" data-lane="wEm" data-gap="1.7" data-dir="-1" data-span="200" position="13.85 0.12 100" rotation="0 180 0" data-delay="3900" data-dur="140000" data-fx="13.85" data-fy="0.12" data-fz="100" data-tx="13.85" data-ty="0.12" data-tz="-100">
 <a-entity scale="0.97 0.97 0.97">
 <a-entity class="bob" animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
 <a-entity class="limb" position="-0.11 0.88 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: leg; seed: 4; c1: #3f6fb5; c2: #2f4a6e; c3: #6b6f78"></a-entity></a-entity>
@@ -4905,7 +4899,7 @@ AFRAME.registerComponent('vmodel', {
 </a-entity>
 </a-entity>
 </a-entity>
-<a-entity class="mover" data-kind="walk" data-lane="wWm" data-gap="1.7" data-dir="-1" data-span="200" position="-13.52 0.12 100" rotation="0 180 0" data-delay="1300" data-dur="140000" data-fx="-13.52" data-fy="0.12" data-fz="100" data-tx="-13.52" data-ty="0.12" data-tz="-100">
+<a-entity class="mover" data-kind="walk" data-lane="wWm" data-gap="1.7" data-dir="-1" data-span="200" position="-12.95 0.12 100" rotation="0 180 0" data-delay="1300" data-dur="140000" data-fx="-12.95" data-fy="0.12" data-fz="100" data-tx="-12.95" data-ty="0.12" data-tz="-100">
 <a-entity scale="0.98 0.98 0.98">
 <a-entity class="bob" animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
 <a-entity class="limb" position="-0.11 0.88 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: leg; seed: 5; c1: #7a5fb0; c2: #5a4a3a; c3: #1f2a3a"></a-entity></a-entity>
@@ -4916,7 +4910,7 @@ AFRAME.registerComponent('vmodel', {
 </a-entity>
 </a-entity>
 </a-entity>
-<a-entity class="mover" data-kind="walk" data-lane="wWp" data-gap="1.7" data-dir="1" data-span="200" position="-14.13 0.12 -100" rotation="0 0 0" data-delay="5200" data-dur="140000" data-fx="-14.13" data-fy="0.12" data-fz="-100" data-tx="-14.13" data-ty="0.12" data-tz="100">
+<a-entity class="mover" data-kind="walk" data-lane="wWp" data-gap="1.7" data-dir="1" data-span="200" position="-13.85 0.12 -100" rotation="0 0 0" data-delay="5200" data-dur="140000" data-fx="-13.85" data-fy="0.12" data-fz="-100" data-tx="-13.85" data-ty="0.12" data-tz="100">
 <a-entity scale="0.97 0.97 0.97">
 <a-entity class="bob" animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
 <a-entity class="limb" position="-0.11 0.88 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: leg; seed: 6; c1: #3f6fb5; c2: #6b6f78; c3: #8a7a5a"></a-entity></a-entity>
@@ -4927,7 +4921,7 @@ AFRAME.registerComponent('vmodel', {
 </a-entity>
 </a-entity>
 </a-entity>
-<a-entity class="mover" data-kind="walk" data-lane="wEp" data-gap="1.7" data-dir="1" data-span="200" position="13.94 0.12 -100" rotation="0 0 0" data-delay="2600" data-dur="140000" data-fx="13.94" data-fy="0.12" data-fz="-100" data-tx="13.94" data-ty="0.12" data-tz="100">
+<a-entity class="mover" data-kind="walk" data-lane="wEp" data-gap="1.7" data-dir="1" data-span="200" position="13.15 0.12 -100" rotation="0 0 0" data-delay="2600" data-dur="140000" data-fx="13.15" data-fy="0.12" data-fz="-100" data-tx="13.15" data-ty="0.12" data-tz="100">
 <a-entity scale="0.95 0.95 0.95">
 <a-entity class="bob" animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
 <a-entity class="limb" position="-0.11 0.88 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: leg; seed: 7; c1: #3f6fb5; c2: #1f2a3a; c3: #3a3f4a"></a-entity></a-entity>
@@ -4938,7 +4932,7 @@ AFRAME.registerComponent('vmodel', {
 </a-entity>
 </a-entity>
 </a-entity>
-<a-entity class="mover" data-kind="walk" data-lane="wEm" data-gap="1.7" data-dir="-1" data-span="200" position="13.92 0.12 100" rotation="0 180 0" data-delay="6500" data-dur="140000" data-fx="13.92" data-fy="0.12" data-fz="100" data-tx="13.92" data-ty="0.12" data-tz="-100">
+<a-entity class="mover" data-kind="walk" data-lane="wEm" data-gap="1.7" data-dir="-1" data-span="200" position="14.05 0.12 100" rotation="0 180 0" data-delay="6500" data-dur="140000" data-fx="14.05" data-fy="0.12" data-fz="100" data-tx="14.05" data-ty="0.12" data-tz="-100">
 <a-entity scale="1.01 1.01 1.01">
 <a-entity class="bob" animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
 <a-entity class="limb" position="-0.11 0.88 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: leg; seed: 8; c1: #d4698b; c2: #8a7a5a; c3: #3a3f4a"></a-entity></a-entity>
@@ -4949,7 +4943,7 @@ AFRAME.registerComponent('vmodel', {
 </a-entity>
 </a-entity>
 </a-entity>
-<a-entity class="mover" data-kind="walk" data-lane="wWm" data-gap="1.7" data-dir="-1" data-span="200" position="-12.97 0.12 100" rotation="0 180 0" data-delay="3900" data-dur="140000" data-fx="-12.97" data-fy="0.12" data-fz="100" data-tx="-12.97" data-ty="0.12" data-tz="-100">
+<a-entity class="mover" data-kind="walk" data-lane="wWm" data-gap="1.7" data-dir="-1" data-span="200" position="-13.15 0.12 100" rotation="0 180 0" data-delay="3900" data-dur="140000" data-fx="-13.15" data-fy="0.12" data-fz="100" data-tx="-13.15" data-ty="0.12" data-tz="-100">
 <a-entity scale="1.00 1.00 1.00">
 <a-entity class="bob" animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
 <a-entity class="limb" position="-0.11 0.88 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: leg; seed: 9; c1: #c0504d; c2: #3a3f4a; c3: #2f4a6e"></a-entity></a-entity>
@@ -4960,7 +4954,7 @@ AFRAME.registerComponent('vmodel', {
 </a-entity>
 </a-entity>
 </a-entity>
-<a-entity class="mover" data-kind="walk" data-lane="wWp" data-gap="1.7" data-dir="1" data-span="200" position="-12.84 0.12 -100" rotation="0 0 0" data-delay="7800" data-dur="140000" data-fx="-12.84" data-fy="0.12" data-fz="-100" data-tx="-12.84" data-ty="0.12" data-tz="100">
+<a-entity class="mover" data-kind="walk" data-lane="wWp" data-gap="1.7" data-dir="1" data-span="200" position="-14.05 0.12 -100" rotation="0 0 0" data-delay="7800" data-dur="140000" data-fx="-14.05" data-fy="0.12" data-fz="-100" data-tx="-14.05" data-ty="0.12" data-tz="100">
 <a-entity scale="0.97 0.97 0.97">
 <a-entity class="bob" animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
 <a-entity class="limb" position="-0.11 0.88 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: leg; seed: 10; c1: #3f6fb5; c2: #3a3f4a; c3: #5a4a3a"></a-entity></a-entity>
@@ -4971,7 +4965,7 @@ AFRAME.registerComponent('vmodel', {
 </a-entity>
 </a-entity>
 </a-entity>
-<a-entity class="mover" data-kind="walk" data-lane="wEp" data-gap="1.7" data-dir="1" data-span="200" position="13.41 0.12 -100" rotation="0 0 0" data-delay="5200" data-dur="140000" data-fx="13.41" data-fy="0.12" data-fz="-100" data-tx="13.41" data-ty="0.12" data-tz="100">
+<a-entity class="mover" data-kind="walk" data-lane="wEp" data-gap="1.7" data-dir="1" data-span="200" position="13.35 0.12 -100" rotation="0 0 0" data-delay="5200" data-dur="140000" data-fx="13.35" data-fy="0.12" data-fz="-100" data-tx="13.35" data-ty="0.12" data-tz="100">
 <a-entity scale="0.95 0.95 0.95">
 <a-entity class="bob" animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
 <a-entity class="limb" position="-0.11 0.88 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: leg; seed: 11; c1: #e0a83c; c2: #2f4a6e; c3: #6b6f78"></a-entity></a-entity>
@@ -4982,7 +4976,7 @@ AFRAME.registerComponent('vmodel', {
 </a-entity>
 </a-entity>
 </a-entity>
-<a-entity class="mover" data-kind="walk" data-lane="wEm" data-gap="1.7" data-dir="-1" data-span="200" position="14.14 0.12 100" rotation="0 180 0" data-delay="9100" data-dur="140000" data-fx="14.14" data-fy="0.12" data-fz="100" data-tx="14.14" data-ty="0.12" data-tz="-100">
+<a-entity class="mover" data-kind="walk" data-lane="wEm" data-gap="1.7" data-dir="-1" data-span="200" position="14.25 0.12 100" rotation="0 180 0" data-delay="9100" data-dur="140000" data-fx="14.25" data-fy="0.12" data-fz="100" data-tx="14.25" data-ty="0.12" data-tz="-100">
 <a-entity scale="0.99 0.99 0.99">
 <a-entity class="bob" animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
 <a-entity class="limb" position="-0.11 0.88 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: leg; seed: 12; c1: #e0a83c; c2: #5a4a3a; c3: #1f2a3a"></a-entity></a-entity>
@@ -4993,7 +4987,7 @@ AFRAME.registerComponent('vmodel', {
 </a-entity>
 </a-entity>
 </a-entity>
-<a-entity class="mover" data-kind="walk" data-lane="wWm" data-gap="1.7" data-dir="-1" data-span="200" position="-13.69 0.12 100" rotation="0 180 0" data-delay="6500" data-dur="140000" data-fx="-13.69" data-fy="0.12" data-fz="100" data-tx="-13.69" data-ty="0.12" data-tz="-100">
+<a-entity class="mover" data-kind="walk" data-lane="wWm" data-gap="1.7" data-dir="-1" data-span="200" position="-13.35 0.12 100" rotation="0 180 0" data-delay="6500" data-dur="140000" data-fx="-13.35" data-fy="0.12" data-fz="100" data-tx="-13.35" data-ty="0.12" data-tz="-100">
 <a-entity scale="0.99 0.99 0.99">
 <a-entity class="bob" animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
 <a-entity class="limb" position="-0.11 0.88 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: leg; seed: 13; c1: #d4698b; c2: #6b6f78; c3: #8a7a5a"></a-entity></a-entity>
@@ -5004,7 +4998,7 @@ AFRAME.registerComponent('vmodel', {
 </a-entity>
 </a-entity>
 </a-entity>
-<a-entity class="mover" data-kind="walk" data-lane="wWp" data-gap="1.7" data-dir="1" data-span="200" position="-14.16 0.12 -100" rotation="0 0 0" data-delay="10400" data-dur="140000" data-fx="-14.16" data-fy="0.12" data-fz="-100" data-tx="-14.16" data-ty="0.12" data-tz="100">
+<a-entity class="mover" data-kind="walk" data-lane="wWp" data-gap="1.7" data-dir="1" data-span="200" position="-14.25 0.12 -100" rotation="0 0 0" data-delay="10400" data-dur="140000" data-fx="-14.25" data-fy="0.12" data-fz="-100" data-tx="-14.25" data-ty="0.12" data-tz="100">
 <a-entity scale="1.03 1.03 1.03">
 <a-entity class="bob" animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
 <a-entity class="limb" position="-0.11 0.88 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: leg; seed: 14; c1: #4d9e57; c2: #1f2a3a; c3: #3a3f4a"></a-entity></a-entity>
@@ -5023,7 +5017,7 @@ AFRAME.registerComponent('vmodel', {
 <a-entity class="limb" position="0.1 1.12 -0.24" animation="property: rotation; from: 18 0 0; to: -18 0 0; dur: 300; dir: alternate; loop: true"><a-entity vmodel="type: bike-leg; seed: 20; c1: #7a5fb0; c2: #2f4a6e; c3: #2f4a6e"></a-entity></a-entity>
 <a-entity vmodel="type: bike-rider; seed: 20; c1: #7a5fb0; c2: #2f4a6e; c3: #2f4a6e"></a-entity>
 </a-entity>
-<a-entity class="mover crosser" data-kind="walk" data-rot="90" position="-12 0 7" data-delay="0" data-dur="15000" data-fx="-12" data-fy="0" data-fz="7" data-tx="12" data-ty="0" data-tz="7">
+<a-entity class="mover crosser" data-kind="walk" data-rot="90" position="-12 0 6.3" data-delay="0" data-dur="15000" data-fx="-12" data-fy="0" data-fz="6.3" data-tx="12" data-ty="0" data-tz="6.3">
 <a-entity class="cinner" rotation="0 90 0">
 <a-entity class="bob" animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
 <a-entity class="limb" position="-0.11 0.88 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: leg; seed: 15; c1: #c0504d; c2: #8a7a5a; c3: #3a3f4a"></a-entity></a-entity>
@@ -5034,7 +5028,7 @@ AFRAME.registerComponent('vmodel', {
 </a-entity>
 </a-entity>
 </a-entity>
-<a-entity class="mover crosser" data-kind="walk" data-rot="-90" position="12 0 7" data-delay="4000" data-dur="16500" data-fx="12" data-fy="0" data-fz="7" data-tx="-12" data-ty="0" data-tz="7">
+<a-entity class="mover crosser" data-kind="walk" data-rot="-90" position="12 0 7.7" data-delay="4000" data-dur="16500" data-fx="12" data-fy="0" data-fz="7.7" data-tx="-12" data-ty="0" data-tz="7.7">
 <a-entity class="cinner" rotation="0 -90 0">
 <a-entity class="bob" animation="property: position; from: 0 0 0; to: 0 0.04 0; dur: 250; dir: alternate; loop: true">
 <a-entity class="limb" position="-0.11 0.88 0" animation="property: rotation; from: -24 0 0; to: 24 0 0; dur: 500; dir: alternate; loop: true"><a-entity vmodel="type: leg; seed: 16; c1: #d4698b; c2: #3a3f4a; c3: #2f4a6e"></a-entity></a-entity>
@@ -8061,7 +8055,7 @@ c.classList.add('clone');
 c.removeAttribute('data-stop'); c.removeAttribute('data-sig'); c.removeAttribute('data-busstop');
 c.setAttribute('data-delay', Math.round(delay+(k/n+Math.random()*0.08)*dur));
 if(kind==='walk'){
-var dx=(Math.random()-0.5);
+var dx=(Math.random()-0.5)*0.3; // 逆向きの列（約0.9m隣）に重ならない幅
 c.setAttribute('data-fx', (+mv.getAttribute('data-fx'))+dx);
 c.setAttribute('data-tx', (+mv.getAttribute('data-tx'))+dx);
 }
@@ -8377,7 +8371,7 @@ document.addEventListener('DOMContentLoaded', function(){ try{ applyVoxel(); }ca
     requestAnimationFrame(loop);
   }
   function allowed(el){
-    var v = el.getAttribute('visible'); if (v === false || v === 'false') return false;
+    // 注意：A-Frameの getAttribute('visible') は object3D.visible をそのまま返すため、ここで見るとエリア外で隠した車が二度と戻らない
     var kind = el.getAttribute('data-kind'), id = (kind === 'car') ? 'vCars' : 'vPeople';
     var c = document.getElementById(id); return !c || c.checked;
   }
